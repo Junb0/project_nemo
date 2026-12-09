@@ -55,6 +55,49 @@ public static class ButtonInventory
         return $"버튼 {count}개 → {outPath}";
     }
 
+    /// <summary>로비 씬과 모든 프리팹의 버튼을 onClick 인자(문자열 · 오브젝트)까지 뽑는다 → Temp/button_args.txt</summary>
+    public static string AllWithArgs()
+    {
+        var sb = new StringBuilder();
+        int count = 0;
+        string scenePath = "Assets/Scenes/LobbyScene_Lobby_back_back.unity";
+        Scene scene = SceneManager.GetSceneByPath(scenePath);
+        bool opened = false;
+        if (!scene.isLoaded) { scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive); opened = true; }
+        foreach (var root in scene.GetRootGameObjects())
+            foreach (var b in root.GetComponentsInChildren<Button>(true)) { count++; AppendArgs(sb, "scene", b); }
+        if (opened) EditorSceneManager.CloseScene(scene, true);
+        foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefab", "Assets/Resources" }))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab == null) continue;
+            foreach (var b in prefab.GetComponentsInChildren<Button>(true)) { count++; AppendArgs(sb, path, b); }
+        }
+        string outPath = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Temp", "button_args.txt");
+        File.WriteAllText(outPath, sb.ToString(), new UTF8Encoding(false));
+        return $"버튼 {count}개 → {outPath}";
+    }
+
+    private static void AppendArgs(StringBuilder sb, string where, Button button)
+    {
+        sb.Append(where).Append(" | ").Append(PathOf(button.transform));
+        var so = new SerializedObject(button);
+        var calls = so.FindProperty("m_OnClick.m_PersistentCalls.m_Calls");
+        for (int i = 0; calls != null && i < calls.arraySize; i++)
+        {
+            var c = calls.GetArrayElementAtIndex(i);
+            var target = c.FindPropertyRelative("m_Target").objectReferenceValue;
+            string m = c.FindPropertyRelative("m_MethodName").stringValue;
+            string sArg = c.FindPropertyRelative("m_Arguments.m_StringArgument").stringValue;
+            var oArg = c.FindPropertyRelative("m_Arguments.m_ObjectArgument").objectReferenceValue;
+            sb.Append("  -> ").Append(target == null ? "null" : target.GetType().Name).Append('.').Append(m);
+            if (!string.IsNullOrEmpty(sArg)) sb.Append("(\"").Append(sArg).Append("\")");
+            if (oArg != null) sb.Append("(").Append(oArg.name).Append(")");
+        }
+        sb.AppendLine();
+    }
+
     /// <summary>모든 프리팹에서 이름에 rank가 들어간 버튼과, rank 이름의 메서드를 부르는 버튼을 뽑는다.</summary>
     public static string RankButtonsInPrefabs()
     {

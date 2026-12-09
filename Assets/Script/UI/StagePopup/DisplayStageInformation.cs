@@ -133,7 +133,9 @@ public class DisplayStageInformation : MonoBehaviour
         }
         
         costIcon.SetItem(stagePopupInfo.costId, 0);
-        staminaText.text = string.Format("-{0} 시작", stageInfo.stageCostStamina);
+        int entryCost = F2PCut.EntryCost(stagePopupInfo.costId, stageInfo.stageCostStamina);
+        costIcon.gameObject.SetActive(entryCost > 0);
+        staminaText.text = entryCost > 0 ? string.Format("-{0} 시작", entryCost) : "시작";
 
 
         List<ItemArgs> randomRewards = stageInfo.reward.GetClaimableRandomRewardList();
@@ -189,13 +191,13 @@ public class DisplayStageInformation : MonoBehaviour
             popupAgent.ShowMessage("편성된 네모가 없습니다.");
             return;
         }
-        if (stageInfo.stageCostStamina <= stamina)
+        if (F2PCut.EntryCost(stagePopupInfo.costId, stageInfo.stageCostStamina) <= stamina)
         {
             if(!(stagePopupInfo.stageDB is AnotherStoryStageDB))
             {
-                if(stageInfo.stageCostStamina <= stamina)
+                if(F2PCut.EntryCost(stagePopupInfo.costId, stageInfo.stageCostStamina) <= stamina)
                 {
-                    DatabaseCenter.Get<ItemsDB>().AddItem(stagePopupInfo.costId, -stageInfo.stageCostStamina);
+                    DatabaseCenter.Get<ItemsDB>().AddItem(stagePopupInfo.costId, -F2PCut.EntryCost(stagePopupInfo.costId, stageInfo.stageCostStamina));
                 }
                 else
                 {
@@ -207,7 +209,7 @@ public class DisplayStageInformation : MonoBehaviour
         {
             if(stagePopupInfo.costId == 16)
             {
-                int need = stageInfo.stageCostStamina - (int)stamina;
+                int need = F2PCut.EntryCost(stagePopupInfo.costId, stageInfo.stageCostStamina) - (int)stamina;
                 popupAgent.PushPopup("Popup/StaminaPopup").GetComponent<StaminaPopup>().SetRequireStamina(need);
             }
             else
@@ -257,7 +259,7 @@ public class DisplayStageInformation : MonoBehaviour
         string stageinfoKey = stageLevel.world.ToString() + "-" + stageLevel.stage.ToString();
         StageInfoDatabase.StageInfo stageInfo = stagePopupInfo.stageInfoDatabase.GetStageInfo(stageinfoKey);
 
-        if (stageInfo.stageCostStamina <= stamina)
+        if (F2PCut.EntryCost(stagePopupInfo.costId, stageInfo.stageCostStamina) <= stamina)
         {
 
         }
@@ -265,7 +267,7 @@ public class DisplayStageInformation : MonoBehaviour
         {
             if(stagePopupInfo.costId == 16)
             {
-                int need = stageInfo.stageCostStamina - (int)stamina;
+                int need = F2PCut.EntryCost(stagePopupInfo.costId, stageInfo.stageCostStamina) - (int)stamina;
                 popupAgent.PushPopup("Popup/StaminaPopup").GetComponent<StaminaPopup>().SetRequireStamina(need);
             }
             else
@@ -289,11 +291,11 @@ public class DisplayStageInformation : MonoBehaviour
 
         if(stagePopupInfo.costId == 16)
         {
-            useCostString = stageInfo.stageCostStamina + "개의 스태미너가 소모됩니다.";
+            useCostString = F2PCut.EntryCost(stagePopupInfo.costId, stageInfo.stageCostStamina) + "개의 스태미너가 소모됩니다.";
         }
         else
         {
-            useCostString = stageInfo.stageCostStamina + "개의 재화가 소모됩니다.";
+            useCostString = F2PCut.EntryCost(stagePopupInfo.costId, stageInfo.stageCostStamina) + "개의 재화가 소모됩니다.";
         }
 
          popupAgent.ShowYesOrNo(
@@ -301,9 +303,9 @@ public class DisplayStageInformation : MonoBehaviour
                 + useCostString,
                 () =>
                 {
-                    if (stageInfo.stageCostStamina <= stamina)
+                    if (F2PCut.EntryCost(stagePopupInfo.costId, stageInfo.stageCostStamina) <= stamina)
                     {
-                        DatabaseCenter.Get<ItemsDB>().AddItem(stagePopupInfo.costId, -stageInfo.stageCostStamina);
+                        DatabaseCenter.Get<ItemsDB>().AddItem(stagePopupInfo.costId, -F2PCut.EntryCost(stagePopupInfo.costId, stageInfo.stageCostStamina));
                     }
                     else
                     {

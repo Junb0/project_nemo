@@ -1,0 +1,95 @@
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+/// <summary>
+/// Temp/describe_paths.txt의 로비 씬 경로(한 줄에 하나)마다 컴포넌트와 자식 이름을 Temp/describe_out.txt로 뽑는다.
+/// 셸: tools/editor_cmd.sh "run SceneDescribe.Run". 이름만으로 어떤 기능인지 모를 때 쓴다.
+/// </summary>
+public static class SceneDescribe
+{
+    public static string Run()
+    {
+        string root = Directory.GetParent(Application.dataPath).FullName;
+        string[] paths = File.ReadAllLines(Path.Combine(root, "Temp", "describe_paths.txt")).Where(l => l.Trim().Length > 0).ToArray();
+        string scenePath = "Assets/Scenes/LobbyScene_Lobby_back_back.unity";
+        Scene scene = SceneManager.GetSceneByPath(scenePath);
+        bool opened = false;
+        if (!scene.isLoaded) { scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive); opened = true; }
+        var sb = new StringBuilder();
+        foreach (string p in paths)
+        {
+            GameObject go = Find(scene, p.Trim());
+            sb.AppendLine("## " + p + (go == null ? "  (없음)" : go.activeSelf ? "" : "  (꺼짐)"));
+            if (go == null) continue;
+            foreach (var c in go.GetComponents<Component>())
+            {
+                if (c == null) { sb.AppendLine("  - (Missing Script)"); continue; }
+                sb.Append("  - ").Append(c.GetType().Name);
+                var so = new SerializedObject(c);
+                var it = so.GetIterator();
+                int shown = 0;
+                if (c is MonoBehaviour && it.NextVisible(true))
+                {
+                    do
+                    {
+                        if (it.name == "m_Script") continue;
+                        string v = it.propertyType == SerializedPropertyType.ObjectReference ? (it.objectReferenceValue ? it.objectReferenceValue.name : "null")
+                                 : it.propertyType == SerializedPropertyType.String ? it.stringValue
+                                 : it.propertyType == SerializedPropertyType.Integer ? it.intValue.ToString()
+                                 : it.propertyType == SerializedPropertyType.Enum ? it.enumDisplayNames.ElementAtOrDefault(it.enumValueIndex)
+                                 : null;
+                        if (v == null) continue;
+                        sb.Append(shown == 0 ? " { " : ", ").Append(it.name).Append('=').Append(v);
+                        if (++shown >= 8 && !(c is TMPro.TMP_Text)) break;
+                    } while (it.NextVisible(false));
+                    if (shown > 0) sb.Append(" }");
+                }
+                sb.AppendLine();
+            }
+            sb.Append("  children: ").AppendLine(string.Join(", ", go.transform.Cast<Transform>().Select(t => t.name)));
+        }
+        if (opened) EditorSceneManager.CloseScene(scene, true);
+        File.WriteAllText(Path.Combine(root, "Temp", "describe_out.txt"), sb.ToString(), new UTF8Encoding(false));
+        return "done " + paths.Length;
+    }
+
+    /// <summary>Temp/describe_paths.txt의 이름과 같은 오브젝트의 전체 경로를 Temp/describe_out.txt로 뽑는다.</summary>
+    public static string FindByName()
+    {
+        string root = Directory.GetParent(Application.dataPath).FullName;
+        var names = File.ReadAllLines(Path.Combine(root, "Temp", "describe_paths.txt")).Select(l => l.Trim()).Where(l => l.Length > 0).ToHashSet();
+        Scene scene = SceneManager.GetSceneByPath("Assets/Scenes/LobbyScene_Lobby_back_back.unity");
+        bool opened = false;
+        if (!scene.isLoaded) { scene = EditorSceneManager.OpenScene("Assets/Scenes/LobbyScene_Lobby_back_back.unity", OpenSceneMode.Additive); opened = true; }
+        var sb = new StringBuilder();
+        foreach (var r in scene.GetRootGameObjects())
+            foreach (var t in r.GetComponentsInChildren<Transform>(true))
+                if (names.Contains(t.name))
+                {
+                    string path = t.name;
+                    for (var p = t.parent; p != null; p = p.parent) path = p.name + "/" + path;
+                    sb.AppendLine(path);
+                }
+        if (opened) EditorSceneManager.CloseScene(scene, true);
+        File.WriteAllText(Path.Combine(root, "Temp", "describe_out.txt"), sb.ToString(), new UTF8Encoding(false));
+        return "done";
+    }
+
+    public static GameObject Find(Scene scene, string path)
+    {
+        string[] parts = path.Split('/');
+        foreach (var r in scene.GetRootGameObjects())
+        {
+            if (r.name != parts[0]) continue;
+            Transform t = r.transform;
+            for (int i = 1; i < parts.Length && t != null; i++) t = t.Find(parts[i]);
+            if (t != null) return t.gameObject;
+        }
+        return null;
+    }
+}

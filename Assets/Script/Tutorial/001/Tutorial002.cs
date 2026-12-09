@@ -35,6 +35,8 @@ public class Tutorial002 : TutorialSequnceBase
 
     public void Start()
     {
+        // 스팀판: 이 튜토리얼이 안내하는 기능(가챠 · 장비 · 보물 · 마을 · 공장 · 정원 · 승계)은 숨겼다(F2PCut).
+        if (F2PCut.Enabled) return;
         if(isActiveTutorial)
         {
             UserNemoDB userNemoDB = DatabaseCenter.Get<UserNemoDB>();
