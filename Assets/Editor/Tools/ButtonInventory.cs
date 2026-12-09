@@ -55,6 +55,37 @@ public static class ButtonInventory
         return $"버튼 {count}개 → {outPath}";
     }
 
+    /// <summary>모든 프리팹에서 이름에 rank가 들어간 버튼과, rank 이름의 메서드를 부르는 버튼을 뽑는다.</summary>
+    public static string RankButtonsInPrefabs()
+    {
+        var sb = new StringBuilder();
+        int count = 0;
+        foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Prefab" }))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab == null) continue;
+            foreach (var button in prefab.GetComponentsInChildren<Button>(true))
+            {
+                bool hit = button.name.ToLower().Contains("rank");
+                var calls = new StringBuilder();
+                for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
+                {
+                    string m = button.onClick.GetPersistentMethodName(i);
+                    var target = button.onClick.GetPersistentTarget(i);
+                    if (m.ToLower().Contains("rank")) hit = true;
+                    calls.Append("  -> ").Append(target == null ? "null" : target.GetType().Name).Append('.').Append(m);
+                }
+                if (!hit) continue;
+                count++;
+                sb.Append(path).Append(" :: ").Append(PathOf(button.transform)).Append(calls).AppendLine();
+            }
+        }
+        string outPath = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Temp", "rank_buttons.txt");
+        File.WriteAllText(outPath, sb.ToString(), new UTF8Encoding(false));
+        return $"버튼 {count}개 → {outPath}";
+    }
+
     private static string PathOf(Transform t)
     {
         var sb = new StringBuilder(t.name);
