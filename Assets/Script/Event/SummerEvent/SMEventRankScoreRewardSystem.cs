@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Numerics;
-using BackEnd;
 using UnityEngine;
 
 public class SMEventRankScoreRewardSystem

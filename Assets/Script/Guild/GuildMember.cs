@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
-using BackEnd;
 using System.Net;
 using UniRx;
 public class GuildMember : MonoBehaviour

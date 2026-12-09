@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using BackEnd;
 
 public class UserInfoButton : MonoBehaviour
 {
@@ -23,7 +22,7 @@ public class UserInfoButton : MonoBehaviour
         {
             PlayerFriendDB playerFriendDB = DatabaseCenter.Get<PlayerFriendDB>();
 
-            friendData = playerFriendDB.GetPlayerData(Backend.PlayerInDate);
+            friendData = playerFriendDB.GetPlayerData(OfflinePlayer.PlayerInDate);
         }
     }
 }

@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UniRx;
 using System.Linq;
-using LitJson;
-using BackEnd;
 using CodeStage.AntiCheat.ObscuredTypes;
 
 [DatabaseDependency(typeof(StageInfoDatabase))]

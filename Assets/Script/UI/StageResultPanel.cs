@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI.Extensions;
-using BackEnd;
 
 public class StageResultPanel : MonoBehaviour
 {
@@ -134,7 +133,7 @@ public class StageResultPanel : MonoBehaviour
         }
         stageResultIcon.Init(format.isClear);
 
-        textPlayerNickname.text = Backend.UserNickName;
+        textPlayerNickname.text = OfflinePlayer.NickName;
 
         stageResultStatistics.SetResultFormat(format);
         PlayerIconDB playerIconDB = DatabaseCenter.Get<PlayerIconDB>();

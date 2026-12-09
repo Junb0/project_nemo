@@ -2,7 +2,6 @@ using UnityEngine;
 using System;
 using System.Collections.Generic;
 using UniRx;
-using BackEnd;
 using System.Numerics;
 public class ItemTableLogManager
 {

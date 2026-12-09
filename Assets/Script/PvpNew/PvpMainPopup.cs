@@ -4,7 +4,6 @@ using System.ComponentModel;
 using TMPro;
 using UnityEngine;
 using Zenject;
-using BackEnd;
 using UniRx;
 
 public class PvpMainPopup : MonoBehaviour
@@ -33,7 +32,7 @@ public class PvpMainPopup : MonoBehaviour
         NewPvpDB pvpDB = DatabaseCenter.Get<NewPvpDB>();
         PvpTierDatabase pvpTierDatabase = DatabaseCenter.Get<PvpTierDatabase>();
         tierUI.Initialize(pvpRankSystem.GetMyTierData());
-        nicknameText.text = Backend.UserNickName;
+        nicknameText.text = OfflinePlayer.NickName;
         PlayerLevelDB playerLevelDB = DatabaseCenter.Get<PlayerLevelDB>();
         playerLevelText.text = playerLevelDB.GetPlayerLevel().ToString();
         PlayerTitleDB playerTitleDB = DatabaseCenter.Get<PlayerTitleDB>();
@@ -45,7 +44,7 @@ public class PvpMainPopup : MonoBehaviour
         UserDeckDB userDeckDB = DatabaseCenter.Get<UserDeckDB>();
         UserDataDB userDataDB = DatabaseCenter.Get<UserDataDB>();
         playerOffensePowerText.text = "공격덱 전투력 : " + userDeckDB.GetDeckPower(UserDeckDB.DeckType.Pvp_Offense).ToString();
-        string defense = userDataDB.GetPlayerDefenceDeck(Backend.PlayerInDate).ToString();
+        string defense = userDataDB.GetPlayerDefenceDeck(OfflinePlayer.PlayerInDate).ToString();
         if (defense == null || defense == "")
         {
             playerDefensePowerText.text = "방어덱 전투력 : " + PvpDeckConvert.GetPvpDeckPower(PvpDeckConvert.CreatePvpDeck(UserDeckDB.DeckType.Pvp_Defense));

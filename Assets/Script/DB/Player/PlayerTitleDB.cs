@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UniRx;
-using BackEnd;
 
 [DatabaseDependency(typeof(PlayerTitleInfoDatabase))]
 public class PlayerTitleDB : WritableDatabase, IDatabaseLoad

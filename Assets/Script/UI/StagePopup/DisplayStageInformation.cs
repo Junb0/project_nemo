@@ -10,7 +10,6 @@ using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using Zenject;
 using UnityEngine.UI;
-using BackEnd;
 
 public class DisplayStageInformation : MonoBehaviour
 {

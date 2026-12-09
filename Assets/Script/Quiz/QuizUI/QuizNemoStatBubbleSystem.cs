@@ -3,9 +3,7 @@ using UnityEngine.UI;
 using Zenject;
 using System.Collections.Generic;
 using TMPro;
-using BackEnd;
 using UniRx;
-using BackEnd.Quobject.SocketIoClientDotNet.Client;
 
 public class QuizNemoStatBubbleSystem : MonoBehaviour
 {

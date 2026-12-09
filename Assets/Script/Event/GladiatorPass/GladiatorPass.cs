@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using BackEnd;
 
 /// <summary>
 /// 검투사 패스(표 Table/gladiator_pass = gladiator_pass.csv, 18단계). 레벨 = 이벤트 기간에 접속한 날 수.

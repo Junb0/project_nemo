@@ -6,7 +6,6 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI.Extensions.Tweens;
 using UniRx;
-using BackEnd.Quobject.SocketIoClientDotNet.Client;
 // using BackEnd.Quobject.SocketIoClientDotNet.Client;
 
 public enum StatType

@@ -3,7 +3,6 @@ using UnityEngine.UI;
 using Zenject;
 using System.Collections.Generic;
 using TMPro;
-using BackEnd;
 
 public class PvpPlayerHpUI : MonoBehaviour
 {
@@ -60,7 +59,7 @@ public class PvpPlayerHpUI : MonoBehaviour
         UserDeckDB userDeckDB = DatabaseCenter.Get<UserDeckDB>();
 
 
-        Nickname = Backend.PlayerNickName;
+        Nickname = OfflinePlayer.NickName;
         BattlePower = userDeckDB.GetDeckPower(UserDeckDB.DeckType.Pvp_Offense);
         Debug.Log($"My Namos Count: {myNamos.Count}");
         MyHpUI.InitializeHpBars(myNamos, Nickname, BattlePower);

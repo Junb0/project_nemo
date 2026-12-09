@@ -4,7 +4,6 @@ using UnityEngine;
 using UniRx;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using BackEnd;
 using System.Numerics;
 
 public class Tutorial001 : TutorialSequnceBase
@@ -36,7 +35,7 @@ public class Tutorial001 : TutorialSequnceBase
             TutorialDB tutorialDB = DatabaseCenter.Get<TutorialDB>();
             if(!tutorialDB.IsClearedTutorial(id))
             {
-                nickName = Backend.UserNickName;
+                nickName = OfflinePlayer.NickName;
                 base.StartTutorialMode();
                 StartTutoirial(1);
             }

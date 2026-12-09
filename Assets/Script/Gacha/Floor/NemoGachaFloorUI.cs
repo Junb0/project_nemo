@@ -5,7 +5,6 @@ using TMPro;
 using UniRx;
 using UnityEngine.UI;
 using Zenject;
-using BackEnd;
 
 public class NemoGachaFloorUI : MonoBehaviour
 {

@@ -5,7 +5,6 @@ using Zenject;
 using TMPro;
 using UniRx;
 using UnityEngine.UI;
-using BackEnd;
 
 public class MemberShipCardUI : MonoBehaviour
 {

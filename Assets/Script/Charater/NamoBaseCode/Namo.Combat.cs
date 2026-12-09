@@ -7,7 +7,6 @@ using UniRx;
 using UnityEngine.SceneManagement;
 using Unity.Mathematics;
 using System.Linq;
-using BackEnd.Quobject.SocketIoClientDotNet.Client;
 
 // Namo의 피격 데미지 계산, 사망, 보호막·회복·체력바, 손 공격 데미지, 데미지 점수. Namo는 partial 클래스로 나뉘어 있다(본체·필드는 Namo.cs).
 public abstract partial class Namo

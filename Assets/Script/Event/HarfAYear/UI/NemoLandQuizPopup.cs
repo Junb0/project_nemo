@@ -3,7 +3,6 @@ using UnityEngine;
 using Zenject;
 using System.Collections.Generic;
 using UniRx;
-using BackEnd;
 using UnityEngine.UI;
 using DG.Tweening;
 
@@ -107,7 +106,7 @@ public class NemoLandQuizPopup : MonoBehaviour
         myRankUI.gameObject.SetActive(true);
         long score = rankData.score/ 10000000000;
         
-        playerFriendDB.GetPlayerDataAsync(Backend.UserInDate, (data) =>
+        playerFriendDB.GetPlayerDataAsync(OfflinePlayer.UserInDate, (data) =>
         {
             myRankUI.InitEventRank(data, rankData.rank, (int)score);
         });

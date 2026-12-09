@@ -5,7 +5,6 @@ using TMPro;
 using Zenject;
 using UnityEngine.UI;
 using UniRx;
-using BackEnd;
 
 public class PuchaseButton : MonoBehaviour
 {

@@ -4,7 +4,6 @@ using TMPro;
 using System.Collections.Generic;
 using UniRx;
 using System.Text.RegularExpressions;
-using BackEnd;
 using Zenject;
 public class NicknameChangePopup : MonoBehaviour
 {
@@ -84,34 +83,15 @@ public class NicknameChangePopup : MonoBehaviour
             popupAgent.ShowYesOrNo("\"<b>" + nickname + "</b>\"으로 변경하시겠습니까?",
             () =>
             {
-                BackendReturnObject obj = Backend.BMember.UpdateNickname(nickname);
-                
-                Debug.Log(obj.GetMessage());
-
-                switch (obj.GetStatusCode())
-                {
-                    case "204":
-                            itemsDB.AddItem(12, -GetCost().value);
-                            popupAgent.ClosePopup();
-                            popupAgent.ShowMessage("변경완료!");
-                            EventBroadcaster.Broadcast(new ChangeNickName(nickname));
-                            saveData.nameChangeCount++;
-                            SetCostGroup();
-                            SaveDataManager.Instance.SaveImmediately();
-                        break;
-
-                    case "409":
-                        errorText.text = "이미 사용중인 닉네임입니다.";
-                        break;
-
-                    case "400":
-                        errorText.text = obj.GetMessage();
-                        break;
-
-                    default:
-                        errorText.text = "ERROR: " + obj.GetErrorCode();
-                        break;
-                }
+                // 스팀판: 닉네임은 이 PC에만 저장한다(OfflinePlayer).
+                OfflinePlayer.SetNickName(nickname);
+                itemsDB.AddItem(12, -GetCost().value);
+                popupAgent.ClosePopup();
+                popupAgent.ShowMessage("변경완료!");
+                EventBroadcaster.Broadcast(new ChangeNickName(nickname));
+                saveData.nameChangeCount++;
+                SetCostGroup();
+                SaveDataManager.Instance.SaveImmediately();
             }, null);
         }
     }

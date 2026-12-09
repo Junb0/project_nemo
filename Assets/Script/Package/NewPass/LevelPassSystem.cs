@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using Zenject;
 using UniRx;
 using System.Numerics;
-using BackEnd;
 
 public class LevelPassSystem : IInitializable
 {

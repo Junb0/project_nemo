@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UniRx;
 using UnityEngine.UI;
-using BackEnd;
 using System.Linq;
 using Zenject;
 
@@ -51,7 +50,7 @@ public class TutorialTreasureGacha : TutorialSequnceBase
             {
                 if(!tutorialDB.IsClearedTutorial(id))
                 {
-                    nickName = Backend.UserNickName;
+                    nickName = OfflinePlayer.NickName;
                     StartTutoirial(1);
                     base.StartTutorialMode();
                 }

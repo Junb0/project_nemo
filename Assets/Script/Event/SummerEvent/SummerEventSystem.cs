@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.Numerics;
 using UnityEngine;
 using Zenject;
-using BackEnd;
-using LitJson;
 using UniRx;
 public class SummerEventSystem : ISMEvent
 {
@@ -42,24 +40,8 @@ public class SummerEventSystem : ISMEvent
         smEventRankScoreRewardSystem = new SMEventRankScoreRewardSystem(id, 6);
 
         // 오프라인: 서버 차트(이벤트 랭킹 키)를 읽지 않는다. 차트 실패 때와 같은 상태(랭킹 없음)가 된다.
-        if (OfflineMode.Enabled) return;
-        var bro = Backend.Chart.GetChartContents("194357");
-
-        if (!bro.IsSuccess())
-        {
-            Debug.LogError(bro.ToString());
-            return;
-        }
-        JsonData json = bro.FlattenRows();
-        string key = json[0]["key"].ToString();
-
-        smEventStageRankSystem = new SMEventStageRankSystem("SummerEventStage", key, 6);
-
-        smEventStageRankSystem.OnChangeScoreSaveData.Subscribe(_ =>
-        {
-            smEventRankScoreRewardSystem.SetScore((int)smEventStageRankSystem.GetMyScore());
-        });
-        smEventRankScoreRewardSystem.SetScore((int)smEventStageRankSystem.GetMyScore());
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
 
     [Inject]

@@ -6,7 +6,6 @@ using System.Linq;
 using UniRx;
 using Zenject;
 using UnityEngine.UI;
-using BackEnd;
 
 public class NemoGradeSelectPopup : MonoBehaviour
 {

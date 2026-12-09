@@ -1,13 +1,9 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
-// using GooglePlayGames;
-using BackEnd;
-using LitJson;
 using UnityEngine.Events;
 using UniRx;
-// using AppleAuth;
 
+// 스팀판: 뒤끝 SDK를 뺐다(docs/steam/PLAN.md 1-6). 남은 일은 시간(PC 시계)과 초기화 신호뿐이다.
 public class BackEndManager
 {
     public static BackEndManager Instance
@@ -17,43 +13,27 @@ public class BackEndManager
     }
     private static BackEndManager instance = null;
 
-    public event Action<BackendReturnObject> onHandleBackendError;
-
-    private Dictionary<string, JsonData> recordCache;
-
     private bool isInit = false;
     public bool IsInit
     {
         get { return isInit; }
     }
-    private float getTimeTick = 0;
     private DateTime lastServerTime = DateTime.MinValue;
     private DateTime lastLocalTime;
     public Subject<Unit> OnInit = new Subject<Unit>();
 
-    private TheBackend.ToolKit.InvalidFilter.FilterManager filterManager = new ();
-    public TheBackend.ToolKit.InvalidFilter.FilterManager FilterManager => filterManager;
-    
+    private readonly OfflineTextFilter filterManager = new OfflineTextFilter();
+    public OfflineTextFilter FilterManager => filterManager;
+
     public BackEndManager()
     {
         if (instance == null)
             instance = this;
 
-        if(filterManager.LoadInvalidString())
-        {
-            Debug.Log("FilterManager Load Invalid String Success");
-        }
-        else
-        {
-            Debug.LogError("FilterManager Load Invalid String Failed");
-        }
-
-        recordCache = new Dictionary<string, JsonData>();
-
         Init();
         LoadTime();
     }
-    
+
     public void LoadTime()
     {
         lastServerTime = GetRealServerTime();
@@ -68,127 +48,23 @@ public class BackEndManager
         return now - lastLocalTime;
     }
 
-    private void OnApplicationQuit()
-    {
-        if (!string.IsNullOrEmpty(Backend.UserInDate))
-        {
-            Debug.LogFormat("Logging out BackEnd Member ({0})", Backend.UserInDate);
-            Backend.BMember.Logout();
-        }
-    }
-
-    // 스팀판은 오프라인이라 뒤끝을 초기화하지 않는다(docs/steam/PLAN.md 1-2).
     public void Init()
     {
         isInit = true;
         OnInit.OnNext(Unit.Default);
     }
 
-    public void LoginWithID(string id, string password, Action<BackendReturnObject> callback)
-    {
-        // SendQueue.Enqueue(Backend.BMember.CustomLogin, id, password, callback);
-    }
-
-    public void LoginWithGuest(Action<BackendReturnObject> callback)
-    {
-        // SendQueue.Enqueue(Backend.BMember.GuestLogin, callback);
-        BackendReturnObject guestLoginCallback = Backend.BMember.GuestLogin();
-        callback.Invoke(guestLoginCallback);
-    }
-
-    // public void LoginWithGPGS(Action<BackendReturnObject> callback)
-    // {
-    //     string token = GetGPGSToken();
-    //     // SendQueue.Enqueue(Backend.BMember.AuthorizeFederation, token, FederationType.Google, callback);
-    // }
-
-    public void LoginWithGoogle(Action<BackendReturnObject> callback)
-    {
-#if UNITY_IOS
-        TheBackend.ToolKit.GoogleLogin.iOS.GoogleLoginCallback loginCallback = new TheBackend.ToolKit.GoogleLogin.iOS.GoogleLoginCallback(
-            (bool isSuccess, string erreor, string tocken) =>
-            {
-                GoogleLoginCallback(isSuccess, erreor, tocken, callback);
-            }
-        );
-        TheBackend.ToolKit.GoogleLogin.iOS.GoogleSignOutCallback signOutCallback = new TheBackend.ToolKit.GoogleLogin.iOS.GoogleSignOutCallback(
-            (bool isSuccess, string errorMessage) =>
-            {
-                TheBackend.ToolKit.GoogleLogin.iOS.GoogleLogin(loginCallback);
-            }
-        );
-
-        TheBackend.ToolKit.GoogleLogin.iOS.GoogleSignOut(signOutCallback);
-
-#else
-        // TheBackend.ToolKit.GoogleLogin.Android.GoogleSignOut(true, (bool isSuccess, string errorMessage) =>
-        // {
-        //     if (isSuccess)
-        //     {
-        //     }
-        // });
-                
-        TheBackend.ToolKit.GoogleLogin.Android.GoogleSignOut(true, (bool isSuccess, string errorMessage) => {
-            if (isSuccess)
-            {
-                TheBackend.ToolKit.GoogleLogin.Android.GoogleLogin(true, 
-                (bool isSuccess, string errorMessage, string token) => GoogleLoginCallback(isSuccess, errorMessage, token, callback));
-            }
-            else
-            {
-                TheBackend.ToolKit.GoogleLogin.Android.GoogleLogin(true, 
-                (bool isSuccess, string errorMessage, string token) => GoogleLoginCallback(isSuccess, errorMessage, token, callback));
-            }
-        });
-
-#endif
-    }
-    //YP23U9J6ND
-    public void LoginWithApple(Action<BackendReturnObject> callback, string token)
-    {
-        var bro = Backend.BMember.AuthorizeFederation(token, FederationType.Apple);
-
-        callback?.Invoke(bro);
-    }
-
     public void SetUp()
     {
-        
-    }
-    
-    private void GoogleLoginCallback(bool isSuccess, string errorMessage, string token, Action<BackendReturnObject> callback)
-    {
-        if (isSuccess == false)
-        {
-            Debug.LogError(errorMessage);
-            return;
-        }
-
-        Debug.Log("구글 토큰 : " + token);
-        var bro = Backend.BMember.AuthorizeFederation(token, FederationType.Google);
-        callback?.Invoke(bro);
-        Debug.Log("페데레이션 로그인 결과 : " + bro);
     }
 
-    // private string GetGPGSToken()
-    // {
-    //     if (PlayGamesPlatform.Instance.localUser.authenticated)
-    //     {
-    //         string idToken = PlayGamesPlatform.Instance.GetIdToken();
-    //         return idToken;
-    //     }
-    //     else
-    //         throw new GPGSTokenLoadException();
-    // }
-
-
-    private bool isGetServerTime = false;
     // 서버 시간 대신 PC 시계(docs/steam/PLAN.md 1-3). 예전처럼 UTC에 9시간을 더한 한국 시각을 돌려준다
     // (일일 초기화 등 날짜 경계가 KST 기준으로 짜여 있어 그대로 둔다).
     public DateTime GetRealServerTime()
     {
         return DateTime.UtcNow.AddHours(9);
     }
+
     public DateTime GetCurrentServerTime(UnityAction<DateTime> action = null)
     {
         // 오프라인은 로그인 대기가 없어 TimeChecker.Start보다 먼저 불릴 수 있다.
@@ -197,70 +73,24 @@ public class BackEndManager
         DateTime result = lastServerTime + (now - lastLocalTime);
         action?.Invoke(result);
         return result;
-        if(!isGetServerTime && getTimeTick >= 0)
-        {
-            isGetServerTime = true;
-            Backend.Utils.GetServerTime((callback) =>
-            {
-                string time = callback.GetReturnValuetoJSON()["utcTime"].ToString();
-                DateTime parsedDate = DateTime.Parse(time, System.Globalization.CultureInfo.CreateSpecificCulture("KO-KR"));
-                lastServerTime = parsedDate;
-                action?.Invoke(parsedDate);
-                isGetServerTime = false;
-                getTimeTick = 0;
-            });
-        }
-
-        if(lastServerTime == DateTime.MinValue)
-        {
-            var obj = Backend.Utils.GetServerTime();
-            lastServerTime = DateTime.Parse(obj.GetReturnValuetoJSON()["utcTime"].ToString());
-            return lastServerTime;
-        }
-        else
-        {  
-            return lastServerTime + TimeSpan.FromSeconds(getTimeTick);
-        }
     }
 
     public string GetUserInDate()
     {
-        if (OfflineMode.Enabled) return "";
-        return Backend.BMember.GetUserInfo().GetInDate();
+        return "";
     }
 
     public string GetNickName(string inDate)
     {
-        if (OfflineMode.Enabled) return "";
-        BackendReturnObject obj = Backend.Social.GetUserInfoByInDate(inDate);
-
-        if (!obj.IsSuccess())
-        {
-            return "ERRORNICKNAME";
-        }
-
-        try
-        {
-            JsonData jsonData = obj.GetReturnValuetoJSON();
-            
-            if(jsonData == null)
-            {
-                return "ERRORNICKNAME";
-            }
-
-            return obj.GetReturnValuetoJSON()["row"]["nickname"].ToString();
-        }
-        catch(Exception e)
-        {
-            return "ERRORNICKNAME";
-        }
+        return "";
     }
+}
 
-    public class GPGSTokenLoadException : Exception
+// 스팀판: 뒤끝 툴킷의 금칙어 필터를 대신한다. 혼자 하는 게임이라 거르지 않는다.
+public class OfflineTextFilter
+{
+    public bool IsFilteredString(string text)
     {
-        public GPGSTokenLoadException() : base()
-        {
-
-        }
+        return false;
     }
 }

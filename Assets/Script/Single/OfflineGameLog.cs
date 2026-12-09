@@ -1,10 +1,25 @@
-/// <summary>
-/// 뒤끝 게임 로그(`Backend.GameLog.InsertLogV2`) 대신 부르는 자리. 스팀판은 서버 로그를 남기지 않는다(docs/steam/PLAN.md 1-4).
-/// 호출 61곳의 로그 이름과 파라미터는 그대로 두었다. 뒤끝 SDK를 지울 때(1-6) 파라미터 타입(Param)과 함께 정리한다.
-/// </summary>
+using System.Collections.Generic;
+
+// 스팀판: 뒤끝 게임 로그(Backend.GameLog.InsertLogV2)를 대신한다. 아무것도 보내지 않는다.
 public static class OfflineGameLog
 {
-    public static void InsertLogV2(string logType, object param)
+    public static void InsertLogV2(string logType, Param param)
     {
+    }
+}
+
+// 스팀판: 뒤끝 SDK의 Param을 대신한다. 게임 로그 인자를 모으는 데만 쓴다.
+public class Param : Dictionary<string, object>
+{
+    public new Param Add(string key, object value)
+    {
+        this[key] = value;
+        return this;
+    }
+
+    public Param Add(string key)
+    {
+        this[key] = null;
+        return this;
     }
 }

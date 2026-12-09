@@ -1,9 +1,8 @@
+using LitJson;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UniRx;
-using BackEnd;
-using LitJson;
 using UnityEngine.Events;
 
 public class PlayerFriendDB : WritableDatabase, IDatabaseLoad
@@ -31,8 +30,8 @@ public class PlayerFriendDB : WritableDatabase, IDatabaseLoad
     public PlayerFriendDB()
     {
         playerFriendData = new List<PlayerFriendData>();
-        if (OfflineMode.Enabled) return;
-        LoadFriendData();
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
     public bool IsFriend(string indate)
     {
@@ -47,93 +46,24 @@ public class PlayerFriendDB : WritableDatabase, IDatabaseLoad
     }
     public PlayerFriendData GetPlayerData(string indate)
     {
-        if (OfflineMode.Enabled) return default;
-        var bro = Backend.Social.GetUserInfoByInDate(indate);
-        if(bro.IsSuccess() == false)
-        {
-            return new PlayerFriendData();
-        }
-        JsonData jsonData = bro.GetReturnValuetoJSON();
-        PlayerFriendData data = new PlayerFriendData();
-        data.playerNickname = jsonData["row"]["nickname"].ToString();
-        data.playerIndate = jsonData["row"]["inDate"].ToString();
-        data.playerLastLogin = jsonData["row"]["lastLogin"].ToString();
-        return data;
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return default;
     }
     public void GetPlayerDataAsync(string indate,UnityAction<PlayerFriendData> action)
     {
-        if (OfflineMode.Enabled) return;
-        SendQueue.Enqueue(Backend.Social.GetUserInfoByInDate, indate, (callback) =>
-        {
-            if(callback.IsSuccess() == false)
-            {
-                Debug.LogError("Failed to get player data: " + callback.GetErrorCode() + " - " + callback.GetMessage());
-                return;
-            }
-            JsonData jsonData = callback.GetReturnValuetoJSON();
-            PlayerFriendData data = new PlayerFriendData();
-            data.playerNickname = jsonData["row"]["nickname"].ToString();
-            data.playerIndate = jsonData["row"]["inDate"].ToString();
-            data.playerLastLogin = jsonData["row"]["lastLogin"].ToString();
-            action(data);
-        });
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
 
     public void LoadFriendData()
     {
-        if (OfflineMode.Enabled) return;
-        SendQueue.Enqueue(Backend.Friend.GetFriendList,bro =>
-        {
-            if (bro.IsSuccess() == false)
-            {
-                return;
-            }
-            JsonData jsonData = bro.GetReturnValuetoJSON()["rows"];
-
-            if (jsonData == null)
-            {
-                return;
-            }
-
-            playerFriendData.Clear();
-            for (int i = 0; i < jsonData.Count; i++)
-            {
-                PlayerFriendData data = new PlayerFriendData();
-                data.playerNickname = jsonData[i]["nickname"]["S"].ToString();
-                data.playerIndate = jsonData[i]["inDate"]["S"].ToString();
-                data.playerLastLogin = jsonData[i]["lastLogin"]["S"].ToString();
-                playerFriendData.Add(data);
-            }
-
-            Progress = 1;
-            OnTaskDone.OnNext(Unit.Default);
-            Debug.Log("Succsess Friend DB");
-        });
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
     public void LoadFriendDataAsync(UnityAction action)
     {
-        if (OfflineMode.Enabled) return;
-        SendQueue.Enqueue(Backend.Friend.GetFriendList, (callback) => OnLoadFriendDataAsync(callback,action));
-    }
-    private void OnLoadFriendDataAsync(BackendReturnObject bro,UnityAction callback)
-    {
-        if(bro.IsSuccess() == false)
-        {
-            return;
-        }
-        
-        JsonData jsonData = bro.GetReturnValuetoJSON()["rows"];
-        playerFriendData.Clear();
-        for(int i=0;i<jsonData.Count;i++)
-        {
-            PlayerFriendData data = new PlayerFriendData();
-            data.playerNickname = jsonData[i]["nickname"]["S"].ToString();
-            data.playerIndate = jsonData[i]["inDate"]["S"].ToString();
-            data.playerLastLogin = jsonData[i]["lastLogin"]["S"].ToString();
-            playerFriendData.Add(data);
-        }
-        Debug.Log(jsonData.Count);
-        callback();
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
     public override void Load()
     {

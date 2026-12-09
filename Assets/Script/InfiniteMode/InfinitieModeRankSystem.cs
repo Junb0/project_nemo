@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using BackEnd;
 using UniRx;
 
 public class InfinitieModeRankSystem
@@ -68,70 +67,8 @@ public class InfinitieModeRankSystem
 
     public void UpdateRank(InfinitieModeSystem.InfiniteModeDifficulty difficulty)
     {
-        if (OfflineMode.Enabled) return;
-        rankData = new List<RankDB.RankData>();
-        rankScores = new List<int>();
-        string uuid = GetRankUUID(difficulty);
-        string prefix = GetDifficultyPrefix(difficulty);
-
-        SendQueue.Enqueue(Backend.URank.User.GetRankList, uuid, 50, bro =>
-        {
-            if (bro.IsSuccess())
-            {
-                var rankList = bro.Rows();
-                for (int i = 0; i < rankList.Count; i++)
-                {
-                    rankData.Add(new RankDB.RankData(
-                        i + 1,
-                        rankList[i]["nickname"]["S"].ToString(),
-                        long.Parse(rankList[i]["score"]["N"].ToString()),
-                        rankList[i]["gamerInDate"]["S"].ToString()
-                    ));
-                    try { 
-                        
-                        // var aaa = Backend.GameData.GetV2(TABLE_NAME,  rankList[i]["gamerInDate"]["S"].ToString(),
-                        //     Backend.UserInDate);
-                        // if (bro.IsSuccess() && bro.Rows().Count > 0)
-                        // {
-                        //     LitJson.JsonData gameDataListJson = bro.GetFlattenJSON()["row"];
-                        //     if(gameDataListJson.Count <= 0)
-                        //     {
-                        //         rankScores.Add(0);
-                        //     }
-                        //     string scoreStr = gameDataListJson[$"{prefix}_score"].ToString();
-                        //     if (int.TryParse(scoreStr, out int score))
-                        //     {
-                        //         rankScores.Add(score);
-                        //     }
-                        // }
-                        rankScores.Add(int.Parse(rankList[i][$"{prefix}_score"]["N"].ToString())); 
-                        
-                        
-                        }
-                    catch { rankScores.Add(0); }
-                }
-            }
-
-            myRankScore = 0;
-            var myBro = Backend.URank.User.GetMyRank(uuid);
-            if (myBro.IsSuccess() && myBro.Rows().Count > 0)
-            {
-                myRankData = new RankDB.RankData(
-                    int.Parse(myBro.Rows()[0]["rank"]["N"].ToString()),
-                    myBro.Rows()[0]["nickname"]["S"].ToString(),
-                    long.Parse(myBro.Rows()[0]["score"]["N"].ToString()),
-                    myBro.Rows()[0]["gamerInDate"]["S"].ToString()
-                );
-                try { myRankScore = int.Parse(myBro.Rows()[0][$"{prefix}_score"]["N"].ToString()); }
-                catch { myRankScore = 0; }
-            }
-            else
-            {
-                myRankData = new RankDB.RankData(0, "", 0, "");
-            }
-
-            OnRankDataLoad.OnNext(Unit.Default);
-        });
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
 
     public List<RankDB.RankData> GetRankData() => rankData;
@@ -141,67 +78,14 @@ public class InfinitieModeRankSystem
 
     public int GetTableScore(InfinitieModeSystem.InfiniteModeDifficulty difficulty, string indate, string ownerIndate)
     {
-        if (OfflineMode.Enabled) return default;
-        string prefix = GetDifficultyPrefix(difficulty);
-        var bro = Backend.GameData.GetV2(TABLE_NAME, indate, ownerIndate);
-        if (bro.IsSuccess() && bro.Rows().Count > 0)
-        {
-            LitJson.JsonData gameDataListJson = bro.GetFlattenJSON()["row"];
-            if(gameDataListJson.Count <= 0)
-            {
-                return 0;
-            }
-            string scoreStr = gameDataListJson[$"{prefix}_score"].ToString();
-            if (int.TryParse(scoreStr, out int score))
-            {
-                return score;
-            }
-        }
-        return 0;
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return default;
     }
 
     public void RankSave(InfinitieModeSystem.InfiniteModeDifficulty difficulty, int wave, int score)
     {
-        if (OfflineMode.Enabled) return;
-        long prevResult = saveData.bestResult[difficulty];
-        long newResult  = (long)wave * 10_000_000L + score;
-        if (newResult <= prevResult) return;
-
-        saveData.bestWave[difficulty]   = wave;
-        saveData.bestScore[difficulty]  = score;
-        saveData.bestResult[difficulty] = newResult;
-
-        string prefix = GetDifficultyPrefix(difficulty);
-
-        Param param = new Param();
-        param.Add("easy_result",   prefix == "easy"   ? newResult : 0L);
-        param.Add("normal_result", prefix == "normal" ? newResult : 0L);
-        param.Add("hard_result",   prefix == "hard"   ? newResult : 0L);
-        // param.Add($"{prefix}_wave",   wave);
-        // param.Add($"{prefix}_score",  score);
-
-        string rowIndate = string.Empty;
-        var bro = Backend.GameData.Get(TABLE_NAME, new Where());
-        if (!bro.IsSuccess()) return;
-
-        if (bro.FlattenRows().Count > 0)
-        {
-            rowIndate = bro.FlattenRows()[0]["inDate"].ToString();
-        }
-        else
-        {
-            var bro2 = Backend.GameData.Insert(TABLE_NAME, param);
-            if (!bro2.IsSuccess()) return;
-            rowIndate = bro2.GetInDate();
-        }
-
-        Backend.URank.User.UpdateUserScore(GetRankUUID(difficulty), TABLE_NAME, rowIndate, param);
-
-        Param logParam = new Param();
-        logParam.Add("difficulty", difficulty.ToString());
-        logParam.Add("wave", wave);
-        logParam.Add("score", score);
-        OfflineGameLog.InsertLogV2("infinite_mode_rank", logParam);
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
 
     private string GetDifficultyPrefix(InfinitieModeSystem.InfiniteModeDifficulty difficulty)

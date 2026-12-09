@@ -3,7 +3,6 @@ using System.Numerics;
 using UnityEngine;
 using System.Linq;
 using UniRx;
-using BackEnd;
 public class NemoLandTourSystem
 {
     public enum BoardType

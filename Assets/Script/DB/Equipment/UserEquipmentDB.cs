@@ -2,9 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UniRx;
-using BackEnd;
 using System.Linq;
-using LitJson;
 using System.Numerics;
 
 [DatabaseDependency(typeof(EquipmentInfoDatabase), typeof(ItemsDB))]

@@ -6,7 +6,6 @@ using UniRx;
 using UnityEngine.UI;
 using DG.Tweening;
 using TMPro;
-using BackEnd.Quobject.SocketIoClientDotNet.Client;
 
 public interface IStageReward
 {

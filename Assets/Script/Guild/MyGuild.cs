@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using BackEnd;
 using TMPro;
 using Zenject;
 using UniRx;
@@ -17,30 +16,7 @@ public class MyGuild : MonoBehaviour
     public Subject<Unit> OnEnableSubject = new Subject<Unit>();
     [Inject] private PopupAgent popupAgent;
     public void LeaveGuild()
-    {
-        GuildDB guildDB = DatabaseCenter.Get<GuildDB>();
-        if(guildDB.myGuildUser.userPosition == "master" && guildDB.myGuildData.guildUserList.Count > 1)
-        {
-            popupAgent.ShowMessage("길드장은 길드를 탈퇴할 수 없습니다.");
-            return;
-        }
-        popupAgent.ShowYesOrNo("정말 길드를 탈퇴하시겠습니까?", () =>
-        {
-            GuildRadeDB guildRadeDB = DatabaseCenter.Get<GuildRadeDB>();
-            guildRadeDB.ResetRadeData();
-            var bro = Backend.Guild.WithdrawGuildV3();
-            if (bro.IsSuccess() == false)
-            {
-                return;
-            }
-            guildDB.LoadGuildData(GetComponentInParent<GuildUI>().OnStart);
-            popupAgent.ClosePopup();
-        }, () =>
-        { 
-            popupAgent.ClosePopup();
-        });
-
-    }
+    { }
 
     public void OnEnable()
     {

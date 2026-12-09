@@ -1,5 +1,4 @@
 using UnityEngine;
-using BackEnd;
 using System;
 using System.Numerics;
 using UniRx;
@@ -131,39 +130,8 @@ public class NemoLandQuizSystem
 
     public void UpdateStageRank(RankType rankType = RankType.Total)
     {
-        if (OfflineMode.Enabled) return;
-        if(lastUpdateTime[rankType] != DateTime.MinValue && DateTime.Now - lastUpdateTime[rankType] < TimeSpan.FromMinutes(1))
-        {
-            OnRankDataLoad.OnNext(Unit.Default);
-            return;
-        }
-        Debug.Log("로딩");
-        lastUpdateTime[rankType] = DateTime.Now;
-        rankData[rankType] = new List<RankDB.RankData>();
-
-
-        Backend.Leaderboard.User.GetLeaderboard(key[rankType], 50, 0, bro =>
-        {
-            if (bro.IsSuccess())
-            {
-                var rankList = bro.Rows();
-                for (int i = 0; i < rankList.Count; i++)
-                {
-                    rankData[rankType].Add(new RankDB.RankData(
-                        i + 1,
-                        rankList[i]["nickname"].ToString(),
-                        long.Parse(rankList[i]["score"].ToString()),
-                        rankList[i]["gamerInDate"].ToString()
-                    ));
-                }
-                OnRankDataLoad.OnNext(Unit.Default);
-            }
-            else
-            {
-                Debug.LogError("Failed to load leaderboard: " + bro.GetMessage());
-            }
-        });
-        
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
     
     public long scoreToTimeScore(int score)
@@ -186,61 +154,8 @@ public class NemoLandQuizSystem
 
     public void RegistRank(int score_, RankType rankType = RankType.Total)
     {
-        if (OfflineMode.Enabled) return;
-        long score =scoreToTimeScore(score_);
-        if(myRankData[rankType].score >= score)
-        {
-            Debug.Log("이미 등록된 점수보다 낮은 점수입니다.");
-            return;
-        }
-        Param param = new Param();
-
-        param.Add("Score", score);
-
-        if(quizSaveData.GetScore(rankType) < score)
-        {
-            quizSaveData.SetScore(rankType, score);
-            OnChangeScoreSaveData.OnNext(Unit.Default);
-        }
-
-        string rowIndate = string.Empty;
-
-
-            var bro = Backend.GameData.Get(rankTableName[rankType], new Where());
-            if(bro.IsSuccess())
-            {
-                if(bro.FlattenRows().Count > 0)
-                {
-                    rowIndate = bro.FlattenRows()[0]["inDate"].ToString();
-                }
-                else
-                {
-                    var bro2 = Backend.GameData.Insert(rankTableName[rankType], param);
-                    if(bro2.IsSuccess())
-                    {
-                        rowIndate = bro2.GetInDate();
-                    }
-                    else
-                    {
-                        return;
-                    }
-                }
-            }
-            else
-            {
-                return;
-            }
-        OnRankDataSave.OnNext(Unit.Default);
-
-        Backend.Leaderboard.User.UpdateMyDataAndRefreshLeaderboard(key[rankType], rankTableName[rankType], rowIndate, param);
-        
-       
-
-        Observable.Timer(TimeSpan.FromSeconds(1)).Subscribe(_ =>
-        {
-            LoadMyRank(rankType);
-        });
-
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
     public int GetMyRankPersent(RankType rankType = RankType.Total)
     {
@@ -255,25 +170,8 @@ public class NemoLandQuizSystem
     }
     public RankDB.RankData LoadMyRank(RankType rankType = RankType.Total)
     {
-        if (OfflineMode.Enabled) return new RankDB.RankData(0, "", 0, "");  // 오프라인: 순위 없음
-        var bro = Backend.Leaderboard.User.GetMyLeaderboard(key[rankType]);
-        if (bro.IsSuccess())
-        {
-            myRankData[rankType] = new RankDB.RankData(
-                int.Parse(bro.Rows()[0]["rank"].ToString()),
-                bro.Rows()[0]["nickname"].ToString(),
-                long.Parse(bro.Rows()[0]["score"].ToString()),
-                bro.Rows()[0]["gamerInDate"].ToString()
-            );
-            if(rankType == RankType.Total)userCount = int.Parse(bro.GetFlattenJSON()["totalCount"].ToString());
-            return myRankData[rankType];
-        }
-        else
-        {
-            myRankData[rankType] = new RankDB.RankData(0, "", 0, "");
-            return myRankData[rankType];
-        }
-
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return new RankDB.RankData(0, "", 0, "");
     }
     public RankDB.RankData GetMyRankData(RankType rankType = RankType.Total)
     {

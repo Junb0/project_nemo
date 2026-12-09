@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using UniRx;
 using Zenject;
-using BackEnd;
 using TMPro;
 
 public class InfinityRankPopup : MonoBehaviour
@@ -130,7 +129,7 @@ public class InfinityRankPopup : MonoBehaviour
 
         myRankUI.gameObject.SetActive(true);
         int wave = ExtractWave(myRank.score);
-        playerFriendDB.GetPlayerDataAsync(Backend.UserInDate, (data) =>
+        playerFriendDB.GetPlayerDataAsync(OfflinePlayer.UserInDate, (data) =>
         {
             myRankUI.InitEventRank(data, myRank.rank, wave);
             myRankUI.SetResult(myRank.score);

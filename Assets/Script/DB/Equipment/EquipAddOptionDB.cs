@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Numerics;
 using UnityEngine;
-using BackEnd;
 using System.Linq;
 
 [DatabaseDependency(typeof(UserEquipmentDB), typeof(EquipmentInfoDatabase), typeof(EquipAddOptionInfoDatabase))]

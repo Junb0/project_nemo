@@ -4,7 +4,6 @@ using UnityEngine;
 using UniRx;
 using System.Linq;
 using Zenject;
-using BackEnd;
 public class LobbyPrograssLoad : MonoBehaviour
 {
     [Inject] PopupAgent popupAgent;

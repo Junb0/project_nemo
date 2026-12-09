@@ -7,7 +7,6 @@ using UniRx;
 using UnityEngine.SceneManagement;
 using Unity.Mathematics;
 using System.Linq;
-using BackEnd.Quobject.SocketIoClientDotNet.Client;
 // using BackEnd.Quobject.SocketIoClientDotNet.Client;
 
 public interface IComponent

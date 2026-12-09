@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UniRx;
 using UnityEngine.UI;
-using BackEnd;
 using Zenject;
 
 public class Tutorial105 : MonoBehaviour
@@ -35,7 +34,7 @@ public class Tutorial105 : MonoBehaviour
 
             if(!tutorialDB.IsClearedTutorial(id))
             {
-                nickName = Backend.UserNickName;
+                nickName = OfflinePlayer.NickName;
                 StartTutoirial(1);
             }
         }

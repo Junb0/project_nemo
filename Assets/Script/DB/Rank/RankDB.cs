@@ -1,9 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using BackEnd;
 using UniRx;
-using Grpc.Core;
 using System;
 
 
@@ -71,162 +69,34 @@ public class RankDB : Database, IDatabaseLoad
     {
         //UpdateStageRank();
         //UpdateGuildRank();
-        if (OfflineMode.Enabled) return;
-        LoadMyRank();
-        LoadMyGuildRank();
-        LoadMyTowerRank();
-        LoadMyHardRank();
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
 
     public void UpdateGuildRank()
     {
-        if (OfflineMode.Enabled) return;
-        if (lastGuildUpdateTime != DateTime.MinValue && DateTime.Now - lastGuildUpdateTime < TimeSpan.FromMinutes(3))
-        {
-            OnGuildDataLoad.OnNext(Unit.Default);
-            return;
-        }
-        lastGuildUpdateTime = DateTime.Now;
-
-        guildData = new List<RankData>();
-
-        SendQueue.Enqueue(Backend.URank.User.GetRankList, "019746c3-5240-711f-b36f-3fb992b8ffd9", 50, bro =>
-        {
-            if (bro.IsSuccess())
-            {
-                var rankList = bro.Rows();
-                for (int i = 0; i < rankList.Count; i++)
-                {
-                    guildData.Add(new RankData(
-                        i + 1,
-                        rankList[i]["guildName"]["S"].ToString(),
-                        long.Parse(rankList[i]["score"]["N"].ToString()),
-                        rankList[i]["guildInDate"]["S"].ToString()
-                    ));
-                    GuildDB.GetGuildInfoV3Use();
-                    GuildDB guildDB = DatabaseCenter.Get<GuildDB>();
-                    var bro2 = guildDB.GetGuildDataByIndate(rankList[i]["guildInDate"]["S"].ToString());
-                    if (bro2.IsSuccess())
-                    {
-                        guildData[i].guildMaster = bro2.GetReturnValuetoJSON()["guild"]["masterNickname"]["S"].ToString();
-                        guildData[i].memberCount = int.Parse(bro2.GetReturnValuetoJSON()["guild"]["memberCount"]["N"].ToString());
-                    }
-                    else
-                    {
-                        guildData[i].guildMaster = "";
-                        guildData[i].memberCount = 0;
-                    }
-                }
-                OnGuildDataLoad.OnNext(Unit.Default);
-            }
-            progress += 0.5f;
-            if (progress == 1)
-                OnTaskDone.OnNext(Unit.Default);
-        });
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
     public void UpdateTowerRank()
     {
-        if (OfflineMode.Enabled) return;
-        if (lastTowerUpdateTime != DateTime.MinValue && DateTime.Now - lastTowerUpdateTime < TimeSpan.FromMinutes(3))
-        {
-            OnTowerDataLoad.OnNext(Unit.Default);
-            return;
-        }
-        Debug.Log("로딩");
-        lastTowerUpdateTime = DateTime.Now;
-        towerData = new List<RankData>();
-
-        SendQueue.Enqueue(Backend.URank.User.GetRankList, TOWERRANK_UUID, 50, bro =>
-        {
-            if (bro.IsSuccess())
-            {
-                var rankList = bro.Rows();
-                for (int i = 0; i < rankList.Count; i++)
-                {
-                    towerData.Add(new RankData(
-                        i + 1,
-                        rankList[i]["nickname"]["S"].ToString(),
-                        long.Parse(rankList[i]["score"]["N"].ToString()),
-                        rankList[i]["gamerInDate"]["S"].ToString()
-                    ));
-                }
-                OnTowerDataLoad.OnNext(Unit.Default);
-            }
-
-            progress += 0.5f;
-            if (progress == 1)
-                OnTaskDone.OnNext(Unit.Default);
-        });
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
     public void UpdateHardStageRank()
     {
-        if (OfflineMode.Enabled) return;
-        if (lastHardUpdateTime != DateTime.MinValue && DateTime.Now - lastHardUpdateTime < TimeSpan.FromMinutes(3))
-        {
-            OnStageHardDataLoad.OnNext(Unit.Default);
-            return;
-        }
-        Debug.Log("로딩");
-        lastHardUpdateTime = DateTime.Now;
-        hardRankData = new List<RankData>();
-
-        SendQueue.Enqueue(Backend.URank.User.GetRankList, STAGEHARDRANK_UUID, 50, bro =>
-        {
-            if (bro.IsSuccess())
-            {
-                var rankList = bro.Rows();
-                for (int i = 0; i < rankList.Count; i++)
-                {
-                    hardRankData.Add(new RankData(
-                        i + 1,
-                        rankList[i]["nickname"]["S"].ToString(),
-                        long.Parse(rankList[i]["score"]["N"].ToString()),
-                        rankList[i]["gamerInDate"]["S"].ToString()
-                    ));
-                }
-                OnStageHardDataLoad.OnNext(Unit.Default);
-            }
-        });
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
     public void UpdateStageRank()
     {
-        if (OfflineMode.Enabled) return;
-        if (lastUpdateTime != DateTime.MinValue && DateTime.Now - lastUpdateTime < TimeSpan.FromMinutes(3))
-        {
-            OnRankDataLoad.OnNext(Unit.Default);
-            return;
-        }
-        Debug.Log("로딩");
-        lastUpdateTime = DateTime.Now;
-        rankData = new List<RankData>();
-
-        SendQueue.Enqueue(Backend.URank.User.GetRankList, STAGERANK_UUID, 50, bro =>
-        {
-            if (bro.IsSuccess())
-            {
-                var rankList = bro.Rows();
-                for (int i = 0; i < rankList.Count; i++)
-                {
-                    rankData.Add(new RankData(
-                        i + 1,
-                        rankList[i]["nickname"]["S"].ToString(),
-                        long.Parse(rankList[i]["score"]["N"].ToString()),
-                        rankList[i]["gamerInDate"]["S"].ToString()
-                    ));
-                }
-                OnRankDataLoad.OnNext(Unit.Default);
-            }
-
-            progress += 0.5f;
-            if (progress == 1)
-                OnTaskDone.OnNext(Unit.Default);
-        });
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
     public void SaveGuildRank(int score)
     {
-        if (OfflineMode.Enabled) return;
-        LoadMyRank();
-        Backend.URank.Guild.UpdateGuildMetaData("019746c3-5240-711f-b36f-3fb992b8ffd9", "guildRadeScore", score);
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
     public List<RankData> GetRankData()
     {
@@ -279,83 +149,28 @@ public class RankDB : Database, IDatabaseLoad
 
     public RankData LoadMyRank()
     {
-        if (OfflineMode.Enabled) return new RankData(0, "", 0, "");  // 오프라인: 순위 없음
-        var bro = Backend.URank.User.GetMyRank(STAGERANK_UUID);
-        if (bro.IsSuccess())
-        {
-            myRankData = new RankData(
-                int.Parse(bro.Rows()[0]["rank"]["N"].ToString()),
-                bro.Rows()[0]["nickname"]["S"].ToString(),
-                long.Parse(bro.Rows()[0]["score"]["N"].ToString()),
-                bro.Rows()[0]["gamerInDate"]["S"].ToString()
-            );
-            return myRankData;
-        }
-        else return null;
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return new RankData(0, "", 0, "");
     }
     public RankData LoadMyHardRank()
     {
-        if (OfflineMode.Enabled) return new RankData(0, "", 0, "");  // 오프라인: 순위 없음
-        var bro = Backend.URank.User.GetMyRank(STAGEHARDRANK_UUID);
-        if (bro.IsSuccess())
-        {
-            myHardRankData = new RankData(
-                int.Parse(bro.Rows()[0]["rank"]["N"].ToString()),
-                bro.Rows()[0]["nickname"]["S"].ToString(),
-                long.Parse(bro.Rows()[0]["score"]["N"].ToString()),
-                bro.Rows()[0]["gamerInDate"]["S"].ToString()
-            );
-            return myHardRankData;
-        }
-        else return null;
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return new RankData(0, "", 0, "");
     }
     public RankData LoadTowerMyRank()
     {
-        if (OfflineMode.Enabled) return new RankData(0, "", 0, "");  // 오프라인: 순위 없음
-        var bro = Backend.URank.User.GetMyRank(TOWERRANK_UUID);
-        if (bro.IsSuccess())
-        {
-            myTowerData = new RankData(
-                int.Parse(bro.Rows()[0]["rank"]["N"].ToString()),
-                bro.Rows()[0]["nickname"]["S"].ToString(),
-                long.Parse(bro.Rows()[0]["score"]["N"].ToString()),
-                bro.Rows()[0]["gamerInDate"]["S"].ToString()
-            );
-            return myTowerData;
-        }
-        else return null;
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return new RankData(0, "", 0, "");
     }
     public RankData LoadMyGuildRank()
     {
-        if (OfflineMode.Enabled) return new RankData(0, "", 0, "");  // 오프라인: 순위 없음
-        var bro = Backend.Leaderboard.Guild.GetMyLeaderboard("019746c3-5240-711f-b36f-3fb992b8ffd9");
-        if (bro.IsSuccess())
-        {
-            myGuildData = new RankData(
-                int.Parse(bro.Rows()[0]["rank"].ToString()),
-                bro.Rows()[0]["guildName"].ToString(),
-                long.Parse(bro.Rows()[0]["score"].ToString()),
-                bro.Rows()[0]["guildInDate"].ToString()
-            );
-            return myGuildData;
-        }
-        else return null;
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return new RankData(0, "", 0, "");
     }
     public RankData LoadMyTowerRank()
     {
-        if (OfflineMode.Enabled) return new RankData(0, "", 0, "");  // 오프라인: 순위 없음
-        var bro = Backend.URank.User.GetMyRank(TOWERRANK_UUID);
-        if (bro.IsSuccess())
-        {
-            myTowerData = new RankData(
-                int.Parse(bro.Rows()[0]["rank"]["N"].ToString()),
-                bro.Rows()[0]["nickname"]["S"].ToString(),
-                long.Parse(bro.Rows()[0]["score"]["N"].ToString()),
-                bro.Rows()[0]["gamerInDate"]["S"].ToString()
-            );
-            return myTowerData;
-        }
-        else return null;
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return new RankData(0, "", 0, "");
     }
 }
         /*

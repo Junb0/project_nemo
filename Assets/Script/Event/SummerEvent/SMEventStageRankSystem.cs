@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using BackEnd;
 using UniRx;
 using System;
 using System.Linq;
@@ -45,37 +44,8 @@ public class SMEventStageRankSystem
     }
     public void UpdateStageRank()
     {
-        if (OfflineMode.Enabled) return;
-        if(lastUpdateTime != DateTime.MinValue && DateTime.Now - lastUpdateTime < TimeSpan.FromMinutes(1))
-        {
-            OnRankDataLoad.OnNext(Unit.Default);
-            return;
-        }
-        Debug.Log("로딩");
-        lastUpdateTime = DateTime.Now;
-        rankData = new List<RankDB.RankData>();
-
-        Backend.Leaderboard.User.GetLeaderboard(key, 50, 0, bro =>
-        {
-            if (bro.IsSuccess())
-            {
-                var rankList = bro.Rows();
-                for (int i = 0; i < rankList.Count; i++)
-                {
-                    rankData.Add(new RankDB.RankData(
-                        i + 1,
-                        rankList[i]["nickname"].ToString(),
-                        long.Parse(rankList[i]["score"].ToString()),
-                        rankList[i]["gamerInDate"].ToString()
-                    ));
-                }
-                OnRankDataLoad.OnNext(Unit.Default);
-            }
-            else
-            {
-                Debug.LogError("Failed to load leaderboard: " + bro.GetMessage());
-            }
-        });
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
 
     public List<RankDB.RankData> GetRankData()
@@ -85,78 +55,13 @@ public class SMEventStageRankSystem
 
     public void RegistRank(int score)
     {
-        if (OfflineMode.Enabled) return;
-        if(myRankData.score >= score)
-        {
-            Debug.Log("이미 등록된 점수보다 낮은 점수입니다.");
-            return;
-        }
-        Param param = new Param();
-        
-        param.Add(scoreColumn, score);
-
-        if(saveData.score < score)
-        {
-            saveData.score = score;
-            OnChangeScoreSaveData.OnNext(Unit.Default);
-        }
-
-        string rowIndate = string.Empty;
-
-        var bro = Backend.GameData.Get(rankTableName, new Where());
-        if(bro.IsSuccess())
-        {
-            if(bro.FlattenRows().Count > 0)
-            {
-                rowIndate = bro.FlattenRows()[0]["inDate"].ToString();
-            }
-            else
-            {
-                var bro2 = Backend.GameData.Insert(rankTableName, param);
-                if(bro2.IsSuccess())
-                {
-                    rowIndate = bro2.GetInDate();
-                }
-                else
-                {
-                    return;
-                }
-            }
-        }
-        else
-        {
-            return;
-        }
-        OnRankDataSave.OnNext(Unit.Default);
-
-        Backend.Leaderboard.User.UpdateMyDataAndRefreshLeaderboard(key, rankTableName, rowIndate, param);
-
-        Observable.Timer(TimeSpan.FromSeconds(1)).Subscribe(_ =>
-        {
-            LoadMyRank();
-        });
-
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
     public RankDB.RankData LoadMyRank()
     {
-        if (OfflineMode.Enabled) return new RankDB.RankData(0, "", 0, "");  // 오프라인: 순위 없음
-        var bro = Backend.Leaderboard.User.GetMyLeaderboard(key);
-        if (bro.IsSuccess())
-        {
-            myRankData = new RankDB.RankData(
-                int.Parse(bro.Rows()[0]["rank"].ToString()),
-                bro.Rows()[0]["nickname"].ToString(),
-                long.Parse(bro.Rows()[0]["score"].ToString()),
-                bro.Rows()[0]["gamerInDate"].ToString()
-            );
-            return myRankData;
-        }
-        else
-        {
-            myRankData = new RankDB.RankData(0, "", 0, "");
-            return myRankData;
-        }
-
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return new RankDB.RankData(0, "", 0, "");
     }
     public RankDB.RankData GetMyRankData()
     {

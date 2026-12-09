@@ -4,7 +4,6 @@ using UnityEngine;
 using TMPro;
 using UniRx;
 using Zenject;
-using BackEnd;
 
 public class NemoGachaButton : GachaButton
 {

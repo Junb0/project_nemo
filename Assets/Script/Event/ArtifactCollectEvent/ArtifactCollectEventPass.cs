@@ -2,7 +2,6 @@ using UnityEngine;
 using System.Collections.Generic;
 using Zenject;
 using UniRx;    
-using BackEnd;
 
 public interface IRubyPassSystem
 {

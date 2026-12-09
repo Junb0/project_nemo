@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
 using System.Numerics;
-using BackEnd;
 using UniRx;
 public class TreasureGachaButton : GachaButton
 {

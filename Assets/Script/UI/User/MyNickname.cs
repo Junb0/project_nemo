@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
-using BackEnd;
 using UniRx;
 using System;
 public class MyNickname : MonoBehaviour, IDisposable
@@ -12,7 +11,7 @@ public class MyNickname : MonoBehaviour, IDisposable
 
     private void Start()
     {
-        nicknameText.text = Backend.UserNickName;
+        nicknameText.text = OfflinePlayer.NickName;
         _eventListener.Add(EventBroadcaster.GetSubject<ChangeNickName>()
             .Subscribe(nickname =>
             {

@@ -2,8 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UniRx;
-using BackEnd;
-using LitJson;
 
 [DatabaseDependency(typeof(LabTreeInfoDatabase), typeof(OutGameValueInfoDatabase))]
 public class LabTreeDB : WritableDatabase, IDatabaseLoad

@@ -1,7 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
 using BigNumber;
-using BackEnd;
 
 [DatabaseDependency(typeof(UserEquipmentDB))]
 public class EquipmentSmeltingInfoDatabse : Database

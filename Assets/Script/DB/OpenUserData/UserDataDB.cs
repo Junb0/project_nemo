@@ -1,12 +1,11 @@
+using LitJson;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using BackEnd;
 using UnityEngine;
 using UniRx;
 using UnityEditor;
 using System;
-using LitJson;
 using UnityEngine.Events;
 
 [DatabaseDependency(typeof(PlayerLevelDB), typeof(GuildDB), typeof(StageDB), typeof(RankDB),typeof(UserDeckDB),typeof(UserNemoDB),typeof(DailyDungeonDB),typeof(PlayerIconDB))]
@@ -56,9 +55,8 @@ public class UserDataDB : Database, IDatabaseLoad
         Debug.Log("succ유저 데이터 로드 완료");
         Progress = 1;
         OnTaskDone.OnNext(Unit.Default);
-        if (OfflineMode.Enabled) return;
-        SaveStartData_async(null);
-
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
     private async void SaveStartData_async(EventArgs e)
     {
@@ -120,11 +118,11 @@ public class UserDataDB : Database, IDatabaseLoad
         Param param = new Param();
         param = AddData("DefenceDeck", deckData, param);
         BackEndTableManager.Instance.UpdateTable("ShowUserData", param);
-        if (userCache.ContainsKey(Backend.PlayerInDate))
+        if (userCache.ContainsKey(OfflinePlayer.PlayerInDate))
         {
-            if (userCache[Backend.PlayerInDate].ContainsKey("DefenceDeck"))
+            if (userCache[OfflinePlayer.PlayerInDate].ContainsKey("DefenceDeck"))
             {
-                userCache[Backend.PlayerInDate]["DefenceDeck"]["S"] = deckData;
+                userCache[OfflinePlayer.PlayerInDate]["DefenceDeck"]["S"] = deckData;
             }
             // BackEndManager.Instance.UpdateAuthenticatedRowAsync("ShowUserData", param);
         }
@@ -291,31 +289,8 @@ public class UserDataDB : Database, IDatabaseLoad
     }
     public JsonData GetPlayerAllData(string indate)
     {
-        if (OfflineMode.Enabled) return default;
-        //Debug.Log("GetPlayerAllData : " + indate);
-        if(indate == null)
-        {
-            return null;
-        }
-        if(userCache.ContainsKey(indate))
-        {
-            return userCache[indate];
-        }
-        else
-        {
-            var bro = Backend.PlayerData.GetOtherData("ShowUserData", indate);
-            if(bro.IsSuccess())
-            {
-                //Debug.Log("GetPlayerAllData Success : " + bro.GetReturnValuetoJSON()["rows"][0]["BattlePower"]["S"].ToString());
-                if(bro.GetReturnValuetoJSON()["rows"].Count>0)
-                {
-                    userCache.Add(indate, bro.GetReturnValuetoJSON()["rows"][0]);
-                    return userCache[indate];
-                }
-                else return null;
-            }
-            else return null;
-        }
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return default;
     }
     public string GetStageRank(string indate)
     {

@@ -7,7 +7,6 @@ using UnityEngine.SceneManagement;
 using System.Numerics;
 using Zenject;
 using UniRx;
-using BackEnd;
 public class DungeonPopup : MonoBehaviour
 {
     [SerializeField] private TMP_Text dungeonLevel;

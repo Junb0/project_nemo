@@ -4,7 +4,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using UniRx;
 using TMPro;
-using WebSocket4Net.Command;
 
 public class EventShineTree : StageEventObjUI
 {

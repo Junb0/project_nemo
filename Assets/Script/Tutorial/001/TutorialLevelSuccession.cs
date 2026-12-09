@@ -1,7 +1,6 @@
 using UnityEngine;
 using UniRx;
 using UnityEngine.UI;
-using BackEnd;
 using System.Linq;
 using Zenject;
 
@@ -45,7 +44,7 @@ public class TutorialLevelSuccession : TutorialSequnceBase
                 if(!tutorialDB.IsClearedTutorial(id))
                 {
                     attendanceStartPopup.SetActive(false);
-                    nickName = Backend.UserNickName;
+                    nickName = OfflinePlayer.NickName;
                     StartTutoirial(1);
                     base.StartTutorialMode();
                 }

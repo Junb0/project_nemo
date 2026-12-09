@@ -3,7 +3,6 @@ using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.UI;
 using Zenject;
-using BackEnd;
 
 public class AnotherStoryBuringMissionElement : MonoBehaviour
 {
