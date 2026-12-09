@@ -48,6 +48,44 @@ public static class SteamCampaign
         return list.Distinct().ToList();
     }
 
+    /// <summary>스팀 모드에서 가진 유닛 = 시작 6종 + 클리어한 판의 해금 유닛(UserNemoDB.HasNemo). 세이브가 바뀔 때만 다시 센다.</summary>
+    private static HashSet<int> unlockedCache;
+    private static int unlockedCacheStamp = -1;
+    public static bool IsUnlocked(int nemoId)
+    {
+        if (!DatabaseCenter.IsRegistered(typeof(SteamCampaignDB))) return Array.IndexOf(StartUnits, nemoId) >= 0;
+        var db = DatabaseCenter.Get<SteamCampaignDB>();
+        int stamp = db.GetHashCode() * 31 + db.Runs.Count(r => r.clears > 0);
+        if (unlockedCache == null || stamp != unlockedCacheStamp)
+        {
+            unlockedCache = new HashSet<int>(UnlockedUnits(db));
+            unlockedCacheStamp = stamp;
+        }
+        return unlockedCache.Contains(nemoId);
+    }
+
+    /// <summary>이번 판에 실제로 나간 유닛(숙련 판 수를 셀 때 씀).</summary>
+    public static readonly List<int> LastRunDeck = new List<int>();
+
+    /// <summary>캠페인 판에서 덱을 소환할 때(NamoDeckCreate.SpawnDeck) 부른다: 잠긴 유닛을 빼고 그 판의 덱 칸 수(3 · 4 · 5)까지만 남긴다.
+    /// 캠페인 판이 아니면(GM fixture 포함) 그대로 돌려준다.</summary>
+    public static int[] FilterDeck(UserDeckDB.DeckType deckType, UserDeckDB.DeckData deckData)
+    {
+        int[] keys = deckData.nemoPosition.Keys.ToArray();
+        var run = SteamMode.Enabled ? Get(SteamDevRun.CurrentRunNo) : null;
+        if (run == null) return keys;
+        // 잠긴 유닛은 덱에서 빼고, 남은 게 없으면 해금된 유닛으로 자동 편성한다(모바일 세이브를 그대로 들고 온 경우).
+        foreach (int k in keys) if (k != 0 && !IsUnlocked(k)) deckData.nemoPosition.Remove(k);
+        if (!deckData.nemoPosition.Keys.Any(k => k != 0)) DatabaseCenter.Get<UserDeckDB>().ApplyAutoDeck(deckType);
+        keys = deckData.nemoPosition.Keys.ToArray();
+        var kept = keys.Where(k => k != 0 && IsUnlocked(k)).Take(run.deckSlots).ToArray();
+        // 덱 칸을 넘는 유닛도 세이브 덱에서 뺀다(덱을 읽는 다른 코드 · 이벤트가 소환된 유닛과 같은 목록을 보게).
+        foreach (int k in keys) if (Array.IndexOf(kept, k) < 0) deckData.nemoPosition.Remove(k);
+        LastRunDeck.Clear();
+        LastRunDeck.AddRange(kept);
+        return kept;
+    }
+
     /// <summary>판을 시작할 때(NormalStageSystem) 부른다. 개발용 판이면 끝날 때 결과를 세이브에 남긴다.</summary>
     public static void OnStageStart(NormalStageSystem stage)
     {
@@ -58,7 +96,13 @@ public static class SteamCampaign
         {
             bool cleared = stage.ActIndex >= stage.GetActCount();
             var db = DatabaseCenter.Get<SteamCampaignDB>();
-            if (SteamMode.Enabled) SteamMedals.OnRunEnd(cleared, firstClear: cleared && !db.IsCleared(no));
+            if (SteamMode.Enabled)
+            {
+                // 숙련: 덱에 넣고 끝낸 판(클리어든 실패든) 수. 2판 → 숙련 2, 5판 → 숙련 3(설계 "유닛 숙련").
+                var meta = DatabaseCenter.Get<SteamMetaDB>();
+                foreach (int id in LastRunDeck) meta.AddUnitRun(id);
+                SteamMedals.OnRunEnd(cleared, firstClear: cleared && !db.IsCleared(no));
+            }
             db.Record(no, cleared, Math.Min(stage.ActIndex, stage.GetActCount()));
         });
     }

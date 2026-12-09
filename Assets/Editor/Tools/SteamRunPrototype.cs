@@ -95,6 +95,7 @@ public static class SteamRunPrototype
 
     public static string StartAutoPlayAll() => StartQueue(Enumerable.Range(1, SteamCampaign.Runs.Length).ToArray());
     public static string StartAutoPlay1() => StartQueue(1);
+    public static string StartAutoPlay12() => StartQueue(1, 2);
     public static string StartAutoPlay2() => StartQueue(2);
     public static string StartAutoPlay3() => StartQueue(3);
     public static string StartAutoPlay4() => StartQueue(4);
@@ -341,7 +342,7 @@ public static class SteamRunPrototype
         string result = cleared ? "클리어" : $"실패 (웨이브 {stage.ActIndex}/{stage.GetActCount()})";
         string err = errorCount == 0 ? "0" : $"{errorCount} ({firstError})";
         var rec = DatabaseCenter.Get<SteamCampaignDB>().GetRecord(CurrentRun);
-        Row($"| {CurrentRun} | {result} | {stage.GetActCount()} | {seconds:F0}초 (×{TIME_SCALE}) | {err} | 기록 {(rec == null ? "없음" : $"시도 {rec.tries} · 클리어 {rec.clears}")} | +{SteamMedals.RunEarned} (보유 {DatabaseCenter.Get<SteamMetaDB>().Medals}) |");
+        Row($"| {CurrentRun} | {result} | {stage.GetActCount()} | {seconds:F0}초 (×{TIME_SCALE}) | {err} | 기록 {(rec == null ? "없음" : $"시도 {rec.tries} · 클리어 {rec.clears}")} | +{SteamMedals.RunEarned} (보유 {DatabaseCenter.Get<SteamMetaDB>().Medals}) | {string.Join(" ", SteamCampaign.LastRunDeck.Select(id => $"{id}({DatabaseCenter.Get<SteamMetaDB>().GetUnitRuns(id)}판·숙련{SteamMeta.Mastery(id)})"))} |");
         Application.logMessageReceived -= OnLog;
         Time.timeScale = 1f;
         SetPhase(Phase.WaitExit);
@@ -379,7 +380,7 @@ public static class SteamRunPrototype
         CurrentPhase = Phase.Idle;
         GoldenMasterFixture.FixturePath = "";
         SteamDevRun.Set(null);
-        string table = "| 판 | 결과 | 웨이브 | 걸린 시간 | 에러 로그 | 세이브 기록 | 훈장 |\n|---|---|---|---|---|---|---|\n" + SessionState.GetString(KEY_TABLE, "");
+        string table = "| 판 | 결과 | 웨이브 | 걸린 시간 | 에러 로그 | 세이브 기록 | 훈장 | 나간 덱(판 수 · 숙련) |\n|---|---|---|---|---|---|---|---|\n" + SessionState.GetString(KEY_TABLE, "");
         File.WriteAllText(ReportPath, "결과: 끝\n" + table + "\n" + SessionState.GetString(KEY_LOG, ""));
         Debug.Log("[SteamRun] 끝\n" + table);
     }

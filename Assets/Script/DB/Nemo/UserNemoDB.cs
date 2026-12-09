@@ -234,6 +234,7 @@ public class UserNemoDB : WritableDatabase, IDatabaseLoad
 
     public bool HasNemo(int id)
     {
+        if (SteamMode.Enabled) return saveData.nemoDataDic.ContainsKey(id) && SteamCampaign.IsUnlocked(id); // 스팀판: 캠페인 해금(docs/steam/PLAN.md 2-9)
         if(!saveData.nemoDataDic.ContainsKey(id))
         {
             return false;
