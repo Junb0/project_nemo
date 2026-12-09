@@ -11,6 +11,10 @@ public class StageReloadButton : MonoBehaviour
 
     public void UpdateButton()
     {
+        // 스팀판 연구소 "물류폭주": 판당 무료 재설정 +1(docs/steam/PLAN.md 2-9)
+        int labExtra = SteamLab.IntValue(OutGameValueDatabase.OutGameValueType.ShopRefreshCount);
+        freeReloadCount = 2 + labExtra;
+        reloadCount = 5 + labExtra;
         if (StageSpecialStat.adsCount >= freeReloadCount)
         {
             reloadButton.transform.GetChild(1).gameObject.SetActive(true);
@@ -40,7 +44,7 @@ public class StageReloadButton : MonoBehaviour
         reloadButton.onClick.RemoveAllListeners();
         reloadButton.onClick.AddListener(() =>
         {
-            if (StageSpecialStat.adsCount < 2)
+            if (StageSpecialStat.adsCount < freeReloadCount)
             {
                 ReloadReward();
             }

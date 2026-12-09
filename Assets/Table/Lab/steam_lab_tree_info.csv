@@ -1,0 +1,13 @@
+﻿id,name,max_level,level_up_cost,prerequisites,type,value
+10,공격력 증강,1,10,,AttackPower,5
+20,체력증강,1,10,10:1,MaxHp,5
+31,날카로운 조각,2,15,20:1,CriticalDamage,4|8
+42,의문의 책 발견,3,15,31:2,SkillDamage,3|6|9
+51,투자의 귀재,1,20,20:1,AddGold,10
+62,통찰력 훈련,3,20,42:3,CriticalRate,1|2|3
+70,여러 신 믿기,1,40,51:1,BlessingCountUp,1
+71,특식 배급,5,15,62:3,AttackPower,2|4|6|8|10
+80,물류폭주,1,30,70:1,ShopRefreshCount,1
+91,덜 아프게 맞기,2,20,62:3,MaxHp,5|10
+100,신소재 박스,1,40,"80:1,91:2",DockBoxRarityUp,1
+130,초월자 네모,10,30,"100:1,71:5",AttackPowerAndMaxHP,2|4|6|8|10|12|14|16|18|20

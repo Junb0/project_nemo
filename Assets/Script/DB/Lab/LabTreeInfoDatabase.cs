@@ -88,7 +88,8 @@ public class LabTreeInfoDatabase : Database
 
     public void LoadLabTreeInfo()
     {
-        var table = ReadResource("Table/lab_tree_info");
+        // 스팀판은 12노드 표(docs/steam/PLAN.md 2-9)
+        var table = ReadResource(SteamMode.Enabled ? SteamLab.TABLE : "Table/lab_tree_info");
 
         for (int i = 0; i < table.Count; ++i)
         {

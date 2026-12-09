@@ -52,6 +52,7 @@ public class OutGameValueInfoDatabase : Database
 
     public string GetOutGameValueText(OutGameValueType valueType, float value)
     {
+        if (SteamMode.Enabled && SteamLab.Text(valueType, value) is string steamText) return steamText;
         if (outGameValueInfoDic.ContainsKey(valueType))
         {
             var info = outGameValueInfoDic[valueType];

@@ -80,7 +80,7 @@ public static class EditorFileTrigger
                     break;
                 case var c when c.StartsWith("run "):
                     // run 클래스.메서드 : 인자 없는 public static 에디터 메서드를 부른다. 반환값(문자열)은 상태 파일에 남긴다.
-                    if (EditorApplication.isPlaying) { WriteStatus("run 거부: 플레이 중"); return; }
+                    if (EditorApplication.isPlaying && !c.Contains(".Play")) { WriteStatus("run 거부: 플레이 중(플레이 중에 부를 메서드는 이름을 Play로 시작)"); return; }
                     string target = c.Substring(4).Trim();
                     int dot = target.LastIndexOf('.');
                     Type type = null;

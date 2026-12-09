@@ -14,8 +14,7 @@ public static class SteamMedals
     private static float runPending;      // 아직 지급 안 한 소수점
     public static int RunEarned { get; private set; }
 
-    private static float LabBonus =>
-        DatabaseCenter.Get<OutGameValueDatabase>().GetValue(OutGameValueDatabase.OutGameValueType.AddGold).value1 / 100f;
+    private static float LabBonus => SteamLab.Value(OutGameValueDatabase.OutGameValueType.AddGold) / 100f;
 
     public static void BeginRun()
     {

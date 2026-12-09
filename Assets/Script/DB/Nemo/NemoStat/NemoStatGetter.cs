@@ -162,7 +162,8 @@ public class NemoStatGetter
         NemoInfoDatabase.NemoStatData parseStat = nemoStat
             + GetAddPercentageStat(nemoStat, GetAddOutGameStat())
             + GetAddPercentageStat(nemoStat, GetTypeStat(nemoId))
-            + GetAddPercentageStat(nemoStat, SteamMeta.MasteryStat(nemoId));
+            + GetAddPercentageStat(nemoStat, SteamMeta.MasteryStat(nemoId))
+            + GetAddPercentageStat(nemoStat, SteamLab.StatBonus());
         for (int i = 0; i < addStats.Length; ++i)
             parseStat += GetAddPercentageStat(nemoStat, addStats[i]);
         return parseStat;

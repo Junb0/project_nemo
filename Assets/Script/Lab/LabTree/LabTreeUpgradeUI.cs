@@ -34,7 +34,7 @@ public class LabTreeUpgradeUI : MonoBehaviour
         int labTreeLevel = labTreeDB.GetLabTreeLevel(id);
 
         ItemsDB itemDb = DatabaseCenter.Get<ItemsDB>();
-        BigInteger haveCost = itemDb.GetItem(51).value;
+        BigInteger haveCost = SteamMode.Enabled ? DatabaseCenter.Get<SteamMetaDB>().Medals : itemDb.GetItem(51).value; // 스팀판: 원정 훈장
 
         labTreeNode.Init(id);
         nameText.text = labTreeInfo.name;
@@ -97,7 +97,9 @@ public class LabTreeUpgradeUI : MonoBehaviour
 
         // DatabaseCenter.Get<LabTreePointDB>().Data.Add(-1);
         ItemsDB itemDb = DatabaseCenter.Get<ItemsDB>();
-        itemDb.AddItem(51, -labTreeInfo.GetLabTreeLevelData(labTreeLevel + 1).labTreeCost);
+        int cost = labTreeInfo.GetLabTreeLevelData(labTreeLevel + 1).labTreeCost;
+        if (SteamMode.Enabled) { if (!DatabaseCenter.Get<SteamMetaDB>().SpendMedals(cost)) return; }
+        else itemDb.AddItem(51, -cost);
         // if(labTreeInfoDatabase.GetLabTreeCost(id) > DatabaseCenter.Get<GoldDB>().Data.value)
         // {
         //     return;
