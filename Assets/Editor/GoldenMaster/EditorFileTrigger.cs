@@ -74,6 +74,18 @@ public static class EditorFileTrigger
                     break;
                 case "status":
                     break;
+                case var c when c.StartsWith("run "):
+                    // run 클래스.메서드 : 인자 없는 public static 에디터 메서드를 부른다. 반환값(문자열)은 상태 파일에 남긴다.
+                    if (EditorApplication.isPlaying) { WriteStatus("run 거부: 플레이 중"); return; }
+                    string target = c.Substring(4).Trim();
+                    int dot = target.LastIndexOf('.');
+                    Type type = null;
+                    foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+                        if ((type = asm.GetType(target.Substring(0, dot))) != null) break;
+                    var method = type?.GetMethod(target.Substring(dot + 1), System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                    if (method == null) { WriteStatus("error run: 메서드 없음 " + target); return; }
+                    WriteStatus("done " + command + "\n" + method.Invoke(null, null));
+                    return;
                 default:
                     WriteStatus("모르는 명령: " + command);
                     return;
