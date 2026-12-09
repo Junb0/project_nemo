@@ -1,0 +1,24 @@
+SetMaxWave 2;
+
+Message 이곳은 네모들의 전장입니다.;
+Spawn EID:1/POS:0,6;
+Wait 2;
+Message 당신의 실력을 발휘할 때가 되었어요!;
+
+
+Wait AllEnemyDie;
+
+Message 훌륭합니다!;
+Wait 2;
+
+Message 적들이 더 몰려옵니다! 감당 할 수 있으시죠?!;
+AddWave;
+Wait 1;
+ResetPosition;
+
+Spawn EID:1/POS:-0.2,6;
+Spawn EID:1/POS:0.2,6;
+
+Wait AllEnemyDie;
+
+StageEnd;

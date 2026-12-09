@@ -1,0 +1,155 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3152607671723266986
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3328455752088688650}
+  - component: {fileID: 2991360041063703048}
+  - component: {fileID: 5032930002165211800}
+  - component: {fileID: 1260570226270861060}
+  m_Layer: 5
+  m_Name: Image_AddIcon
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &3328455752088688650
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3152607671723266986}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -351.5, y: 0.0000019073}
+  m_SizeDelta: {x: 62.96, y: 62.96}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &2991360041063703048
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3152607671723266986}
+  m_CullTransparentMesh: 1
+--- !u!114 &5032930002165211800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3152607671723266986}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 6b236940fa642384d804ee6f5de5df19, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!114 &1260570226270861060
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3152607671723266986}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9404498bc2787342a9a56be10a26ebe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  addOptionIcons:
+  - addOption: 6
+    icons:
+    - {fileID: 21300000, guid: 0c6149a3f21ab384eba082b75d9ffcd8, type: 3}
+    - {fileID: 21300000, guid: 2a8cec083614ed84eb29d4f19107d063, type: 3}
+    - {fileID: 21300000, guid: 7518f77747198a849a5d016b1731d341, type: 3}
+    - {fileID: 21300000, guid: 8cf44dc838035f342a809d0a95e58fcf, type: 3}
+    - {fileID: 21300000, guid: 84336a561053b574fa9ed3eec231e919, type: 3}
+  - addOption: 2
+    icons:
+    - {fileID: 21300000, guid: 25a6d5ba372ca3f4b95a42408dc61b39, type: 3}
+    - {fileID: 21300000, guid: 9ad6347b648463645a5d87b99c4b586d, type: 3}
+    - {fileID: 21300000, guid: 3374c28000136b840b051cd5951e45e0, type: 3}
+    - {fileID: 21300000, guid: 3eaf1db4e87849447930ba1eeacc7d9a, type: 3}
+    - {fileID: 21300000, guid: a74429cea10e34f43882bce8d6793c90, type: 3}
+  - addOption: 3
+    icons:
+    - {fileID: 21300000, guid: 6b236940fa642384d804ee6f5de5df19, type: 3}
+    - {fileID: 21300000, guid: a44ce19ea1e99f44b8a00fdbda8e7e27, type: 3}
+    - {fileID: 21300000, guid: 31c98a35f814b1e4eb221a1e5d4248d7, type: 3}
+    - {fileID: 21300000, guid: 9ebc465dde4474843848256e91adfe07, type: 3}
+    - {fileID: 21300000, guid: 8bc4fbcddfc5d204c87d203660d33bb4, type: 3}
+  - addOption: 1
+    icons:
+    - {fileID: 21300000, guid: a5cac530000ae0f4e9d8b51d74569435, type: 3}
+    - {fileID: 21300000, guid: 482ab84a1ed804f468115be6b4e3b86f, type: 3}
+    - {fileID: 21300000, guid: 57d75a038f5085840bec4b75aaaa6634, type: 3}
+    - {fileID: 21300000, guid: 21354ccfcb245f640863ee347d3df186, type: 3}
+    - {fileID: 21300000, guid: 8530ea4e9198e5c44a0fa61bced53b6f, type: 3}
+  - addOption: 19
+    icons:
+    - {fileID: 21300000, guid: d23660e404cc8694da5915f5904fd68f, type: 3}
+    - {fileID: 21300000, guid: 5d01f873689b5be44b6a2a5fd88b5f88, type: 3}
+    - {fileID: 21300000, guid: 1a33dd0f18fa8c64cb59d6e7d5480370, type: 3}
+    - {fileID: 21300000, guid: 156927c0aec45d949a334838dad658f5, type: 3}
+    - {fileID: 21300000, guid: 06394e45c75988d4bbb79fd7a7bf3ae5, type: 3}
+  - addOption: 5
+    icons:
+    - {fileID: 21300000, guid: 7d4922b00cfdac649a9a3a03b60c49fd, type: 3}
+    - {fileID: 21300000, guid: 28aab1944fa91154fadda690becc88f2, type: 3}
+    - {fileID: 21300000, guid: a0614c2f7ab3497489835bc743ef41d6, type: 3}
+    - {fileID: 21300000, guid: c25799e6b70e3cc46b44ccfc36e25dec, type: 3}
+    - {fileID: 21300000, guid: d1939f2cc5368da499b2a8d2fb312c06, type: 3}
+  - addOption: 20
+    icons:
+    - {fileID: 21300000, guid: f7fd76ea3a2f214428e402a33ad2801a, type: 3}
+    - {fileID: 21300000, guid: 6fac4f586814dc442983fb484c29f587, type: 3}
+    - {fileID: 21300000, guid: 2ec6231129f1f2241b7c4853188bc0b9, type: 3}
+    - {fileID: 21300000, guid: 8f0460e104b90af44a8ae24b80ef49ca, type: 3}
+    - {fileID: 21300000, guid: a724135380730b44b9474e28b8f51799, type: 3}
+  - addOption: 7
+    icons:
+    - {fileID: 21300000, guid: b371a4d26facc244590d50cf65004c41, type: 3}
+    - {fileID: 21300000, guid: 12dd1a6fd976faa40b7516c9a7e5a250, type: 3}
+    - {fileID: 21300000, guid: da895bd678291ac4f90b9049a2131021, type: 3}
+    - {fileID: 21300000, guid: e8d8cffa3221ae040bc70cd548d21559, type: 3}
+    - {fileID: 21300000, guid: a7986ed92c319ad44885771a5b9bd094, type: 3}
+  - addOption: 4
+    icons:
+    - {fileID: 21300000, guid: a780221447da1784d972604876b81199, type: 3}
+    - {fileID: 21300000, guid: cbeca6338fad0bb4eba0530ab4e3768f, type: 3}
+    - {fileID: 21300000, guid: b131b5ff73bbe6e4cab2cbced4ee7d2b, type: 3}
+    - {fileID: 21300000, guid: 5217b3b315fe99149b8d6b471c83d5c6, type: 3}
+    - {fileID: 21300000, guid: be6d060b480357647b4d457a308db0a3, type: 3}
+  icon: {fileID: 5032930002165211800}

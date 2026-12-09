@@ -1,0 +1,139 @@
+using UnityEngine;
+using Zenject;
+using UniRx;
+using System.Collections.Generic;
+
+public class StageWaveEnemySpawn : MonoBehaviour
+{
+    [Inject] private StageEnemySpawner stageEnemySpawner;
+    [Inject] private StageEnemySkillUse stageEnemySkillUse;
+    [Inject] private BossHP bossHP;
+
+    public Subject<Namo> OnSpawnMonsterSubject;
+    private Subject<Unit> OnDieEnemySubject;
+    public Subject<Namo> OnSpawnBossSubject;
+    private List<Namo> spawnedNamoList;
+    public Subject<List<Namo> > OnSpawnAllEnemy;
+    private Wave waveData;
+
+    private int actIndex;
+    public void Init(Subject<Namo> onSpawnMonsterSubject, Subject<Unit> onDieEnemySubject, List<Namo> spawnedNamoList, Subject<Namo> onSpawnBossSubject, Subject<List<Namo>> onSpawnAllEnemy)
+    {
+        this.OnSpawnMonsterSubject = onSpawnMonsterSubject;
+        this.OnDieEnemySubject = onDieEnemySubject;
+        this.OnSpawnBossSubject = onSpawnBossSubject;
+        this.OnSpawnAllEnemy = onSpawnAllEnemy;
+        this.spawnedNamoList = spawnedNamoList;
+    }
+    public Namo SpawnEnemy(int id, Vector2 vec, int gold)
+    {
+        BattleWave.Data data = new BattleWave.Data();
+        data.id = id;
+        data.hp = 1;
+        data.attack = 1;
+        data.size = 1;
+        return SpawnEnemy(data, vec, gold);
+    }
+    public Namo SpawnEnemy(BattleWave.Data data, Vector2 vec, int gold)
+    {
+        float ratio = (float)actIndex / 60f;
+        StageFlowInfoDatabase.StageActSpawn stageActSpawn = new StageFlowInfoDatabase.StageActSpawn()
+        {
+            spawnPreset = -1,
+            gold = gold
+        };
+        stageActSpawn.enemyId = data.id;
+        stageActSpawn.spawnPosition = vec;
+        bool[] skillUse = stageEnemySkillUse.UnitSkillUse(stageActSpawn.enemyId - 1000);
+
+
+
+        float resultHp = StageSigmoid.HpSigmoid(ratio);
+        float resultAtt = StageSigmoid.AttSigmoid(ratio);
+
+
+
+
+        Namo namo = stageEnemySpawner.SpawnEnemy(stageActSpawn, resultHp * data.hp, resultAtt * data.attack, data.size, 1, skillUse[0], skillUse[1], skillUse[2]);
+        namo.OnDie.Subscribe(_ =>
+        {
+            EventBroadcaster.Broadcast(new FlowDot.Events.QuestAction(MainQuestInfoDatabase.MainQuestGoalType.KillEnemy, 1));
+            OnDieEnemySubject.OnNext(Unit.Default);
+        }).AddTo(this);
+        OnSpawnMonsterSubject.OnNext(namo);
+        return namo;
+    }
+    public Namo SpawnEnemy(int id, Vector2 vec, NemoInfoDatabase.NemoStatData statData, int gold, bool[] skillUse = null)
+    {
+
+        Namo namo = SpawnEnemy(id, vec, gold);
+        if (skillUse == null)
+        {
+            skillUse = stageEnemySkillUse.UnitSkillUse(id - 1000);
+        }
+        namo.UpdateStatData(statData, NemoStageStatGetter.GetNull(), skillUse[0], skillUse[1], skillUse[2]);
+        return namo;
+    }
+    public void SpawnAllEnemy(int actIndex, Wave waveData, int gold = 0)
+    {
+        this.actIndex = actIndex;
+        this.waveData = waveData;
+
+        spawnedNamoList.Clear();
+        float ratio = (float)actIndex/60f;
+        StageFlowInfoDatabase.StageActSpawn stageActSpawn = new StageFlowInfoDatabase.StageActSpawn()
+        {
+            spawnPreset = -1
+        };
+
+        if(waveData is BattleWave)
+        {
+            BattleWave battleWave = waveData as BattleWave;
+            Form form = battleWave.form;
+            int count = 0;
+            int goldCount = gold / battleWave.enemyIDs.Count;
+            if(goldCount < 1)goldCount = 1;
+            for(int i=0;i<battleWave.enemyIDs.Count;i++)
+            {
+                var unitPos = battleWave.enemyIDs[i];
+                if(gold <= 0)
+                {
+                    goldCount = 0;
+                }
+                else if( i == battleWave.enemyIDs.Count - 1)
+                {
+                    goldCount = gold;
+                }
+                spawnedNamoList.Add(SpawnEnemy(unitPos,StageBattleWaveSystem.GetPos(form.posList[count++]),goldCount));
+                gold -= goldCount;
+            }
+            bossHP.Off();
+        }
+        else if(waveData is BossWave)
+        {
+            Debug.Log("보스 등장");
+            BossWave bossWave = waveData as BossWave;
+            stageActSpawn.enemyId = bossWave.bossID;
+            stageActSpawn.spawnPosition = StageBattleWaveSystem.GetPos(25);
+            stageActSpawn.gold = gold;
+
+
+            float resultHp = StageSigmoid.HpSigmoid(ratio);
+            float resultAtt = StageSigmoid.AttSigmoid(ratio);
+
+            Namo namo = stageEnemySpawner.SpawnEnemy(stageActSpawn,resultHp*20,resultAtt*2,2,1,true,true,true);
+            spawnedNamoList.Add(namo);
+            namo.OnDie.Subscribe(_ =>
+            {
+                EventBroadcaster.Broadcast(new FlowDot.Events.QuestAction(MainQuestInfoDatabase.MainQuestGoalType.KillEnemy, 1));
+                EventBroadcaster.Broadcast(new FlowDot.Events.MissionEvent(MissionType.Boss_kill, 1));
+                OnDieEnemySubject.OnNext(Unit.Default);
+            }).AddTo(this);
+            OnSpawnBossSubject.OnNext(namo);
+            StageTimerBossUI.GetInstance().SetBoss(namo);
+            Debug.Log("보스 등장2");
+        }
+
+        OnSpawnAllEnemy.OnNext(spawnedNamoList);
+    }
+}

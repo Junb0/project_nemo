@@ -1,0 +1,29 @@
+SetMaxWave 3;
+
+Spawn EID:82/POS:2;
+Wait AllEnemyDie;
+
+Wait 3;
+AddWave;
+ResetPosition;
+
+
+
+Spawn EID:82/POS:2;
+Spawn EID:82/POS:2;
+
+Wait AllEnemyDie;
+
+Wait 3;
+
+AddWave;
+ResetPosition;
+
+
+Spawn EID:82/POS:2;
+Spawn EID:82/POS:2;
+Spawn EID:82/POS:2;
+Wait AllEnemyDie;
+
+Wait 2;
+StageEnd;

@@ -1,0 +1,51 @@
+SetMaxWave 2;
+
+Message 파이터3-12 체력 800, 공 200, FFF;
+Spawn EID:5/POS:0,5.5;
+Spawn EID:5/POS:-0.1,6;
+Spawn EID:5/POS:0.1,6;
+Spawn EID:5/POS:0.1,6;
+Spawn EID:5/POS:0.1,6;
+Spawn EID:5/POS:0,5.5;
+Spawn EID:5/POS:-0.1,6;
+Spawn EID:5/POS:0.1,6;
+Spawn EID:5/POS:0.1,6;
+Spawn EID:5/POS:0.1,6;
+Wait 1;
+Spawn EID:14/POS:0.1,6;
+Spawn EID:14/POS:0.1,6;
+Spawn EID:14/POS:0.1,6;
+Wait 4;
+Spawn EID:5/POS:0.1,6;
+Spawn EID:5/POS:0.1,6;
+Spawn EID:5/POS:0.1,6;
+Wait 2;
+Message 넴_호위기사3-12 체력 4500, 공 240, TTF;
+Spawn EID:6/POS:0.1,6;
+Spawn EID:6/POS:0.1,6;
+
+Wait AllEnemyDie;
+
+AddWave;
+Wait 3;
+
+ResetPosition;
+
+Spawn EID:5/POS:-0.2,6;
+Spawn EID:5/POS:0.2,6;
+Spawn EID:5/POS:0,5.5;
+Message 보_고대투창병3-12 체력 7500, 공 120, TTT;
+Spawn EID:7/POS:0,5.5;
+Wait 1;
+Spawn EID:5/POS:0,6;
+Wait 1;
+Spawn EID:5/POS:0,6;
+Wait 1;
+Spawn EID:5/POS:0,6;
+Wait 5;
+Spawn EID:5/POS:-0.2,6;
+Spawn EID:5/POS:0.2,6;
+
+Wait AllEnemyDie;
+
+StageEnd;

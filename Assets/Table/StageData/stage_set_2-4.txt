@@ -1,0 +1,70 @@
+SetMaxWave 3;
+
+Spawn EID:31/POS:2;
+Spawn EID:31/POS:2;
+Spawn EID:31/POS:4;
+Spawn EID:31/POS:4;
+Wait 2;
+Spawn EID:31/POS:2;
+Spawn EID:31/POS:2;
+Spawn EID:31/POS:2;
+Wait 2;
+Spawn EID:74/POS:2;
+Wait 1;
+Spawn EID:31/POS:2;
+Wait 5;
+Spawn EID:74/POS:2;
+Spawn EID:74/POS:2;
+Spawn EID:31/POS:4;
+Wait 2;
+
+Spawn EID:74/POS:2;
+Spawn EID:31/POS:2;
+Wait 5;
+
+Spawn EID:29/POS:4;
+
+Wait AllEnemyDie;
+
+Wait 3;
+AddWave;
+ResetPosition;
+
+Spawn EID:81/POS:2;
+Wait 4;
+
+Spawn EID:31/POS:2;
+Spawn EID:31/POS:4;
+Spawn EID:31/POS:4;
+Wait 3;
+
+Spawn EID:25/POS:2;
+Spawn EID:31/POS:2;
+Spawn EID:74/POS:4;
+Wait 2;
+
+Spawn EID:26/POS:2;
+Spawn EID:31/POS:4;
+Spawn EID:31/POS:2;
+Spawn EID:31/POS:2;
+
+Wait AllEnemyDie;
+
+Wait 3;
+AddWave;
+
+ResetPosition;
+
+Spawn EID:31/POS:2;
+Spawn EID:31/POS:4;
+Spawn EID:31/POS:4;
+Spawn EID:31/POS:2;
+Spawn EID:31/POS:2;
+
+Wait 3;
+Spawn EID:26/POS:2;
+
+Wait AllEnemyDie;
+
+Wait 2;
+StageEnd;

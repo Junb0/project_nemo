@@ -1,0 +1,45 @@
+SetMaxWave 2;
+
+Message 정말 아름다운 날이야.;
+Spawn EID:9/POS:0,5.5;
+Spawn EID:9/POS:-0.1,6;
+Spawn EID:9/POS:0.1,6;
+Spawn EID:9/POS:0.1,6;
+Spawn EID:9/POS:0.1,6;
+Spawn EID:9/POS:0,5.5;
+Spawn EID:9/POS:-0.1,6;
+Spawn EID:9/POS:0.1,6;
+Spawn EID:9/POS:0.1,6;
+Spawn EID:9/POS:0.1,6;
+Wait 5;
+Spawn EID:11/POS:0.1,6;
+Spawn EID:12/POS:0.1,6;
+
+Message 조금만 맛봐라;
+Spawn EID:11/POS:0.1,6;
+
+Wait AllEnemyDie;
+
+AddWave;
+Wait 3;
+Message 신이 당신을 주시합니다.;
+
+ResetPosition;
+
+Spawn EID:9/POS:-0.2,6;
+Spawn EID:9/POS:0.2,6;
+Spawn EID:9/POS:0,5.5;
+Spawn EID:13/POS:0,5.5;
+Wait 1;
+Spawn EID:9/POS:0,6;
+Wait 1;
+Spawn EID:9/POS:0,6;
+Wait 1;
+Spawn EID:9/POS:0,6;
+Wait 5;
+Spawn EID:9/POS:-0.2,6;
+Spawn EID:9/POS:0.2,6;
+
+Wait AllEnemyDie;
+
+StageEnd;

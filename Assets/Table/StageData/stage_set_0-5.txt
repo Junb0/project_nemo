@@ -1,0 +1,55 @@
+SetMaxWave 3;
+
+OnOff off;
+Message 드디어 5명의 동료들이 모였군요!;
+Wait 3;
+Message 두근거리는 모험이 당신을 기다립니다.;
+Wait 3;
+Message 우선 밀려오는 적들을 모두 처치해버리죠.;
+OnOff on;
+
+Spawn EID:1/POS:0,6;
+Spawn EID:1/POS:0.3,6;
+Spawn EID:1/POS:0.6,6;
+Spawn EID:1/POS:-0.3,6;
+Spawn EID:1/POS:-0.6,6;
+Spawn EID:1/POS:-0.3,6.5;
+Spawn EID:1/POS:-0.6,6.5;
+
+Wait 3;
+Spawn EID:1/POS:-0.6,6;
+Spawn EID:1/POS:-0.3,6.5;
+Spawn EID:2/POS:-0.6,6;
+Spawn EID:2/POS:-0.3,6.5;
+Spawn EID:2/POS:-0.6,6.5;
+
+Wait AllEnemyDie;
+Wait 2;
+AddWave;
+ResetPosition;
+
+Spawn EID:1/POS:0,6;
+Spawn EID:1/POS:0.3,6;
+Spawn EID:3/POS:0,6.5;
+Spawn EID:3/POS:0.4,6.5;
+
+Wait 3;
+Spawn EID:2/POS:-0.6,6;
+Spawn EID:2/POS:-0.3,6.5;
+Spawn EID:2/POS:-0.6,6.5;
+
+Spawn EID:1/POS:0.2,6;
+
+Wait AllEnemyDie;
+
+OnOff off;
+Message 불길한 예감이 드는군요..;
+Wait 3;
+OnOff on;
+Spawn EID:4/POS:0,6;
+Wait 2;
+Message 보스몬스터가 등장했습니다!;
+
+Wait AllEnemyDie;
+
+StageEnd;

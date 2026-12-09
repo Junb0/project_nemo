@@ -1,0 +1,41 @@
+SetMaxWave 2;
+
+Message <color=red>반가워</color>;
+Wait 3;
+Message <color=red>테스트용이야 싸워봐</color>;
+Spawn EID:2/POS:1.95,-0.08;
+Wait 2;
+Message 한마리 더 추가!;
+Spawn EID:2/POS:1;
+Wait AllEnemyDie;
+AddWave;
+OnOff off;
+
+Wait 3;
+Message 잘 싸우는데?
+Wait 2;
+Message 이번엔 좀 다를 거야;
+
+ResetPosition;
+OnOff on;
+
+Spawn EID:1/POS:1;
+Spawn EID:2/POS:2;
+Spawn EID:3/POS:1;
+Spawn EID:4/POS:2;
+Wait AllEnemyDie;
+
+Message 끝인줄 알았지? <b>웨이브</b>도 확장할 수 있다고~;
+SetMaxWave 3;
+Wait 3;
+
+AddWave;
+
+Message 네임드 몬스터의 등장이야!;
+Wait 1;
+ResetPosition;
+Spawn EID:2/POS:1;
+Wait AllEnemyDie;
+Message 큭... 너의 승리다 <color=red>파이터!</color>;
+Wait 2;
+StageEnd;

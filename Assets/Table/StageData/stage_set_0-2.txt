@@ -1,0 +1,32 @@
+SetMaxWave 2;
+
+Message 당신의 소문을 들을 적들이 더욱 몰려옵니다.;
+Spawn EID:1/POS:0,5.5;
+Spawn EID:1/POS:-0.1,6;
+Spawn EID:1/POS:0.1,6;
+Wait 2;
+Message 든든한 동료의 지원사격이 있다면 문제 없죠!;
+
+Wait AllEnemyDie;
+
+
+Message 이게 바로 원딜의 힘이죠.;
+OnOff off;
+Wait 2;
+
+OnOff on;
+ResetPosition;
+AddWave;
+
+Spawn EID:1/POS:-0.2,6;
+Spawn EID:1/POS:0.2,6;
+Spawn EID:1/POS:-0.2,6;
+Spawn EID:1/POS:0.2,6;
+Spawn EID:1/POS:0.1,6;
+
+Wait 3;
+Message 싸움은 계속됩니다!;
+
+Wait AllEnemyDie;
+
+StageEnd;

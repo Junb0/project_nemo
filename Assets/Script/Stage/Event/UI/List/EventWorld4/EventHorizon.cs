@@ -1,0 +1,146 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using UniRx;
+using TMPro;
+
+public class EventHorizon : StageEventObjUI
+{
+    [SerializeField] private Button DeclineButton;   // 돌아간다
+    [SerializeField] private Button ApproachButton;  // 더 가까이 다가간다
+
+    [Header("Approach Scene")]
+    [SerializeField] private Button TakeButton;
+    [SerializeField] private Button UpgradeButton;
+    [SerializeField] private TMP_Text descText;
+    [SerializeField] private TMP_Text persentText;
+    [SerializeField] private GameObject[] scene;
+
+    private System.IDisposable autoSubscription;
+
+    private int stageLevel = 0;
+    private readonly int[] stageTable = { 80, 80, 80 };
+
+    public override void SelectUI()
+    {
+        DeclineButton.onClick.RemoveAllListeners();
+        DeclineButton.onClick.AddListener(() =>
+        {
+            EndEvent();
+        });
+
+        ApproachButton.onClick.RemoveAllListeners();
+        ApproachButton.onClick.AddListener(() =>
+        {
+            scene[0].SetActive(false);
+            scene[1].SetActive(true);
+            SelectApproachUI();
+
+            autoSubscription = AutoSystem.GetAutoIngameSystem().onAutoReturnSubject.Subscribe(_ =>
+            {
+                if (_.type != AutoDataType.EVENT_OTHER)
+                {
+                    return;
+                }
+                // 정책: 항상 끝까지 진행
+                UpgradeButton.onClick.Invoke();
+            }).AddTo(this);
+        });
+    }
+
+    public void SelectApproachUI()
+    {
+        if (stageLevel >= stageTable.Length)
+        {
+            persentText.gameObject.SetActive(false);
+            UpgradeButton.gameObject.SetActive(false);
+        }
+        else
+        {
+            persentText.gameObject.SetActive(true);
+            persentText.text = stageTable[stageLevel] + "%";
+        }
+        descText.text = $"모든 네모\n<sprite=0>데미지 +{10 * (stageLevel + 1)}%\n<sprite=2>최대체력 +{10 * (stageLevel + 1)}%";
+
+        TakeButton.onClick.RemoveAllListeners();
+        TakeButton.onClick.AddListener(() =>
+        {
+            result.id = 0;
+            result.isSuccess = true;
+            scene[0].SetActive(false);
+            scene[1].SetActive(false);
+            ShowEventProgressUI();
+            autoSubscription?.Dispose();
+        });
+
+        UpgradeButton.onClick.RemoveAllListeners();
+        UpgradeButton.onClick.AddListener(() =>
+        {
+            if (stageLevel >= stageTable.Length)
+            {
+                return;
+            }
+            bool success = StageSeedSystem.RandomInt(0, 100) < stageTable[stageLevel];
+            if (success)
+            {
+                stageLevel++;
+                SelectApproachUI();
+            }
+            else
+            {
+                scene[0].SetActive(false);
+                scene[1].SetActive(false);
+                result.id = 0;
+                result.isSuccess = false;
+                ShowEventProgressUI();
+                autoSubscription?.Dispose();
+            }
+        });
+
+        EventBroadcaster.Broadcast<AutoDataEventOther>(new AutoDataEventOther
+        {
+            autoDataType = AutoDataType.EVENT_OTHER
+        });
+    }
+
+    public override Button GetMainButton()
+    {
+        return ApproachButton;
+    }
+
+    public override void ResultUI()
+    {
+        if (result.isSuccess)
+        {
+            List<IResultObj> resultList = new List<IResultObj>();
+            float value = 10f * (stageLevel + 1);
+            resultList.Add(new StageResultNemo.NemoData
+            {
+                id = 0,
+                isAll = true,
+                type = StatType.Damage,
+                value = value,
+                plus = true
+            });
+            resultList.Add(new StageResultNemo.NemoData
+            {
+                id = 0,
+                isAll = true,
+                type = StatType.Hp,
+                value = value,
+                plus = true
+            });
+            eventResultObj.Init("사건의 지평선", "놀라운 광경을 목격했습니다.", true, resultList: resultList);
+        }
+        else
+        {
+            eventResultObj.Init("사건의 지평선", "더 이상 다가가는 것은 위험합니다..", false);
+        }
+    }
+
+    public void End()
+    {
+        EndEvent();
+    }
+}

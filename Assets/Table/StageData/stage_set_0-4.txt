@@ -1,0 +1,41 @@
+SetMaxWave 2;
+
+Message 강력한 범위 공격을 하는 마법사가 합류했습니다.;
+Spawn EID:1/POS:-0.2,6;
+Spawn EID:1/POS:0.2,6;
+Spawn EID:1/POS:0,6;
+Spawn EID:1/POS:0,6.3;
+Spawn EID:1/POS:0,6.3;
+
+Wait 3;
+Message 적들도 궁수를 출전시켰지만.. 문제 없겠죠?!;
+Spawn EID:1/POS:-0.3,6;
+Spawn EID:1/POS:0.3,6;
+Spawn EID:2/POS:0,6.5;
+Spawn EID:2/POS:0,6.5;
+Wait AllEnemyDie;
+
+Wait 2;
+AddWave;
+ResetPosition;
+Spawn EID:3/POS:0,6.5;
+Wait 1;
+OnOff off;
+Message 네임드 몬스터가 출현했습니다.;
+Wait 2;
+Message 네임드 몬스터는 스킬을 활용하는 강력한 몬스터 입니다.;
+Wait 2;
+Message 행운을 빕니다.;
+Wait 1;
+OnOff on;
+
+Spawn EID:1/POS:-0.2,6;
+Spawn EID:1/POS:0.2,6;
+Spawn EID:1/POS:0.2,6;
+Wait 2;
+Spawn EID:2/POS:0.2,6;
+Spawn EID:2/POS:0.2,6;
+
+Wait AllEnemyDie;
+
+StageEnd;

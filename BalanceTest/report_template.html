@@ -1,0 +1,202 @@
+<title>네모원정대 엔드 DPS</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 레이아웃: 한 줄짜리 결론 → 순위 막대(역할 필터) → 잠재·무기 → 배속 발견 → 방법. 표와 막대는 숫자가 주인공. */
+:root {
+  --bg: #f3f4f7;
+  --panel: #ffffff;
+  --ink: #1b2233;
+  --muted: #5d6578;
+  --line: #dde0e8;
+  --accent: #c2410c;
+  --bar: #2f4a7a;
+  --bar-soft: #c9d3e6;
+  --dealer: #b42318;
+  --tank: #1d5fa8;
+  --support: #2e7d4f;
+  --warn-bg: #fff4e5;
+  --display: "Do Hyeon", "IBM Plex Sans KR", system-ui, sans-serif;
+  --body: "IBM Plex Sans KR", system-ui, -apple-system, "Malgun Gothic", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Consolas", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151d; --panel: #1a1f2b; --ink: #e6e9f0; --muted: #9aa2b4; --line: #2b3242;
+    --accent: #fb923c; --bar: #7ea2e0; --bar-soft: #34405a; --dealer: #f87171; --tank: #60a5fa; --support: #4ade80;
+    --warn-bg: #2a2114; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151d; --panel: #1a1f2b; --ink: #e6e9f0; --muted: #9aa2b4; --line: #2b3242;
+  --accent: #fb923c; --bar: #7ea2e0; --bar-soft: #34405a; --dealer: #f87171; --tank: #60a5fa; --support: #4ade80;
+  --warn-bg: #2a2114; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.6; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 32px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 40px; }
+h1, h2 { font-family: var(--display); font-weight: 400; text-wrap: balance; margin: 0; letter-spacing: 0.01em; }
+h1 { font-size: 2.4rem; line-height: 1.15; }
+h2 { font-size: 1.6rem; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-size: 0.78rem; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+header { display: grid; gap: 12px; }
+.cond { display: flex; flex-wrap: wrap; gap: 6px; }
+.cond span { font-size: 0.8rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; background: var(--panel); }
+section { display: grid; gap: 16px; }
+.findings { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.findings li { display: grid; grid-template-columns: 6.5rem 1fr; gap: 12px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--line); }
+.findings b { font-family: var(--mono); font-weight: 500; font-size: 1.05rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filters button { font: inherit; font-size: 0.85rem; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 4px 14px; cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.filters button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rank { display: grid; gap: 2px; }
+.row { display: grid; grid-template-columns: 2rem 7.5rem 1fr; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.row .no { font-family: var(--mono); color: var(--muted); font-size: 0.8rem; text-align: right; font-variant-numeric: tabular-nums; }
+.who { display: grid; line-height: 1.25; min-width: 0; }
+.who .name { font-weight: 600; }
+.who .meta { font-size: 0.75rem; color: var(--muted); }
+.role { display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 2px; margin-right: 4px; vertical-align: 0.05em; }
+.role.Dealer { background: var(--dealer); } .role.Tank { background: var(--tank); } .role.Support { background: var(--support); }
+.barcell { display: grid; gap: 3px; min-width: 0; }
+.track { position: relative; height: 16px; }
+.bar { position: absolute; left: 0; top: 0; bottom: 0; background: var(--bar); border-radius: 2px; }
+.base { position: absolute; left: 0; top: 5px; height: 6px; background: var(--bar-soft); border-radius: 2px; mix-blend-mode: normal; }
+.val { position: absolute; top: -1px; font-family: var(--mono); font-size: 0.8rem; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 6px; }
+.bar.broken { background: repeating-linear-gradient(90deg, var(--bar) 0 calc(100% - 14px), transparent calc(100% - 14px) calc(100% - 10px), var(--bar) calc(100% - 10px) 100%); }
+.build { font-size: 0.78rem; color: var(--muted); overflow-wrap: anywhere; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.8rem; color: var(--muted); align-items: center; }
+.legend i { display: inline-block; width: 18px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 0.05em; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+.grid2 > div { min-width: 0; display: grid; gap: 10px; align-content: start; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-weight: 500; color: var(--muted); font-size: 0.78rem; }
+td.num { font-family: var(--mono); }
+.neg { color: var(--dealer); } .pos { color: var(--support); }
+.callout { background: var(--warn-bg); border-radius: 6px; padding: 16px 18px; display: grid; gap: 10px; }
+.optbar { display: grid; grid-template-columns: 5rem 1fr 3rem; gap: 10px; align-items: center; font-size: 0.85rem; }
+.optbar .t { height: 10px; background: var(--bar-soft); border-radius: 2px; position: relative; }
+.optbar .t span { position: absolute; inset: 0 auto 0 0; background: var(--bar); border-radius: 2px; }
+.optbar .n { font-family: var(--mono); text-align: right; color: var(--muted); }
+details { border-top: 1px solid var(--line); padding-top: 12px; }
+summary { cursor: pointer; font-weight: 600; }
+.method { display: grid; gap: 10px; margin-top: 12px; color: var(--muted); font-size: 0.9rem; }
+.method p { max-width: 75ch; }
+@media (max-width: 560px) {
+  h1 { font-size: 1.9rem; }
+  .row { grid-template-columns: 1.6rem 1fr; }
+  .row .barcell { grid-column: 1 / -1; }
+  .findings li { grid-template-columns: 1fr; gap: 2px; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Balance test · 2026-10-18 · top_devil 기준</div>
+    <h1>네모원정대 엔드 DPS</h1>
+    <p id="lede"></p>
+    <div class="cond" id="cond"></div>
+  </header>
+
+  <section>
+    <h2>요약</h2>
+    <ul class="findings" id="findings"></ul>
+  </section>
+
+  <section>
+    <h2>유닛별 최적 빌드 DPS</h2>
+    <div class="filters" role="group" aria-label="역할">
+      <button type="button" data-role="all" aria-pressed="true">전체</button>
+      <button type="button" data-role="Dealer" aria-pressed="false">딜러</button>
+      <button type="button" data-role="Tank" aria-pressed="false">탱커</button>
+      <button type="button" data-role="Support" aria-pressed="false">서포터</button>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--bar)"></i>최적 빌드 실측 (두 번 평균)</span>
+      <span><i style="background:var(--bar-soft)"></i>기본 장비 (롱소드×2, 잠재 없음)</span>
+      <span><span class="role Dealer"></span>딜러 <span class="role Tank"></span>탱커 <span class="role Support"></span>서포터</span>
+    </div>
+    <div class="rank" id="rank"></div>
+  </section>
+
+  <section class="grid2">
+    <div>
+      <h2>잠재 옵션</h2>
+      <p>46종의 최적 빌드에 들어간 잠재 276줄 중 각 옵션이 차지한 줄 수입니다. 공격력·체력·쿨감은 거의 뽑히지 않습니다.</p>
+      <div id="opts"></div>
+      <p id="optnote" style="color:var(--muted);font-size:0.85rem"></p>
+    </div>
+    <div>
+      <h2>무기</h2>
+      <p>최적 빌드의 무기 조합입니다. 잠재가 없으면 단검×2가, 잠재까지 맞추면 카타나가 가장 많이 뽑힙니다.</p>
+      <div class="scroll"><table id="weapons"></table></div>
+    </div>
+  </section>
+
+  <section class="callout">
+    <h2>배속에 따라 데미지가 달라진다</h2>
+    <p>같은 유닛, 같은 장비에서 프레임 간격만 바꿔 30초 단일 대상 DPS를 쟀습니다. 60fps 기기에서 x1.5는 40, x2는 30과 같은 간격입니다. 공격이나 쿨타임을 프레임마다 처리하는 유닛은 간격이 벌어지면 공격이 빠지거나 겹칩니다. 이 보고서의 모든 수치는 x1 기준입니다.</p>
+    <div class="scroll"><table id="frames"></table></div>
+  </section>
+
+  <details>
+    <summary>측정 방법과 한계</summary>
+    <div class="method" id="method"></div>
+  </details>
+</div>
+
+<script>
+const DATA = __DATA__;
+const fmt = v => (v / 1e6).toFixed(v >= 1e8 ? 0 : 1) + 'M';
+document.getElementById('lede').textContent = DATA.lede;
+document.getElementById('cond').innerHTML = DATA.conditions.map(c => `<span>${c}</span>`).join('');
+document.getElementById('findings').innerHTML = DATA.findings.map(f => `<li><b>${f[0]}</b><span>${f[1]}</span></li>`).join('');
+document.getElementById('method').innerHTML = DATA.method.map(p => `<p>${p}</p>`).join('');
+
+const CAP = DATA.chartCap;
+const rank = document.getElementById('rank');
+function renderRank(role) {
+  const units = DATA.units.filter(u => role === 'all' || u.role === role);
+  rank.innerHTML = units.map((u, i) => {
+    const w = Math.min(u.best, CAP) / CAP * 100;
+    const bw = Math.min(u.base, CAP) / CAP * 100;
+    const broken = u.best > CAP;
+    const roleKo = { Dealer: '딜러', Tank: '탱커', Support: '서포터' }[u.role];
+    return `<div class="row">
+      <div class="no">${i + 1}</div>
+      <div class="who"><span class="name"><span class="role ${u.role}"></span>${u.name}</span><span class="meta">${u.id} · ${roleKo} · ${u.attack}</span></div>
+      <div class="barcell">
+        <div class="track">
+          <div class="bar${broken ? ' broken' : ''}" style="width:${w}%"></div>
+          <div class="base" style="width:${bw}%"></div>
+          <span class="val" style="left:${Math.min(w, 82)}%">${fmt(u.best)}${broken ? ' (막대 생략)' : ''} <span style="color:var(--muted)">· 기본 ${fmt(u.base)} · ×${(u.best / u.base).toFixed(1)}</span></span>
+        </div>
+        <div class="build">${u.build}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+document.querySelectorAll('.filters button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.filters button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  renderRank(b.dataset.role);
+}));
+renderRank('all');
+
+const maxOpt = Math.max(...DATA.options.map(o => o[1]));
+document.getElementById('opts').innerHTML = DATA.options.map(o =>
+  `<div class="optbar"><span>${o[0]}</span><div class="t"><span style="width:${o[1] / maxOpt * 100}%"></span></div><span class="n">${o[1]}</span></div>`).join('');
+document.getElementById('optnote').textContent = DATA.optionNote;
+
+document.getElementById('weapons').innerHTML = '<tr><th>무기 조합</th><th>잠재 포함 최적</th><th>잠재 없을 때 최적</th></tr>' +
+  DATA.weapons.map(w => `<tr><td>${w[0]}</td><td class="num">${w[1]}</td><td class="num">${w[2]}</td></tr>`).join('');
+
+const cls = v => v <= -5 ? 'neg' : v >= 5 ? 'pos' : '';
+document.getElementById('frames').innerHTML = '<tr><th>유닛</th><th>x1 (60)</th><th>x1.5 (40)</th><th>x2 (30)</th><th>20</th></tr>' +
+  DATA.frames.map(f => `<tr><td>${f.name}</td><td class="num">${fmt(f.v[0])}</td>${f.v.slice(1).map(v => {
+    const d = (v / f.v[0] - 1) * 100; return `<td class="num ${cls(d)}">${d > 0 ? '+' : ''}${d.toFixed(0)}%</td>`; }).join('')}</tr>`).join('');
+</script>

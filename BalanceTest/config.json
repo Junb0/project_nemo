@@ -1,0 +1,48 @@
+{
+  "mode": "sens",
+  "fps": 60,
+  "noRender": true,
+  "seed": 20261018,
+  "repeat": 1,
+  "units": [],
+  "probeScenarios": [
+    "long",
+    "short10",
+    "waveLike"
+  ],
+  "scenarios": {
+    "single": {
+      "duration": 30,
+      "count": 1,
+      "hp": 1000000000
+    },
+    "multi": {
+      "duration": 30,
+      "count": 8,
+      "hp": 10000000
+    },
+    "survive": {
+      "duration": 60,
+      "count": 5,
+      "hp": 10000000,
+      "damage": 2000000,
+      "endOnDeath": true
+    },
+    "long": {
+      "duration": 60,
+      "count": 1,
+      "hp": 1000000000000.0
+    },
+    "waveLike": {
+      "duration": 30,
+      "count": 8,
+      "hp": 30000000.0
+    },
+    "short10": {
+      "duration": 10,
+      "count": 1,
+      "hp": 1000000000000.0
+    }
+  },
+  "builds": []
+}
