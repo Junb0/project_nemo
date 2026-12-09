@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
 using TMPro;
-using UnityEngine.Purchasing;
 using UniRx;
 using UnityEngine.UI;
 using BackEnd;

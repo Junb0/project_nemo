@@ -1,7 +1,6 @@
 using TMPro;
 using UnityEngine;
 using Zenject;
-using UnityEngine.Purchasing;
 using UnityEngine.UI;
 public class PassPopup : MonoBehaviour
 {
