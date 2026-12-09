@@ -24,10 +24,10 @@
 | 스테이지 이벤트 | 기반 `Script/Stage/Event/UI/StageEventObjUI.cs`, 이벤트별 `Stage/Event/UI/List/`, 생성 `Stage/Event/StageEventUI.cs` |
 | 스테이지 배경 | `Script/Stage/Background/StageBackgroundImage.cs` |
 | 로비 탭·팝업 | `Script/UI/TabSwitch.cs`, `Script/UI/PopupAgent.cs`, 하단 탭 프리팹 `Prefab/UI/Lobby/Popup Menu Group.prefab` |
-| 서버(뒤끝, 스팀판은 꺼짐) | `Script/Single/OfflineMode.cs`(서버 호출을 건너뛰는 스위치), `Script/Single/BackEndManager.cs`(초기화 안 함, 시간은 PC 시계 KST), `Script/Single/BackEndTableManager.cs`, `Script/BackEnd/` |
-| 결제 | `Script/IAP/IAPManager.cs` |
-| 광고 | `Script/Adjust/AdjustManager.cs`(이름과 달리 AppLovin MAX), `Script/DB/Ads/AdsDB.cs` |
-| 분석(퍼널·리텐션) | 스팀판은 보내지 않음. `Script/Firebase/AnalyticsLog.cs`, 경제 로그 자리는 `Script/Single/OfflineGameLog.cs`(빈 함수) |
+| 서버(스팀판은 SDK 없음) | `Script/Single/BackEndManager.cs`(이름만 남음: 시간은 PC 시계 KST, 금칙어 필터는 거르지 않음), `Script/Single/OfflinePlayer.cs`(닉네임 · 계정 정보 대체), `Script/Single/OfflineMode.cs`, `Script/BackEnd/` |
+| 결제(스팀판은 없음) | `Script/IAP/IAPManager.cs`(가격 0, 구매 항상 실패), `Script/IAP/OfflineStoreTypes.cs`(`Product` · `ProductType` 대체) |
+| 광고(스팀판은 없음) | `Script/Adjust/AdjustManager.cs`(`ShowAds`가 광고 없이 바로 보상), `Script/DB/Ads/AdsDB.cs` |
+| 분석(퍼널·리텐션) | 스팀판은 보내지 않음. `Script/Firebase/AnalyticsLog.cs`, 경제 로그 자리는 `Script/Single/OfflineGameLog.cs`(빈 함수, 인자 `Param`도 여기) |
 | 가챠 | `Script/DB/Gacha/GachaRatioInfoDatabase.cs`, `Script/Gacha/` |
 | 검증 도구 | `Assets/Editor/GoldenMaster/`, 테스트 `Assets/Editor/Tests/` |
 
@@ -37,7 +37,7 @@
 
 빌드 씬은 네 개뿐이다: 0 `LoginScene`, 1 `System`, 2 `LobbyScene_Lobby_back_back`(로비), 3 `StageTest`(모든 전투 모드 공용).
 
-1. `LoginScene` → `MenuLoginClient`가 뒤끝 로그인(에디터는 게스트/토큰).
+1. `LoginScene` → `MenuLoginClient.StartOffline`이 로컬 세이브를 읽는다(로그인 없음).
 2. `System` 씬을 Additive 로드. `SystemSceneInstaller`(Zenject)가 전역 시스템을 바인딩: `SaveDataManager`, `PlayerDataManager`, `BackEndManager`, `DatabaseLoader`, `IAPManager`, 각종 이벤트·상점·출석·멤버십 시스템 등.
 3. `PlayerDataManager.Load()`가 클라우드 "Player" JSON을 받는다(Golden Master fixture 모드면 파일). 받으면 `SaveSchemaMigration.Migrate`.
 4. `DatabaseLoader`가 `Database` 하위 클래스를 리플렉션으로 모두 찾아 `[DatabaseDependency]` 순서로 생성·등록한다. `WritableDatabase`는 등록될 때 `Load()`(세이브에서 자기 키를 읽음).
@@ -85,7 +85,7 @@
 
 ## 6. 서버·결제·광고
 
-- **스팀판(오프라인)**: 뒤끝을 초기화하지 않는다. 세이브는 로컬 파일, 서버를 부르던 곳은 `OfflineMode.Enabled`로 건너뛴다(랭킹 조회는 빈 순위 `RankData(0, "", 0, "")`). 아래는 모바일판 시절 구조이고 1-5·1-6에서 지운다([steam/PLAN.md](steam/PLAN.md)).
+- **스팀판(오프라인)**: 뒤끝 · 결제 · 광고 · 분석 SDK를 모두 뺐다(1-6). 세이브는 로컬 파일, 서버를 부르던 메서드는 빈 몸통이다(랭킹 조회는 빈 순위 `RankData(0, "", 0, "")`). 아래 세 줄은 모바일판 시절 구조다([steam/PLAN.md](steam/PLAN.md)).
 - 뒤끝 SDK 5.18. 클라우드 세이브 "Player" 하나 + GameData 테이블(`ShowUserData`, 랭킹용 테이블들). 서버 권한 이전은 범위 밖(decisions 12).
 - 결제: Unity IAP → `ProcessPurchase`에서 뒤끝 영수증 검증 → 성공 시 지급·확정, 네트워크 오류면 대기로 남겨 다음 실행 때 재검증(decisions 18).
 - 우편: `DB/Post/PostDB.ReceivePost`는 서버 수령 성공 후 지급(decisions 17).
