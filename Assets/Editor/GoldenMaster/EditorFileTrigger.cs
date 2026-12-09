@@ -72,6 +72,10 @@ public static class EditorFileTrigger
                     if (EditorUtility.scriptCompilationFailed) { WriteStatus("gm 거부: 컴파일 실패"); return; }
                     EditorApplication.ExecuteMenuItem("Tools/Golden Master/5. 전체 자동 검증 (세 fixture)");
                     break;
+                case "gmsteam":
+                    if (EditorUtility.scriptCompilationFailed) { WriteStatus("gm 거부: 컴파일 실패"); return; }
+                    EditorApplication.ExecuteMenuItem("Tools/Golden Master/6. 스팀 모드 자동 검증 (세 fixture)");
+                    break;
                 case "status":
                     break;
                 case var c when c.StartsWith("run "):

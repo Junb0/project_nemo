@@ -1,7 +1,7 @@
 # DB 목록
 
 `Tools > Docs > DB 목록 갱신`이 코드에서 자동으로 만든 문서다. 직접 고치지 말고 다시 생성한다.
-마지막 생성: 2026-12-09. DB 104개.
+마지막 생성: 2026-12-09. DB 105개.
 
 - 모든 DB는 `DatabaseCenter.Get<T>()`로 꺼낸다. `DatabaseLoader`가 로그인 후 리플렉션으로 전부 만들고 `[DatabaseDependency]` 순서를 지킨다.
 - **정적 테이블**: CSV/TXT(Addressables 주소)를 생성자에서 읽는다. **유저 데이터**(`WritableDatabase`): 등록될 때 `Load()`가 세이브의 자기 키를 읽는다.
@@ -101,6 +101,7 @@
 | `StageWorldDataBase` | 정적 테이블 | `DB/Stage/StageWorldDataBase.cs` | `Stage/StageWorldDataBase`, `Stage/StageWorldDataBase/Hard` |  |  |  | 9 |
 | `StaminaTimeDatabase` | 유저 데이터 | `DB/LoginTime/StaminaTimeDatabase.cs` |  |  | ItemsDB, PlayerLevelDB, PlayerLevelInfoDatabase |  | 1 |
 | `SteamCampaignDB` | 정적 테이블 | `DB/Steam/SteamCampaignDB.cs` |  | `SteamCampaign` |  |  | 1 |
+| `SteamMetaDB` | 정적 테이블 | `Single/SteamMeta.cs` |  | `SteamMeta` |  |  | 1 |
 | `TowerDB` | 정적 테이블 | `DB/Tower/TowerDB.cs` |  | `TowerDB` |  |  | 7 |
 | `TowerInfoDataBase` | 정적 테이블 | `DB/Tower/TowerInfoDataBase.cs` | `Stage/StageTowerInfoDatabase` |  |  |  | 10 |
 | `TraitInfoDB` | 정적 테이블 | `DB/Stage/Artifact/TraitInfoDB.cs` | `Artifact/stage_trait` |  |  |  | 11 |

@@ -361,6 +361,7 @@ public class UserNemoDB : WritableDatabase, IDatabaseLoad
         NemoInfoDatabase nemoInfoDB = DatabaseCenter.Get<NemoInfoDatabase>();
         NemoInfoDatabase.NemoInfoData nemoInfo = nemoInfoDB.GetNemoInfo(id);
 
+        if (SteamMode.Enabled) return SteamMeta.SkillGrade(id); // 스팀판: 숙련 1~3 → 등급 3~5(스킬 계수 a~c)
         if(!saveData.nemoDataDic.ContainsKey(id))
         {
             return nemoInfo.grade;
@@ -579,6 +580,7 @@ public class UserNemoDB : WritableDatabase, IDatabaseLoad
     /// <returns></returns>
     public int GetLevel(int nemoId)
     {
+        if (SteamMode.Enabled) return SteamMeta.BASE_LEVEL; // 스팀판: 레벨 고정(docs/steam/PLAN.md 2-9)
         NemoLevelSuccessionDB nemoLevelSuccessionDB = DatabaseCenter.Get<NemoLevelSuccessionDB>();
 
         if(nemoLevelSuccessionDB.HasSuccessionNemo(nemoId))

@@ -17,7 +17,7 @@ for ((i = 0; i < 300; i++)); do
     refresh:"done refresh")   # 컴파일 후 도메인 리로드("loaded")나 에러를 더 기다린다. 바뀐 게 없으면 2분 뒤 끝
       idle=$((idle + 1)); [ "$idle" -lt 120 ] && continue; cat "$S"; exit 0 ;;
     refresh:loaded|refresh:compile*) cat "$S"; exit 0 ;;
-    gm:"done gm") exec "$ROOT/tools/gm_wait.sh" ;;
+    gm:"done gm"|gmsteam:"done gmsteam") exec "$ROOT/tools/gm_wait.sh" ;;
     *:done*|*:error*|*:gm*|*:compile*|*:refresh*) cat "$S"; exit 0 ;;
   esac
 done
