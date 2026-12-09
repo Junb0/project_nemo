@@ -26,6 +26,8 @@ public static class SteamOfflineButtons
         { "Main Canvas/Safe Area/Popup Menu/Popup Menu Setting/Popup_Bound/Panel/Content Panel/Button_11", "뒤끝 1:1 문의" },
         { "Main Canvas/Safe Area/Popup Menu/Popup Menu Setting/Popup_Bound/Panel/Content Panel/Image_uuid", "계정 UUID" },
         { "Main Canvas/Safe Area/Popup Menu/Popup Menu Setting/Popup_Bound/Panel/Content Panel/Image_uid", "계정 UID" },
+        { "Main Canvas/Safe Area/Button_Cafe", "공식 카페(스팀 커뮤니티 주소가 생기면 바꾼다)" },
+        { "Main Canvas/Safe Area/Popup Menu/Popup Menu Setting/Popup_Bound/Panel/Content Panel/Button_Cafe", "설정의 공식 카페" },
     };
 
     public static string Apply()

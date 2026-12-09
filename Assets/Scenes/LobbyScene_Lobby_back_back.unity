@@ -12325,6 +12325,7 @@ GameObject:
   - component: {fileID: 701984436}
   - component: {fileID: 701984435}
   - component: {fileID: 701984438}
+  - component: {fileID: 701984439}
   m_Layer: 5
   m_Name: Button_Cafe
   m_TagString: Untagged
@@ -12460,6 +12461,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   url: https://cafe.naver.com/namowas/2483
+--- !u!114 &701984439
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 701984433}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29b30efc17c61964ab5b93cda077e25e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &725969341
 GameObject:
   m_ObjectHideFlags: 0
@@ -27318,6 +27331,23 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 1658394458489348979, guid: ad4e967e438fb02479606834117f6bd4, type: 3}
   m_PrefabInstance: {fileID: 1901720336}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1581051655 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2187994244698131076, guid: 5ee19a1cdb9538745b37e5db8736e07f, type: 3}
+  m_PrefabInstance: {fileID: 6409265876859793691}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1581051656
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1581051655}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29b30efc17c61964ab5b93cda077e25e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1586159732
 GameObject:
   m_ObjectHideFlags: 0
@@ -52716,6 +52746,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6409265875562098087, guid: 5ee19a1cdb9538745b37e5db8736e07f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1386994878}
+    - targetCorrespondingSourceObject: {fileID: 2187994244698131076, guid: 5ee19a1cdb9538745b37e5db8736e07f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1581051656}
     - targetCorrespondingSourceObject: {fileID: 6558263920293772121, guid: 5ee19a1cdb9538745b37e5db8736e07f, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6409265876859793703}
