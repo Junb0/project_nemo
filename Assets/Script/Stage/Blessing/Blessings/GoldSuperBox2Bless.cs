@@ -10,6 +10,7 @@ public class GoldSuperBox2Bless : StageBlessing//골드 무더기기
     protected override void BlessingEffect()
     {
         ItemsDB itemsDB = DatabaseCenter.Get<ItemsDB>();
+        if (SteamMode.Enabled) { SteamMedals.GrantGoldBlessing(2); return; } // 스팀판: 골드 대신 훈장
         itemsDB.AddItem(11, 1000);
     }
 }

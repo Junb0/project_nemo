@@ -341,7 +341,7 @@ public static class SteamRunPrototype
         string result = cleared ? "클리어" : $"실패 (웨이브 {stage.ActIndex}/{stage.GetActCount()})";
         string err = errorCount == 0 ? "0" : $"{errorCount} ({firstError})";
         var rec = DatabaseCenter.Get<SteamCampaignDB>().GetRecord(CurrentRun);
-        Row($"| {CurrentRun} | {result} | {stage.GetActCount()} | {seconds:F0}초 (×{TIME_SCALE}) | {err} | 기록 {(rec == null ? "없음" : $"시도 {rec.tries} · 클리어 {rec.clears}")} |");
+        Row($"| {CurrentRun} | {result} | {stage.GetActCount()} | {seconds:F0}초 (×{TIME_SCALE}) | {err} | 기록 {(rec == null ? "없음" : $"시도 {rec.tries} · 클리어 {rec.clears}")} | +{SteamMedals.RunEarned} (보유 {DatabaseCenter.Get<SteamMetaDB>().Medals}) |");
         Application.logMessageReceived -= OnLog;
         Time.timeScale = 1f;
         SetPhase(Phase.WaitExit);
@@ -379,7 +379,7 @@ public static class SteamRunPrototype
         CurrentPhase = Phase.Idle;
         GoldenMasterFixture.FixturePath = "";
         SteamDevRun.Set(null);
-        string table = "| 판 | 결과 | 웨이브 | 걸린 시간 | 에러 로그 | 세이브 기록 |\n|---|---|---|---|---|---|\n" + SessionState.GetString(KEY_TABLE, "");
+        string table = "| 판 | 결과 | 웨이브 | 걸린 시간 | 에러 로그 | 세이브 기록 | 훈장 |\n|---|---|---|---|---|---|---|\n" + SessionState.GetString(KEY_TABLE, "");
         File.WriteAllText(ReportPath, "결과: 끝\n" + table + "\n" + SessionState.GetString(KEY_LOG, ""));
         Debug.Log("[SteamRun] 끝\n" + table);
     }

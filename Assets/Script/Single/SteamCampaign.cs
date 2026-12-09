@@ -53,10 +53,13 @@ public static class SteamCampaign
     {
         int no = SteamDevRun.CurrentRunNo;
         if (no <= 0) return;
+        if (SteamMode.Enabled) SteamMedals.Track(stage, no);
         stage.OnEndStageSubject.Take(1).Subscribe(_ =>
         {
             bool cleared = stage.ActIndex >= stage.GetActCount();
-            DatabaseCenter.Get<SteamCampaignDB>().Record(no, cleared, Math.Min(stage.ActIndex, stage.GetActCount()));
+            var db = DatabaseCenter.Get<SteamCampaignDB>();
+            if (SteamMode.Enabled) SteamMedals.OnRunEnd(cleared, firstClear: cleared && !db.IsCleared(no));
+            db.Record(no, cleared, Math.Min(stage.ActIndex, stage.GetActCount()));
         });
     }
 }

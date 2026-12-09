@@ -23,6 +23,15 @@ public class BlessingInfoDB : Database
 
     public Dictionary<int, Blessing> BlessingDic = new Dictionary<int, Blessing>();
 
+    // 스팀판에서 골드 대신 원정 훈장을 주는 축복의 설명(docs/steam/PLAN.md 2-9).
+    private static readonly Dictionary<int, string> SteamBlessingText = new Dictionary<int, string>
+    {
+        { 107, "전투로 획득하는 원정 훈장 + 30%" },
+        { 133, "원정 훈장 + 3" },
+        { 134, "원정 훈장 + 8" },
+        { 135, "원정 훈장 + 15" },
+    };
+
     public void LoadBlessing()
     {
         var table = ReadResource("Artifact/stage_blessing");
@@ -41,6 +50,7 @@ public class BlessingInfoDB : Database
             blessing.stage_type = GetInt(table[i], "stage_type_condition");
             blessing.rarity = (BlessingRarity)GetInt(table[i], "rarity");
 
+            if (SteamMode.Enabled && SteamBlessingText.TryGetValue(blessing.id, out string steamDesc)) blessing.desc = steamDesc;
             BlessingDic.Add(blessing.id, blessing);
         }
     }
