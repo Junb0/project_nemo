@@ -15,6 +15,21 @@ public static class SteamBuildSettings
         return ok ? "전환 시작: StandaloneWindows64" : "전환 실패";
     }
 
+    // Windows 기본 창: 가로 16:9 1920×1080, 창 크기 조절 가능, 전체화면(창 모드 전체화면) 지원.
+    // 로비 · 전투 UI의 가로 재배치는 설계에 맞춘 별도 작업이다(PLAN.md).
+    [MenuItem("Tools/Steam/Windows 창 설정 (가로 1920x1080)")]
+    public static string ApplyWindowSettings()
+    {
+        PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
+        PlayerSettings.defaultIsNativeResolution = false;
+        PlayerSettings.defaultScreenWidth = 1920;
+        PlayerSettings.defaultScreenHeight = 1080;
+        PlayerSettings.resizableWindow = true;
+        PlayerSettings.allowFullscreenSwitch = true;
+        AssetDatabase.SaveAssets();
+        return "창 설정 적용: 1920x1080, 크기 조절, 전체화면 전환 허용";
+    }
+
     public static string ActiveTarget()
     {
         return EditorUserBuildSettings.activeBuildTarget.ToString();
