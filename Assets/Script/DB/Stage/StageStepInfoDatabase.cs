@@ -168,7 +168,7 @@ public class StageStepInfoDatabase : Database
             stageInfoDB = anotherStageInfoDatabaseFactory.GetAnotherStoryStageInfoDB(NormalStageSystem.GetStageWorld());
         }
         stageName = stageName.Replace("-","_");
-        TextAsset textAsset = AddressableLoader.Load<TextAsset>((anotherStage?"A":"" ) + "Stage/stage_" + stageName);
+        TextAsset textAsset = (anotherStage ? null : SteamDevRun.LoadOverride()) ?? AddressableLoader.Load<TextAsset>((anotherStage?"A":"" ) + "Stage/stage_" + stageName);
         StagePatternInfoDatabase stagePatternInfoDB = DatabaseCenter.Get<StagePatternInfoDatabase>();
 
         StageFlow stageFlow = new StageFlow();

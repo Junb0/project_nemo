@@ -65,6 +65,7 @@ public static class GoldenMasterAutoRun
         }
         SessionState.SetInt(KEY_INDEX, 0);
         SessionState.SetString(KEY_LOG, "");
+        SteamDevRun.Set(null); // 개발용 판(Tools > Dev > 1판 프로토타입)이 켜져 있으면 1-1 덤프가 바뀐다
         // 전투 덤프는 '현재 스테이지 덱'(PlayerPrefs)으로 들어간다. 기준값은 Stage_2로 떴으니 검증 동안 고정하고 끝나면 되돌린다.
         SessionState.SetInt(KEY_PREV_DECK, PlayerPrefs.GetInt(UserDeckDB.CURRENT_STAGE_DECK_TYPE_KEY, (int)UserDeckDB.DeckType.Stage_1));
         PlayerPrefs.SetInt(UserDeckDB.CURRENT_STAGE_DECK_TYPE_KEY, (int)UserDeckDB.DeckType.Stage_2);

@@ -63,10 +63,17 @@
 
 ### 2-2 ✅ 웨이브 분모를 판마다 (모바일 데이터는 60 그대로)
 
-- 웨이브 txt에 `curvewaves = N` 줄을 쓰면 그 판의 적 체력 · 공격 곡선 분모가 N이 된다. 줄이 없으면 60(`StageFlow.curveWaves`, `StageWaveEnemySpawn.CurveDenominator`). 판을 시작할 때 `NormalStageSystem`이 정하고, 전투 씬이 끝나면 60으로 돌아간다.
+- 웨이브 txt에 `CurveWaves : N` 줄을 쓰면 그 판의 적 체력 · 공격 곡선 분모가 N이 된다. 줄이 없으면 60(`StageFlow.curveWaves`, `StageWaveEnemySpawn.CurveDenominator`). 판을 시작할 때 `NormalStageSystem`이 정하고, 전투 씬이 끝나면 60으로 돌아간다.
 - 축복 157 순례의 길: "30웨이브부터" → "판의 절반부터"(`PilgrimBless.HalfWave`, 모바일 30). 등장 금지와 효과 전환 둘 다.
 - 이어하기 저장은 웨이브 2를 넘길 때 한 번이라 판 길이와 상관없어 그대로 둔다(`NormalStageSystem`의 `actIndex == 2`).
 - 60을 넘긴 뒤의 곡선(`StageSigmoid`의 `ratio * 60`)은 무한 모드용이라 그대로 둔다. 짧은 판에서는 ratio가 1을 넘지 않는다.
+
+### 2-3 ✅ 1판 프로토타입 (12웨이브)
+
+- 판: `Assets/Resources/SteamRuns/steam_run_1.txt`. 설계 문서 "런 구조"의 12웨이브 구성(전투 5 · 보스 1 · 이벤트 2 · 보상 4)을 1부 순서에서 덜어 냈다: 속성 → 전투 → 전투 → 하급 유물 → 이벤트 → 전투 → 축복 → 전투 → 이벤트 → 전투 → 상급 유물 70/속성 30 → 보스(2002). 적 배치는 `new_stage_1_1.txt`의 것, `CurveWaves : 12`.
+- 진입: `Tools > Dev > 1판 프로토타입 켜기 (12웨이브)`를 켜 두면 노멀 스테이지에 들어갈 때 웨이브 txt가 이 판으로 바뀐다(`SteamDevRun`, PlayerPrefs `steam_dev_run`, 에디터 · 개발 빌드에서만). 로비에서 1-1을 고르면 된다. 이벤트 목록 · 특성은 그 스테이지 정보를 쓴다.
+- 자동 확인: `Tools > Dev > 1판 프로토타입 자동 플레이 (fixture)` 또는 `tools/editor_cmd.sh "run SteamRunPrototype.StartAutoPlay"` → `Temp/steam_run_1.txt`. fixture `mid_2-3` 세이브로 1-1에 들어가 자동 전투 · 자동 선택으로 끝까지 돈다. 2026-12-09 결과: 12웨이브 클리어, 4배속으로 약 12초(전투 웨이브가 금방 끝남, 난이도는 아직 안 봄).
+- GM 자동 검증은 시작할 때 이 켜기를 끈다. Resources 폴더라 정식 빌드에도 파일은 들어가지만 읽지 않는다. 판이 늘면 Addressables로 옮긴다.
 
 ## 3단계: 패키지 밸런스 (수치 변화 있음)
 
