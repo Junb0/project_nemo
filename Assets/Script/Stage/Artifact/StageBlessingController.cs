@@ -166,7 +166,7 @@ public class StageBlessingController : MonoBehaviour
 
         foreach (var blessing in stageBlessing.Values)
         {
-            if(StageBinder.normalStageSystem.ActIndex > 29 && blessing.Id == 157) // 순례의 길
+            if(StageBinder.normalStageSystem.ActIndex >= PilgrimBless.HalfWave && blessing.Id == 157) // 순례의 길: 판의 절반(모바일 30)부터 안 나온다
             {
                 continue;
             }

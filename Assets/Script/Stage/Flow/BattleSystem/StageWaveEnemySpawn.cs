@@ -5,8 +5,12 @@ using System.Collections.Generic;
 
 public class StageWaveEnemySpawn : MonoBehaviour
 {
-    // 적 체력 곡선의 웨이브 분모. 모바일판은 60웨이브 기준. 스팀판 3단계에서 한 판의 총 웨이브 수에 맞춘다(docs/steam/PLAN.md 1-8).
-    public const float WAVE_CURVE_DENOMINATOR = 60f;
+    // 적 체력 곡선의 웨이브 분모. 모바일판은 60웨이브 기준(docs/steam/PLAN.md 1-8, 2-2).
+    public const int MOBILE_CURVE_WAVES = 60;
+    // 지금 판의 분모. 판을 시작할 때 웨이브 txt의 curvewaves(없으면 60)로 정한다(NormalStageSystem).
+    public static float CurveDenominator = MOBILE_CURVE_WAVES;
+    // 전투 씬이 끝나면 모바일 기준으로 되돌려, 웨이브 txt를 거치지 않는 전투(탑 · PVP 등)에 앞 판 값이 남지 않게 한다.
+    private void OnDestroy() { CurveDenominator = MOBILE_CURVE_WAVES; }
 
     [Inject] private StageEnemySpawner stageEnemySpawner;
     [Inject] private StageEnemySkillUse stageEnemySkillUse;
@@ -39,7 +43,7 @@ public class StageWaveEnemySpawn : MonoBehaviour
     }
     public Namo SpawnEnemy(BattleWave.Data data, Vector2 vec, int gold)
     {
-        float ratio = (float)actIndex / WAVE_CURVE_DENOMINATOR;
+        float ratio = (float)actIndex / CurveDenominator;
         StageFlowInfoDatabase.StageActSpawn stageActSpawn = new StageFlowInfoDatabase.StageActSpawn()
         {
             spawnPreset = -1,
@@ -83,7 +87,7 @@ public class StageWaveEnemySpawn : MonoBehaviour
         this.waveData = waveData;
 
         spawnedNamoList.Clear();
-        float ratio = (float)actIndex / WAVE_CURVE_DENOMINATOR;
+        float ratio = (float)actIndex / CurveDenominator;
         StageFlowInfoDatabase.StageActSpawn stageActSpawn = new StageFlowInfoDatabase.StageActSpawn()
         {
             spawnPreset = -1

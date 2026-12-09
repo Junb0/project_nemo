@@ -184,6 +184,7 @@ public class NormalStageSystem : MonoBehaviour, Iinit
         }
 
         currentStageData = DatabaseCenter.Get<StageStepInfoDatabase>().GetStageStep(STAGE_KEY, stageInfoDatabase, STAGE_TYPE);
+        StageWaveEnemySpawn.CurveDenominator = currentStageData.curveWaves;
 
         stageBattleWaveSystem.ActIndexMax = currentStageData.waves.Count - 1;
 

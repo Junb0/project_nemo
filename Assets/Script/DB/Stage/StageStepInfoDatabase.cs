@@ -9,6 +9,8 @@ public class StageFlow
     public List<Wave> waves;
     public List<int> traitID;
     public int totalReward;
+    // 적 체력 · 공격 곡선의 웨이브 분모(한 판을 몇 웨이브로 보나). 모바일판 데이터는 줄이 없어 60. 스팀판 판은 txt에 "curvewaves = 12"처럼 쓴다.
+    public int curveWaves = StageWaveEnemySpawn.MOBILE_CURVE_WAVES;
     public StageFlow()
     {
         waves = new List<Wave>();
@@ -259,6 +261,10 @@ public class StageStepInfoDatabase : Database
             else if (commds[0] == "totalreward")
             {
                 //stageFlow.totalReward = int.Parse(commds[2]);
+            }
+            else if (commds[0] == "curvewaves")
+            {
+                stageFlow.curveWaves = int.Parse(commds[2]);
             }
             else if (commds[0] == "eventlist")
             {
