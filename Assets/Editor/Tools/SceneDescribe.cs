@@ -129,6 +129,37 @@ public static class SceneDescribe
         return "done";
     }
 
+    /// <summary>StageTest 씬의 전투 UI 캔버스(StageCanvas · ArtifactCanvas · Default Canvas) 계층을 깊이 5까지 Temp/describe_out.txt로.</summary>
+    public static string StageUiTree()
+    {
+        const string path = "Assets/Scenes/StageTest.unity";
+        string root = Directory.GetParent(Application.dataPath).FullName;
+        Scene scene = SceneManager.GetSceneByPath(path);
+        bool opened = false;
+        if (!scene.isLoaded) { scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive); opened = true; }
+        var sb = new StringBuilder();
+        foreach (var r in scene.GetRootGameObjects())
+        {
+            if (r.name != "StageCanvas" && r.name != "ArtifactCanvas" && r.name != "Default Canvas") continue;
+            var scaler = r.GetComponent<UnityEngine.UI.CanvasScaler>();
+            if (scaler != null) sb.AppendLine($"# {r.name} scaler mode={scaler.uiScaleMode} ref={scaler.referenceResolution} match={scaler.matchWidthOrHeight} sort={r.GetComponent<Canvas>().sortingOrder}");
+            foreach (var t in r.GetComponentsInChildren<Transform>(true))
+            {
+                int depth = 0; for (var q = t.parent; q != null; q = q.parent) depth++;
+                if (depth > 5) continue;
+                var img = t.GetComponent<UnityEngine.UI.Image>();
+                var tmp = t.GetComponent<TMPro.TMP_Text>();
+                var rt = t as RectTransform;
+                string txt = tmp != null ? " text=" + (tmp.text.Length > 20 ? tmp.text.Substring(0, 20) : tmp.text).Replace("\n", " ") : "";
+                string comps = string.Join(",", t.GetComponents<MonoBehaviour>().Where(m => m != null && m.GetType().Namespace == null).Select(m => m.GetType().Name));
+                sb.AppendLine($"{new string(' ', depth * 2)}{t.name}{(t.gameObject.activeSelf ? "" : " (off)")}{(comps != "" ? " [" + comps + "]" : "")}{(img != null && img.sprite != null ? " img=" + img.sprite.name : "")}{txt}{(rt != null ? $" a={rt.anchorMin}-{rt.anchorMax} p={rt.anchoredPosition} s={rt.sizeDelta} pv={rt.pivot}" : "")}");
+            }
+        }
+        if (opened) EditorSceneManager.CloseScene(scene, true);
+        File.WriteAllText(Path.Combine(root, "Temp", "describe_out.txt"), sb.ToString(), new UTF8Encoding(false));
+        return "done";
+    }
+
     public static GameObject Find(Scene scene, string path)
     {
         string[] parts = path.Split('/');

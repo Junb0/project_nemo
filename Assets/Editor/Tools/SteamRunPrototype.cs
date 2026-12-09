@@ -36,6 +36,14 @@ public static class SteamRunPrototype
     private const int MAX_SHOTS = 8;
     private static int shotWave = -1;
     private static int shotCount;
+    private static bool rewardShot;
+    private static double rewardSince = -1;
+    private static double RewardVisibleFor()
+    {
+        if (GameObject.Find("PopupCard (1)") == null) { rewardSince = -1; return 0; }
+        if (rewardSince < 0) rewardSince = EditorApplication.timeSinceStartup;
+        return EditorApplication.timeSinceStartup - rewardSince;
+    }
 
     private enum Phase { Idle, Start, WaitLobby, WaitStage, Playing, WaitExit }
 
@@ -119,7 +127,14 @@ public static class SteamRunPrototype
             on++;
             if (sample == "") sample = $" 예: 유닛 회전 {u.transform.eulerAngles.z:0} 바 오프셋 {(bar.position - u.transform.position)} 바 회전 {bar.eulerAngles.z:0} 크기 {bar.lossyScale}";
         }
-        return $" (체력바 {on}/{n}{sample})";
+        string canv = "";
+        foreach (var c in UnityEngine.Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+            if (c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay && c.gameObject.activeInHierarchy)
+            {
+                var sa = c.transform.Find("Safe Area") as RectTransform;
+                canv += $" | {c.name} rect={((RectTransform)c.transform).rect.size} sf={c.scaleFactor:0.000}{(sa != null ? " safe=" + sa.rect.size + " a=" + sa.anchorMin + sa.anchorMax : "")}";
+            }
+        return $" (체력바 {on}/{n}{sample}){canv}";
     }
 
     private static string StartQueue(params int[] runs)
@@ -256,6 +271,7 @@ public static class SteamRunPrototype
         SessionState.SetFloat(KEY_START, (float)EditorApplication.timeSinceStartup);
         shotWave = -1;
         shotCount = 0;
+        rewardShot = false;
         Log($"{CurrentRun}판 입장: {NormalStageSystem.STAGE_KEY}, 웨이브 {stage.GetActCount()}개, 곡선 분모 {StageWaveEnemySpawn.CurveDenominator}, 속성 {string.Join("/", stage.GetTraitList())}");
         SetPhase(Phase.Playing);
     }
@@ -274,7 +290,15 @@ public static class SteamRunPrototype
             string type = waves != null && lastAct < waves.Length ? waves[lastAct].GetType().Name : "-";
             Log($"  웨이브 {lastAct + 1} {type} ({EditorApplication.timeSinceStartup - SessionState.GetFloat(KEY_START, 0):F0}s)");
         }
-        if (SessionState.GetBool(KEY_SHOTS, false) && shotCount < MAX_SHOTS && shotWave != lastAct && EditorApplication.timeSinceStartup - lastActTime > 2.0)
+        if (SessionState.GetBool(KEY_SHOTS, false) && !rewardShot && RewardVisibleFor() > 0.8)
+        {
+            string dir = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "docs", "steam", "screens");
+            Directory.CreateDirectory(dir);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, $"run{CurrentRun}_reward.png"));
+            Log($"  화면: run{CurrentRun}_reward.png");
+            rewardShot = true;
+        }
+        if (SessionState.GetBool(KEY_SHOTS, false) && shotCount < MAX_SHOTS && shotWave != lastAct && EditorApplication.timeSinceStartup - lastActTime > 0.8)
         {
             var w = stage.Waves;
             if (w != null && lastAct >= 0 && lastAct < w.Length && (w[lastAct] is BattleWave || w[lastAct] is BossWave))

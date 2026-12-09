@@ -127,7 +127,7 @@
 - 한 곳: `Script/Single/SteamLandscape.cs` — `Enabled`, `ROLL`(90), `ViewRotation`, `OrthoSize`(화면 높이에 전장 가로 4.5칸, 너비에 전장 세로 8칸; 16:9면 2.25). `CameraFocus.Start`가 부른다. 세워야 하는 그림은 `SteamUpright`(카메라와 같은 회전) 또는 직접 `ViewRotation`.
 - 세운 것: 데미지 숫자(`DamageEffect.Awake`), 체력바 · 방패 바(`SteamHpBarUpright`, `Namo.InitializeReferences`가 붙임. 유닛 기준 오프셋을 화면 기준으로 다시 놓고 화면과 같은 회전).
 - 게임 뷰를 1920×1080으로: `Tools > Dev > 게임 뷰 1920x1080`(`SteamGameView`).
-- 스크린샷 `docs/steam/screens/`: `battle_run1.png`(전투), `battle_run9_skills.png`(사신 낫 · 번개 · 화살 등 큰 스킬, 데미지 숫자), `event_run1.png`(이벤트), `reward_run1.png`(유물 선택). 다시 찍기: `tools/editor_cmd.sh "run SteamRunPrototype.StartScreens1"`(9판 `StartScreens9`) → `docs/steam/screens/runN_wW.png`.
+- 스크린샷 `docs/steam/screens/`: `battle_run9_skills.png`(사신 낫 · 번개 · 화살 등 큰 스킬, 데미지 숫자), 전투 UI 전/후는 아래. 다시 찍기: `tools/editor_cmd.sh "run SteamRunPrototype.StartScreens1"`(9판 `StartScreens9`) → `docs/steam/screens/runN_wW.png`, 유물 선택 화면은 `runN_reward.png`.
 
 어색한 것(남은 일):
 
@@ -135,9 +135,18 @@
 |---|---|---|
 | 체력바 | ✅ 가로로 세움(`SteamHpBarUpright`) | - |
 | 배경 | 세로 배경이 통째로 누움: 위 · 아래 벽이 화면 오른쪽 · 왼쪽, 왼쪽에 아래 판넬(갈색)이 넓게 보임 | 가로 배경 5장을 새로 만들 때 교체. 그때까지는 그대로 |
-| 전투 UI | 세로용 덱 패널 · 배율 표시가 화면 가운데 아래에 겹쳐 전장 일부를 가림 | 가로 UI 재배치(별도 작업) |
+| 전투 UI | ✅ 가로 배치(`SteamBattleLayout`, 아래) | 결과 창(`Default Canvas`)은 판이 끝난 뒤라 그대로 |
 | 보스 | 이번 스크린샷에는 보스 장면이 안 잡힘(덱이 금방 끝내거나 그 전에 전멸) | 다음 스크린샷 때 보스 웨이브에서 더 기다려 찍기 |
 | 이벤트 · 보상 창, 맵 밖 판정 · 벽 | 문제 없음(오버레이 UI, 좌표 그대로) | - |
+
+전투 UI 가로 배치(`Script/Single/SteamBattleLayout.cs`, `CameraFocus.Start`가 부름). 씬 · 프리팹은 그대로 두고 시작할 때 위치만 옮긴다. 전투 캔버스는 16:9에서 3413×1920 단위(높이 맞춤)이고, 화면 왼쪽 약 780단위(440px)는 아군 뒤 판넬이라 비어 있다.
+
+- 덱 패널(`SkillCanvas/Group`, 5칸 가로 줄): 가로 레이아웃을 2열 격자로 바꿔 왼쪽 판넬에(1 2 / 3 4 / 5). 유물 장착 화살표(`StageSelectUnitUI`)는 칸 위치를 따라가 그대로 맞는다.
+- 원정대 배율 표시 · 자동 버튼: 왼쪽 아래.
+- 보상 선택 · 이벤트 · 클리어 창(`RewardUI` · `EventUI` · `ClearCanvas`): 영역 왼쪽 끝을 1120단위 밀어 가운데가 오른쪽으로(덱 · 아군이 보이게, 어둡게 칠하는 판도 오른쪽만).
+- 그대로: 웨이브 · 다음 웨이브 아이콘 · 보스 체력(위쪽 벽), 배속 · 일시정지 · 유물 버튼(오른쪽 끝), 속성 · 축복 줄 · 골드(왼쪽 위).
+- 스크린샷: `ui_before_*.png`(전) · `ui_after_*.png`(후) — 전투, 이벤트, 보상 선택, 보스(후만).
+- 남은 것: 보스 웨이브에서 카메라가 당겨지면(`CameraFocus.SetFocus`) 왼쪽 판넬 경계가 화면 가운데 쪽으로 오지만 가리지는 않는다. 로비 가로 배치는 메타 화면 설계 때.
 
 좌표를 실제로 돌리는 방법(처음 지시)의 영향 목록. 카메라 방식으로 막히는 것이 생기면 이 목록으로 간다.
 
