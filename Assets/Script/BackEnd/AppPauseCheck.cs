@@ -13,6 +13,12 @@ public class AppPauseCheck : MonoBehaviour
     private bool isCanReCheckInternet = true;
     private float internetCheckCounter = 5f;
 
+    // PC는 창을 닫을 때 OnApplicationPause가 오지 않는다. 로컬 저장은 동기라 종료 직전에 바로 쓴다.
+    private void OnApplicationQuit()
+    {
+        SaveDataManager.Instance?.SaveNow();
+    }
+
     public void OnApplicationPause(bool isPause)
     {
         if(backEndCoherencyChecker == null)
@@ -28,37 +34,10 @@ public class AppPauseCheck : MonoBehaviour
         }
         else
         {
-            SaveDataManager.Instance.SetPause(true);
-
-            if(!backEndCoherencyChecker.CheckServerState())
-            {
-                NemoQuickPopup.Instance.SetActivePauseLoadingCanvas(true);
-                NemoQuickPopup.Instance.SetActiveYesOrNoPopup("서버 접속이 원활하지 않습니다.\n잠시 후 다시 접속해주세요.", () =>
-                {
-                    Application.Quit();
-                }).SetNoButtonActive(false);
-                return;
-            }
-
-            if(backEndCoherencyChecker.CheckVersion())
-            {
-                BackEndManager.Instance.LoadTime();
-                SaveDataManager.Instance.SetPause(false);
-                NemoQuickPopup.Instance.SetActivePauseLoadingCanvas(false);
-            }
-            else
-            {
-                NemoQuickPopup.Instance.SetActivePauseLoadingCanvas(true);
-                NemoQuickPopup.Instance.SetActiveYesOrNoPopup("새로운 버전이 출시되었습니다.", () =>
-                {
-                    #if UNITY_ANDROID
-                    Application.OpenURL(playstoreURL);
-                    #elif UNITY_IOS
-                    Application.OpenURL(appstoreURL);
-                    #endif
-                }).SetNoButtonActive(false);
-            }
-
+            // 스팀판은 오프라인이라 서버 상태·버전 확인 없이 시간만 다시 맞추고 저장을 푼다(docs/steam/PLAN.md 1-2).
+            BackEndManager.Instance.LoadTime();
+            SaveDataManager.Instance.SetPause(false);
+            NemoQuickPopup.Instance.SetActivePauseLoadingCanvas(false);
         }
     }
 }

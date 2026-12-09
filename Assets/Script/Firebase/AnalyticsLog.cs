@@ -16,7 +16,8 @@ public static class AnalyticsLog
     private static bool ready;
     private static float stageStartTime;
 
-    private static bool Send => !Application.isEditor;
+    // 스팀판은 분석 이벤트를 보내지 않는다(docs/steam/PLAN.md 1-4). 로그만 남긴다. Firebase SDK를 지울 때(1-6) 이 클래스를 정리한다.
+    private static bool Send => false;
 
     /// <summary>Firebase 의존성 확인이 끝나면 부른다. 모아 둔 이벤트를 보낸다.</summary>
     public static void SetReady()

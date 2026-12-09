@@ -153,7 +153,7 @@ public class IAPManager : IInitializable, IDetailedStoreListener
             }
             Param param = new Param()
                 .Add("product_id", productID);
-            Backend.GameLog.InsertLogV2("iap_try", param);
+            OfflineGameLog.InsertLogV2("iap_try", param);
         }
         else
         {
@@ -352,7 +352,7 @@ public class IAPManager : IInitializable, IDetailedStoreListener
 
         param.Add("definition",purchaseEventArgs.purchasedProduct.definition);
         param.Add("transaction_id",purchaseEventArgs.purchasedProduct.transactionID);
-        Backend.GameLog.InsertLogV2("iap_success", param);
+        OfflineGameLog.InsertLogV2("iap_success", param);
         AnalyticsLog.Event("iap_purchase", new Firebase.Analytics.Parameter("product_id", purchaseEventArgs.purchasedProduct.definition.id));
         AnalyticsLog.UserProperty("payer", "1");
     }
@@ -375,7 +375,7 @@ public class IAPManager : IInitializable, IDetailedStoreListener
         
         _isPayment = false;
         OnEndPurchaseEvent?.Invoke(false);
-        Backend.GameLog.InsertLogV2("iap_fail", new Param()
+        OfflineGameLog.InsertLogV2("iap_fail", new Param()
             .Add("product_id", product.definition.id)
             .Add("failure_reason", failureReason.ToString())
         );
@@ -393,7 +393,7 @@ public class IAPManager : IInitializable, IDetailedStoreListener
         
         _isPayment = false;
         OnEndPurchaseEvent?.Invoke(false);
-        Backend.GameLog.InsertLogV2("iap_fail", new Param()
+        OfflineGameLog.InsertLogV2("iap_fail", new Param()
             .Add("product_id", product.definition.id)
             .Add("failure_description", failureDescription.reason)
         );

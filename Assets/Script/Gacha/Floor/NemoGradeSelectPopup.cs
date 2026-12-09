@@ -116,6 +116,6 @@ public class NemoGradeSelectPopup : MonoBehaviour
         {
             param.Add("item" + i, items[i].id);
         }
-        Backend.GameLog.InsertLogV2("NemoGradeSelect", param);
+        OfflineGameLog.InsertLogV2("NemoGradeSelect", param);
     }
 }

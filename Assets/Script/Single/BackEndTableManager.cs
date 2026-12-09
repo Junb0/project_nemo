@@ -23,6 +23,7 @@ public class BackEndTableManager : MonoBehaviour
     private Dictionary<string, JsonData> recordCache;
     public void UpdateTable(string tableName, Param param)
     {
+        if (OfflineMode.Enabled) return;
 #if UNITY_EDITOR
         if (GoldenMasterFixture.BlocksServerWrites)
         {
@@ -40,6 +41,7 @@ public class BackEndTableManager : MonoBehaviour
     }
     public JsonData GetAuthenticatedRow(string tableName, bool cacheData = true)
     {
+        if (OfflineMode.Enabled) return null;
         JsonData output;
         recordCache.TryGetValue(tableName, out output);
 

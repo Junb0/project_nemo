@@ -123,7 +123,7 @@ public class NemoLandQuizSystem
         RegistRank(correctCount, RankType.Total);
         RegistRank(correctCount, RankType.Daily);
 
-        Backend.GameLog.InsertLogV2("QuizClear", new Param()
+        OfflineGameLog.InsertLogV2("QuizClear", new Param()
         {
             { "score", correctCount }
         });
@@ -131,6 +131,7 @@ public class NemoLandQuizSystem
 
     public void UpdateStageRank(RankType rankType = RankType.Total)
     {
+        if (OfflineMode.Enabled) return;
         if(lastUpdateTime[rankType] != DateTime.MinValue && DateTime.Now - lastUpdateTime[rankType] < TimeSpan.FromMinutes(1))
         {
             OnRankDataLoad.OnNext(Unit.Default);
@@ -185,6 +186,7 @@ public class NemoLandQuizSystem
 
     public void RegistRank(int score_, RankType rankType = RankType.Total)
     {
+        if (OfflineMode.Enabled) return;
         long score =scoreToTimeScore(score_);
         if(myRankData[rankType].score >= score)
         {
@@ -253,6 +255,7 @@ public class NemoLandQuizSystem
     }
     public RankDB.RankData LoadMyRank(RankType rankType = RankType.Total)
     {
+        if (OfflineMode.Enabled) return new RankDB.RankData(0, "", 0, "");  // 오프라인: 순위 없음
         var bro = Backend.Leaderboard.User.GetMyLeaderboard(key[rankType]);
         if (bro.IsSuccess())
         {

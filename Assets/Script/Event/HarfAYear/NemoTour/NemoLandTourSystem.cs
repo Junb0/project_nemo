@@ -152,7 +152,7 @@ public class NemoLandTourSystem
 
         if (addCycle > 0)
         {
-            Backend.GameLog.InsertLogV2("TourCycle", new Param()
+            OfflineGameLog.InsertLogV2("TourCycle", new Param()
             {
                 { "score", saveData.cycleCount }
             });
@@ -171,7 +171,7 @@ public class NemoLandTourSystem
             saveData.cycleCount += 1;
             OnChangedCycle.OnNext(Unit.Default);
             
-            Backend.GameLog.InsertLogV2("TourCycle", new Param()
+            OfflineGameLog.InsertLogV2("TourCycle", new Param()
             {
                 { "score", saveData.cycleCount }
             });

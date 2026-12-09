@@ -47,7 +47,7 @@ public class GladiatorPass : IRubyPassSystem
         Param param = new Param();
         param.Add("costId", cost.id);
         param.Add("costValue", cost.value);
-        Backend.GameLog.InsertLogV2("GladiatorPass_PurchasePass", param);
+        OfflineGameLog.InsertLogV2("GladiatorPass_PurchasePass", param);
         return null;
     }
 }

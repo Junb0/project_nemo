@@ -126,7 +126,7 @@ public class ColosseumEventSystem
 
         Param param = new Param();
         foreach (var day in days) param.Add("day_" + day, true);
-        Backend.GameLog.InsertLogV2("ColosseumAttendance", param);
+        OfflineGameLog.InsertLogV2("ColosseumAttendance", param);
         return items;
     }
 

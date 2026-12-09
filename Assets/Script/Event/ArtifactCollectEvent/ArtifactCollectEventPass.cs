@@ -104,7 +104,7 @@ public class ArtifactCollectEventPass : IRubyPassSystem
         Param param = new Param();
         param.Add("costId", cost.id);
         param.Add("costValue", cost.value);
-        Backend.GameLog.InsertLogV2("AC_PurchasePass", param);
+        OfflineGameLog.InsertLogV2("AC_PurchasePass", param);
 
         return null;
     }

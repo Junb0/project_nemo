@@ -41,6 +41,8 @@ public class SummerEventSystem : ISMEvent
         smEventStageSystem = new SMEventStageSystem(id);
         smEventRankScoreRewardSystem = new SMEventRankScoreRewardSystem(id, 6);
 
+        // 오프라인: 서버 차트(이벤트 랭킹 키)를 읽지 않는다. 차트 실패 때와 같은 상태(랭킹 없음)가 된다.
+        if (OfflineMode.Enabled) return;
         var bro = Backend.Chart.GetChartContents("194357");
 
         if (!bro.IsSuccess())

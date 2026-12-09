@@ -36,9 +36,11 @@ return "started";
 ```
 그다음 bash에서 `tools/gm_wait.sh`. 코드를 바꾼 뒤에는 `refresh_unity`(compile: request)를 먼저 한다.
 
+**MCP가 없을 때**: 에디터(project_nemo)만 열려 있으면 `tools/editor_cmd.sh refresh`로 컴파일(성공 `loaded`, 실패면 에러 줄), `tools/editor_cmd.sh gm`으로 자동 검증을 돌린다. 창 포커스가 필요 없다. 플레이 중에는 refresh를 거부한다. 에디터가 반응하지 않으면 모달 창(예: Deprecated packages)이 막고 있는지 본다.
+
 ## Unity MCP로 작업할 때
 
 - 다른 Unity 프로젝트가 같이 열려 있을 수 있다. `set_active_instance`로 project_nemo를 고정하고, 플레이 진입 직후처럼 연결이 잠깐 끊길 때 명령이 다른 에디터로 갈 수 있으니 상태를 바꾸는 코드는 `Application.dataPath`가 `C:/work/project_nemo`인지 먼저 확인한다.
 - 에디터 창에 포커스가 없으면 플레이가 거의 멈춘다(`runInBackground` 꺼짐). 플레이 중에 `Application.runInBackground = true`를 실행한다(플레이를 멈추면 원래대로 돌아온다).
 - MCP의 `execute_code`는 CodeDom(C# 6)이고 `AssetDatabase.DeleteAsset`은 막혀 있다. 파일 삭제는 `git rm`으로 한다.
-- 로그인은 에디터에 저장된 게스트 계정으로 된다. fixture 모드는 클라우드 업로드와 ShowUserData 쓰기를 막지만 랭킹 등 다른 서버 쓰기는 막지 않으니 스테이지를 클리어하지 않는다.
+- 스팀판은 로그인이 없다(오프라인). 에디터에서 그냥 플레이하면 이 PC의 `persistentDataPath/save.json`을 읽고 쓴다. fixture 모드는 그 파일 쓰기를 막는다.

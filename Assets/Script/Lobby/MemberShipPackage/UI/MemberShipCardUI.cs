@@ -150,7 +150,7 @@ public class MemberShipCardUI : MonoBehaviour
 
                 Param param = new Param();
                 param.Add("product_id", productID);
-                Backend.GameLog.InsertLogV2("membership_ruby_purchase", param);
+                OfflineGameLog.InsertLogV2("membership_ruby_purchase", param);
             }, () => {});
 
         }
@@ -178,7 +178,7 @@ public class MemberShipCardUI : MonoBehaviour
     {
         Param param = new Param();
         param.Add("product_id", productID);
-        Backend.GameLog.InsertLogV2("iap_reward_m", param);
+        OfflineGameLog.InsertLogV2("iap_reward_m", param);
     }
 
     // public List<ItemArgs> OnActive()

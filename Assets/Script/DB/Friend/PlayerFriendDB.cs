@@ -32,6 +32,7 @@ public class PlayerFriendDB : WritableDatabase, IDatabaseLoad
     public PlayerFriendDB()
     {
         playerFriendData = new List<PlayerFriendData>();
+        if (OfflineMode.Enabled) return;
         LoadFriendData();
     }
     public bool IsFriend(string indate)
@@ -47,6 +48,7 @@ public class PlayerFriendDB : WritableDatabase, IDatabaseLoad
     }
     public PlayerFriendData GetPlayerData(string indate)
     {
+        if (OfflineMode.Enabled) return default;
         var bro = Backend.Social.GetUserInfoByInDate(indate);
         if(bro.IsSuccess() == false)
         {
@@ -61,6 +63,7 @@ public class PlayerFriendDB : WritableDatabase, IDatabaseLoad
     }
     public void GetPlayerDataAsync(string indate,UnityAction<PlayerFriendData> action)
     {
+        if (OfflineMode.Enabled) return;
         SendQueue.Enqueue(Backend.Social.GetUserInfoByInDate, indate, (callback) =>
         {
             if(callback.IsSuccess() == false)
@@ -79,6 +82,7 @@ public class PlayerFriendDB : WritableDatabase, IDatabaseLoad
 
     public void LoadFriendData()
     {
+        if (OfflineMode.Enabled) return;
         SendQueue.Enqueue(Backend.Friend.GetFriendList,bro =>
         {
             if (bro.IsSuccess() == false)
@@ -109,6 +113,7 @@ public class PlayerFriendDB : WritableDatabase, IDatabaseLoad
     }
     public void LoadFriendDataAsync(UnityAction action)
     {
+        if (OfflineMode.Enabled) return;
         SendQueue.Enqueue(Backend.Friend.GetFriendList, (callback) => OnLoadFriendDataAsync(callback,action));
     }
     private void OnLoadFriendDataAsync(BackendReturnObject bro,UnityAction callback)

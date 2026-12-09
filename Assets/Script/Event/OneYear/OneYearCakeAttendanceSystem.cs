@@ -115,7 +115,7 @@ public class OneYearCakeAttendanceSystem
             param.Add("day", day);
             param.Add("rewardId", reward.id);
             param.Add("rewardValue", reward.value.ToString());
-            Backend.GameLog.InsertLogV2("DongsanAtt", param);
+            OfflineGameLog.InsertLogV2("DongsanAtt", param);
 
 
             return reward;

@@ -106,6 +106,7 @@ public class GuildDB : WritableDatabase, IDatabaseLoad
         myGuildData.guildUserList = new List<GuildUser>();
         myGuildData.guildApplicantList = new List<GuildUser>();
 
+        if (OfflineMode.Enabled) return;
         LoadGuildData();
         UpdateGuildApplicant();
     }
@@ -147,6 +148,7 @@ public class GuildDB : WritableDatabase, IDatabaseLoad
     
     public bool UpdateGuildDesc()
     {
+        if (OfflineMode.Enabled) return default;
         Param param = new Param();
         param.Add("desc", myGuildData.guildDesc);
         var bro = Backend.Guild.ModifyGuildV4(param);
@@ -164,6 +166,7 @@ public class GuildDB : WritableDatabase, IDatabaseLoad
     }
     public void UpdateGuildNotice()
     {
+        if (OfflineMode.Enabled) return;
         Param param = new Param();
         param.Add("notice", myGuildData.guildNotice);
         Backend.Guild.ModifyGuildV4(param, (callback) =>
@@ -173,6 +176,7 @@ public class GuildDB : WritableDatabase, IDatabaseLoad
     }
     public void UpdateGuildCutLevel()
     {
+        if (OfflineMode.Enabled) return;
         Param param = new Param();
         param.Add("guildCutLevel", myGuildData.guildCutLevel);
         Backend.Guild.ModifyGuildV4(param, (callback) =>
@@ -182,6 +186,7 @@ public class GuildDB : WritableDatabase, IDatabaseLoad
     }
     public void UpdateGuildAllRadeScore()
     {
+        if (OfflineMode.Enabled) return;
         int score = 0;
         Debug.Log("길드원 점수 업데이트");
         for (int i = 0; i < myGuildData.guildUserList.Count; i++)
@@ -206,6 +211,7 @@ public class GuildDB : WritableDatabase, IDatabaseLoad
     }
     public int GetGuildMemberScore(string indate)
     {
+        if (OfflineMode.Enabled) return default;
         var bro = Backend.URank.User.GetUserRank("019746bf-f069-7d9f-8ef1-89cf9f5fbfe4",indate);//019746bf-f069-7d9f-8ef1-89cf9f5fbfe4 // %206bd250-75cc-11ef-ac38-d51fa9691fa7
         if (bro.IsSuccess())
         {
@@ -253,6 +259,7 @@ public class GuildDB : WritableDatabase, IDatabaseLoad
     }
     public BackendReturnObject GetGuildDataByIndate(string guildIndate)
     {
+        if (OfflineMode.Enabled) return default;
         GetGuildInfoV3Use();
         if (guildInfoCache.TryGetValue(guildIndate, out var cachedData))
         {
@@ -267,6 +274,7 @@ public class GuildDB : WritableDatabase, IDatabaseLoad
     }
     public void LoadGuildData(UnityAction action = null)
     {
+        if (OfflineMode.Enabled) return;
         Debug.Log("길드 데이터 로드");
         GetMyGuildInfoV3Use();
         SendQueue.Enqueue(Backend.Guild.GetMyGuildInfoV3, (bro) =>
@@ -342,6 +350,7 @@ public class GuildDB : WritableDatabase, IDatabaseLoad
 
     public void UpdateGuildMember(UnityAction action = null)
     {
+        if (OfflineMode.Enabled) return;
         GetGuildMemberListV3Use();
         SendQueue.Enqueue(Backend.Guild.GetGuildMemberListV3, myGuildData.guildIndate, bro =>
         {
@@ -380,6 +389,7 @@ public class GuildDB : WritableDatabase, IDatabaseLoad
 
     public void UpdateGuildApplicant(System.Action action = null)
     {
+        if (OfflineMode.Enabled) return;
         SendQueue.Enqueue(Backend.Guild.GetApplicantsV3,bro =>
         {
             if (bro.IsSuccess() == false)

@@ -88,7 +88,32 @@ public class MenuLoginClient : MonoBehaviour
         loginButton.gameObject.SetActive(false);
         questionButton.SetActive(false);
         loadingText.text = "네모왕국에 오신걸 환영합니다.";
-        
+
+        // 스팀판은 오프라인: 버전·서버 확인, 로그인, 닉네임 생성 없이 로컬 세이브로 바로 시작한다(docs/steam/PLAN.md 1-2).
+        // 아래 뒤끝 로그인 경로는 SDK를 지울 때(1-6) 같이 정리한다.
+        StartOffline();
+    }
+
+    private void StartOffline()
+    {
+        _isLogin = true;
+        uuidText.text = "";
+        loadingImage.SetActive(true);
+        loadingText.text = "고대병기가 주변의 정보를 수집하는중...";
+
+        playerDataManager.OnLoadFailed.Take(1).Subscribe(_ =>
+        {
+            ShowErrorMessage("세이브 파일을 읽지 못했습니다.\n" + PlayerDataManager.SavePath, () =>
+            {
+                Application.Quit();
+            });
+        });
+
+        LoadData().Forget();
+    }
+
+    private void StartOnlineLogin()
+    {
         if(BackEndManager.Instance.IsInit)
         {
             loadingText.text = "반달곰이 과수인의 농작물을 서리하는중....";

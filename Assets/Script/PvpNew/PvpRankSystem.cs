@@ -38,6 +38,7 @@ public class PvpRankSystem
     }
     public void UpdateStageRank()
     {
+        if (OfflineMode.Enabled) return;
         if (lastUpdateTime != DateTime.MinValue && DateTime.Now - lastUpdateTime < TimeSpan.FromMinutes(1))
         {
             OnRankDataLoad.OnNext(Unit.Default);
@@ -111,6 +112,7 @@ public class PvpRankSystem
     }
     public PvpTierData GetOtherUserTierData(string userId)
     {
+        if (OfflineMode.Enabled) return default;
         if(pvpTierDataDic.ContainsKey(userId))
         {
             return pvpTierDataDic[userId];
@@ -230,13 +232,14 @@ public class PvpRankSystem
     }
     public void RegistRank(int score)
     {
+        if (OfflineMode.Enabled) return;
 
         Param param = new Param();
 
         param.Add("score", score);
 
         string rowIndate = string.Empty;
-        Backend.GameLog.InsertLogV2("PvpRank", param);
+        OfflineGameLog.InsertLogV2("PvpRank", param);
 
         var bro = Backend.GameData.Get(rankTableName, new Where());
         if (bro.IsSuccess())
@@ -274,6 +277,7 @@ public class PvpRankSystem
     }
     public RankDB.RankData LoadMyRank()
     {
+        if (OfflineMode.Enabled) return new RankDB.RankData(0, "", 0, "");  // 오프라인: 순위 없음
         var bro = Backend.Leaderboard.User.GetMyLeaderboard(key);
         if (bro.IsSuccess())
         {

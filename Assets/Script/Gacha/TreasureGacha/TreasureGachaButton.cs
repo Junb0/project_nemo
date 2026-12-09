@@ -106,6 +106,6 @@ public class TreasureGachaButton : GachaButton
         {
             param.Add("item" + i, gachaResult[i]);
         }
-        Backend.GameLog.InsertLogV2("TreasureGacha", param);
+        OfflineGameLog.InsertLogV2("TreasureGacha", param);
     }
 }

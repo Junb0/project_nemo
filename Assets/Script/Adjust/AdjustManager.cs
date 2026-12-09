@@ -84,7 +84,7 @@ public class AdjustManager : MonoBehaviour
             Param param = new Param();
             param.Add("reward", log);
             
-            Backend.GameLog.InsertLogV2("ads_viewed", param);
+            OfflineGameLog.InsertLogV2("ads_viewed", param);
             AnalyticsLog.Event("ad_reward", new Firebase.Analytics.Parameter("placement", log ?? ""));
             Debug.Log("Ads Viewed: " + log);
         }

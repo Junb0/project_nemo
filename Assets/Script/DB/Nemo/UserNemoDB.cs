@@ -330,7 +330,7 @@ public class UserNemoDB : WritableDatabase, IDatabaseLoad
 
         saveData.nemoDataDic[id].addGrade++;
         
-        BackEnd.Backend.GameLog.InsertLogV2("nemo_grade_up", new Param()
+        OfflineGameLog.InsertLogV2("nemo_grade_up", new Param()
         {
             { "nemo_id", id },
             { "new_grade", (int)saveData.nemoDataDic[id].addGrade }

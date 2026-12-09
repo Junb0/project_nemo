@@ -173,7 +173,7 @@ public class ShopItemSystem
         }
         purchaseLogParam.Add("reward", rewardLog.TrimEnd(','));
 
-        Backend.GameLog.InsertLogV2("shop_purchase", purchaseLogParam);
+        OfflineGameLog.InsertLogV2("shop_purchase", purchaseLogParam);
 
         return viewReward;
     }

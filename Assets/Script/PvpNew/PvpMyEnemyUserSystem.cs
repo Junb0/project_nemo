@@ -71,6 +71,7 @@ public class PvpMyEnemyUserSystem : MonoBehaviour
     }
     public void FindBattleUser()
     {
+        if (OfflineMode.Enabled) return;
         if (trans.childCount > 0)
         {
             foreach (Transform child in trans)

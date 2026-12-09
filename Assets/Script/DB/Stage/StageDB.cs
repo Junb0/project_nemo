@@ -46,6 +46,8 @@ public class StageDB : WritableDatabase, IDatabaseLoad
     }
     public virtual void RankSave(bool hardMode)
     {
+        // 오프라인: 서버 랭킹 등록 없이 저장만 한다.
+        if (OfflineMode.Enabled) { SaveDataManager.Instance.Save(); return; }
         Param param = new Param();
         long score = 9999999999;
         score -= (long)(BackEndManager.Instance.GetRealServerTime() - System.DateTime.Parse("2024-08-01")).TotalMinutes;
@@ -94,7 +96,7 @@ public class StageDB : WritableDatabase, IDatabaseLoad
             Param logParam = new Param();
             logParam.Add("world", (int)stageData.lastClearStage.world);
             logParam.Add("stage", (int)stageData.lastClearStage.stage);
-            Backend.GameLog.InsertLogV2("hard_clear", logParam);
+            OfflineGameLog.InsertLogV2("hard_clear", logParam);
         }
         else
         {
@@ -103,7 +105,7 @@ public class StageDB : WritableDatabase, IDatabaseLoad
             Param logParam = new Param();
             logParam.Add("world", (int)stageData.lastClearStage.world);
             logParam.Add("stage", (int)stageData.lastClearStage.stage);
-            Backend.GameLog.InsertLogV2(logName, logParam);
+            OfflineGameLog.InsertLogV2(logName, logParam);
         }
 
     }

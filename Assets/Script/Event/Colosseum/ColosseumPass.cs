@@ -45,7 +45,7 @@ public class ColosseumPass : IRubyPassSystem
         Param param = new Param();
         param.Add("costId", cost.id);
         param.Add("costValue", cost.value);
-        Backend.GameLog.InsertLogV2("Colosseum_PurchasePass", param);
+        OfflineGameLog.InsertLogV2("Colosseum_PurchasePass", param);
         return null;
     }
 }

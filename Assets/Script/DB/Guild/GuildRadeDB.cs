@@ -64,6 +64,7 @@ public class GuildRadeDB : Database, IDatabaseLoad
         }
         GuildDB guildDB = DatabaseCenter.Get<GuildDB>();
         guildDB.myGuildData.myGuildRadeScore = myScore;
+        if (OfflineMode.Enabled) return;
 
         string rankTableName = "GuildRadeScore";
         string key = "019746bf-f069-7d9f-8ef1-89cf9f5fbfe4";

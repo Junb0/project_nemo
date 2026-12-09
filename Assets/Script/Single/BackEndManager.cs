@@ -51,8 +51,6 @@ public class BackEndManager
         recordCache = new Dictionary<string, JsonData>();
 
         Init();
-
-        SendQueue.StartSendQueue();
         LoadTime();
     }
     
@@ -79,19 +77,9 @@ public class BackEndManager
         }
     }
 
+    // 스팀판은 오프라인이라 뒤끝을 초기화하지 않는다(docs/steam/PLAN.md 1-2).
     public void Init()
     {
-        BackendReturnObject obj = Backend.Initialize();
-
-        string message;
-        if (obj.IsSuccess())
-            message = "BackEnd initialized";
-        else
-            message = "BackEnd is failed to be iniaitlized";
-
-        Debug.Log(message);
-        Debug.Log(Backend.Utils.GetGoogleHash());
-
         isInit = true;
         OnInit.OnNext(Unit.Default);
     }
@@ -195,17 +183,16 @@ public class BackEndManager
 
 
     private bool isGetServerTime = false;
+    // 서버 시간 대신 PC 시계(docs/steam/PLAN.md 1-3). 예전처럼 UTC에 9시간을 더한 한국 시각을 돌려준다
+    // (일일 초기화 등 날짜 경계가 KST 기준으로 짜여 있어 그대로 둔다).
     public DateTime GetRealServerTime()
     {
-        var obj = Backend.Utils.GetServerTime();
-        DateTime now = DateTime.Parse(obj.GetReturnValuetoJSON()["utcTime"].ToString());
-        now = now.ToUniversalTime();
-        now = now.AddHours(9); // Convert to KST (Korea Standard Time)
-        return now;
+        return DateTime.UtcNow.AddHours(9);
     }
     public DateTime GetCurrentServerTime(UnityAction<DateTime> action = null)
     {
-        BackEndManagerTimeChecker.Instance.CheckTime();
+        // 오프라인은 로그인 대기가 없어 TimeChecker.Start보다 먼저 불릴 수 있다.
+        BackEndManagerTimeChecker.Instance?.CheckTime();
         DateTime now = DateTime.Now;
         DateTime result = lastServerTime + (now - lastLocalTime);
         action?.Invoke(result);
@@ -238,11 +225,13 @@ public class BackEndManager
 
     public string GetUserInDate()
     {
+        if (OfflineMode.Enabled) return "";
         return Backend.BMember.GetUserInfo().GetInDate();
     }
 
     public string GetNickName(string inDate)
     {
+        if (OfflineMode.Enabled) return "";
         BackendReturnObject obj = Backend.Social.GetUserInfoByInDate(inDate);
 
         if (!obj.IsSuccess())

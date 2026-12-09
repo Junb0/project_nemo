@@ -21,6 +21,6 @@ public class CheatReader : MonoBehaviour
         Debug.Log("Cheat detection logic can be implemented here.");
         Param param = new Param();
         param.Add("message", "치팅 발견 : " + message);
-        Backend.GameLog.InsertLogV2("CheatReader", param);
+        OfflineGameLog.InsertLogV2("CheatReader", param);
     }
 }

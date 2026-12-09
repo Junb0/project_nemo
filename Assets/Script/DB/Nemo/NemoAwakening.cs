@@ -98,7 +98,7 @@ public static class NemoAwakening
         param.Add("nemoId", nemoId);
         param.Add("pieceCost", info.piece_cost);
         param.Add("starCost", info.star_cost);
-        Backend.GameLog.InsertLogV2("NemoAwakening", param);
+        OfflineGameLog.InsertLogV2("NemoAwakening", param);
 
         OnAwakened.OnNext(nemoId);
         return true;

@@ -108,6 +108,6 @@ public class Nemo3StarGachaButton : GachaButton
         {
             param.Add("item" + i, gachaResult[i]);
         }
-        Backend.GameLog.InsertLogV2("NemoThreeGacha", param);
+        OfflineGameLog.InsertLogV2("NemoThreeGacha", param);
     }
 }

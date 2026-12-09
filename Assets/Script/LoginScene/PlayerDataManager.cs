@@ -1,20 +1,23 @@
 using System;
-using System.Collections.Generic;
+using System.IO;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 using UniRx;
 using UnityEngine;
-using Object = System.Object;
-using BackEnd;
-using BackEnd.Functions;
-using BackEnd.BackndLitJson;
-using BackEnd.BackndNewtonsoft.Json;
-using Zenject;
 
+/// <summary>
+/// 진행 데이터 전체("Player" JSON 하나)를 읽고 쓴다. 스팀판은 오프라인이라 뒤끝 CloudSave 대신
+/// `persistentDataPath/save.json` 파일을 쓴다(docs/steam/PLAN.md 1-1). JSON 형식은 클라우드 시절과 같다.
+/// 쓰기는 임시 파일에 쓴 뒤 바꿔치기하고 직전 파일을 save.json.bak으로 남긴다. 본 파일이 깨지면 백업을 읽는다.
+/// </summary>
 public class PlayerDataManager : IDisposable, ISaveDataSaver, ILauncherLoader
 {
-    private IDisposable _disposable;
+    public const string SAVE_FILE_NAME = "save.json";
+
+    public static string SavePath => Path.Combine(Application.persistentDataPath, SAVE_FILE_NAME);
+    private static string BackupPath => SavePath + ".bak";
+    private static string TempPath => SavePath + ".tmp";
 
     private JObject _allData;
     public JObject AllData
@@ -33,15 +36,12 @@ public class PlayerDataManager : IDisposable, ISaveDataSaver, ILauncherLoader
         get{ return _isDone; }
     }
 
-    private bool _isUploading = false;
-    // 업로드 중에 들어온 저장 요청의 데이터. 업로드가 끝나면 이걸로 한 번 더 올린다(decisions.md 15).
-    private JObject _pendingUpload;
+    // 로컬 쓰기는 동기라 업로드 중인 상태가 없다. 기존 구독처를 위해 속성과 이벤트는 남긴다.
     public bool IsUploading
     {
-        get{ return _isUploading; }
+        get{ return false; }
     }
     public Subject<Unit> OnComplete { get; } = new Subject<Unit>();
-    private BackEndManager _backendManager;
     public Subject<Unit> OnSaveSuccess { get; } = new Subject<Unit>();
     public Subject<Unit> OnSaveFailed { get; } = new Subject<Unit>();
 
@@ -49,25 +49,15 @@ public class PlayerDataManager : IDisposable, ISaveDataSaver, ILauncherLoader
 
     public Subject<Unit> OnSaveTimeoutStart { get; } = new Subject<Unit>();
     public Subject<Unit> OnSaveTimeoutEnd { get; } = new Subject<Unit>();
-    private System.IDisposable saveTimeoutDisposable;
-
-    public PlayerDataManager(BackEndManager backEndManager)
-    {
-        _backendManager = backEndManager;
-        // _backendManager.OnInit.Subscribe(_ =>
-        // {
-        //     Load();
-        // });
-    }
 
     public async Task<JObject> Load()
     {
         var data = await LoadAsync();
-        
+
         _isDone = true;
         OnComplete.OnNext(Unit.Default);
 
-        return data; 
+        return data;
     }
 
     public async Task<JObject> LoadAsync()
@@ -79,145 +69,82 @@ public class PlayerDataManager : IDisposable, ISaveDataSaver, ILauncherLoader
             return _allData;
         }
 #endif
-        bool isLoad = false;
+        await UniTask.Yield();
 
-        CloudSave.GetInstance.Download("Player", (bro) =>
+        if (!File.Exists(SavePath) && !File.Exists(BackupPath))
         {
-            if(bro.IsSuccess())
-            {
-                Debug.Log("Download Success");
-                var data = JObject.Parse(bro.ReturnValue);
-                _allData = data;
+            Debug.Log("세이브 파일이 없어 새로 시작합니다: " + SavePath);
+            _allData = new JObject();
+            return _allData;
+        }
 
-                isLoad = true;
-            }
-            else if(bro.StatusCode == 404 && !IsRegistRank())
-            {
-                Debug.Log("Download Fail : " + bro.GetMessage());
-                _allData = new JObject();
-                isLoad = true;
-            }
-            else
-            {
-                Debug.Log("Download Fail: " + bro.GetMessage());
-                OnLoadFailed.OnNext(Unit.Default);
-            }
-        });
+        if (TryRead(SavePath, out var data) || TryRead(BackupPath, out data))
+        {
+            _allData = data;
+            return _allData;
+        }
 
-        await UniTask.WaitUntil(() => isLoad);
+        // 본 파일과 백업이 모두 깨졌다. 덮어쓰지 않도록 여기서 멈추고 에러 팝업을 띄운다(MenuLoginClient).
+        Debug.LogError("세이브 파일을 읽지 못했습니다: " + SavePath);
+        OnLoadFailed.OnNext(Unit.Default);
+        await UniTask.WaitUntil(() => false);
+        return null;
+    }
 
-        return _allData;
-    }  
-    private bool IsRegistRank()
+    private static bool TryRead(string path, out JObject data)
     {
-        BackEnd.Leaderboard.BackendUserLeaderboardReturnObject bro = null;
-        // 자기 자신의 랭킹만 조회
-        bro = Backend.Leaderboard.User.GetMyLeaderboard(RankDB.STAGERANK_UUID);
-
-        if (bro.IsSuccess())
+        data = null;
+        if (!File.Exists(path)) return false;
+        try
         {
+            data = JObject.Parse(File.ReadAllText(path));
             return true;
         }
-        else
+        catch (Exception e)
         {
+            Debug.LogError($"세이브 파일 파싱 실패 {path}: {e.Message}");
             return false;
         }
     }
 
     public void Save(JObject jObject)
     {
-        RequestUpload(jObject).Forget();
-    }
-
-    private async UniTaskVoid RequestUpload(JObject jObject)
-    {
 #if UNITY_EDITOR
         if (GoldenMasterFixture.BlocksServerWrites)
         {
-            Debug.Log("[GoldenMaster] fixture 모드라 클라우드 업로드를 막았습니다.");
+            Debug.Log("[GoldenMaster] fixture 모드라 세이브 파일 쓰기를 막았습니다.");
             OnSaveSuccess.OnNext(Unit.Default);
             return;
         }
 #endif
-        if(_isUploading)
-        {
-            // 버리지 않고 가장 최근 요청만 기억했다가 지금 업로드가 끝나면 올린다.
-            _pendingUpload = jObject;
-            return;
-        }
-
-        var saveData = new Dictionary<string, Object>();
-        foreach (var (key, value) in jObject)
-        {
-            saveData.Add(key, value);
-        }
-        
         try
         {
-            saveTimeoutDisposable = Observable.Timer(TimeSpan.FromSeconds(5)).Subscribe(_ =>
-            {
-                if(_isUploading)
-                {
-                    OnSaveTimeoutStart.OnNext(Unit.Default);
-                }
-            });
-
-            _isUploading = true;
             _allData = new JObject();
-            foreach (var o in saveData)
+            foreach (var (key, value) in jObject)
             {
                 // 최상위 값이 객체가 아니어도(배열, 숫자 등) 저장 전체가 실패하지 않도록 JToken 그대로 넣는다.
-                _allData.Add(o.Key, (JToken)o.Value);
+                _allData.Add(key, value);
             }
 
             string jsonString = _allData.ToString(Newtonsoft.Json.Formatting.None);
+            File.WriteAllText(TempPath, jsonString);
+            if (File.Exists(SavePath)) File.Replace(TempPath, SavePath, BackupPath);
+            else File.Move(TempPath, SavePath);
 
-            CloudSave.GetInstance.Upload("Player", jsonString, (bro) =>
-            {
-                if(bro.IsSuccess())
-                {
-                    OnSaveSuccess.OnNext(Unit.Default);
-                    Debug.Log("Upload Success");
-                }
-                else
-                {
-                    OnSaveFailed.OnNext(Unit.Default);
-                    Debug.LogError("Upload Fail " + bro.GetMessage());
-                    Debug.LogError(jsonString);
-                }
-                _isUploading = false;
-
-                saveTimeoutDisposable?.Dispose();
-                OnSaveTimeoutEnd.OnNext(Unit.Default);
-                UploadPendingIfAny();
-            });
+            OnSaveSuccess.OnNext(Unit.Default);
         }
         catch (Exception e)
         {
-            Debug.LogError($"Exception when calling Api: {e}");
-            Debug.LogError(e.StackTrace);
-            _isUploading = false;
+            Debug.LogError($"세이브 파일 쓰기 실패: {e}");
             OnSaveFailed.OnNext(Unit.Default);
-            UploadPendingIfAny();
         }
-    }
-
-    private void UploadPendingIfAny()
-    {
-        if (_pendingUpload == null) return;
-        JObject pending = _pendingUpload;
-        _pendingUpload = null;
-        RequestUpload(pending).Forget();
     }
 
     public void Delete()
     {
-        // var req = new UpdatePlayerReqDto(gameData: new Dictionary<string, Object>());
-        // RequestHandler.Request(_playerApi.EditPlayersWithHttpInfoAsync(req), r => r.Data).Forget();
     }
 
     public void Dispose()
     {
-        _disposable?.Dispose();
     }
 }

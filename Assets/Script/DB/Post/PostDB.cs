@@ -49,6 +49,7 @@ public class PostDB : WritableDatabase, IDatabaseLoad
 
     public PostDB()
     {
+        if (OfflineMode.Enabled) return;
         LoadDataAll();
     }
     public override void Load()
@@ -67,6 +68,7 @@ public class PostDB : WritableDatabase, IDatabaseLoad
     }
     public void LoadDataAll()
     {
+        if (OfflineMode.Enabled) return;
         postList.Clear();
         SendQueue.Enqueue(Backend.UPost.GetPostList,PostType.Admin, 10, bro =>
         { 
@@ -183,6 +185,7 @@ public class PostDB : WritableDatabase, IDatabaseLoad
     /// </summary>
     public List<ItemArgs> ReceivePost(Post post)
     {
+        if (OfflineMode.Enabled) return default;
         BackendReturnObject bro = Backend.UPost.ReceivePostItem(post.type, post.indate);
         if (!bro.IsSuccess())
         {

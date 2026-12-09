@@ -166,6 +166,6 @@ public class EquipmentGachaButton : GachaButton
         {
             param.Add("item" + i, gachaResult[i]);
         }
-        Backend.GameLog.InsertLogV2("EquipGacha", param);
+        OfflineGameLog.InsertLogV2("EquipGacha", param);
     }
 }

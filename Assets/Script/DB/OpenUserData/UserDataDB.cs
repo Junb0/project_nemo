@@ -56,6 +56,7 @@ public class UserDataDB : Database, IDatabaseLoad
         Debug.Log("succ유저 데이터 로드 완료");
         Progress = 1;
         OnTaskDone.OnNext(Unit.Default);
+        if (OfflineMode.Enabled) return;
         SaveStartData_async(null);
 
     }
@@ -290,6 +291,7 @@ public class UserDataDB : Database, IDatabaseLoad
     }
     public JsonData GetPlayerAllData(string indate)
     {
+        if (OfflineMode.Enabled) return default;
         //Debug.Log("GetPlayerAllData : " + indate);
         if(indate == null)
         {

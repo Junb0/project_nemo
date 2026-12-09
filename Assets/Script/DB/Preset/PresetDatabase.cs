@@ -301,7 +301,7 @@ public class PresetDatabase : Database
         Param param = new Param();
         param.Add("beforeCurrency", beforeCurrencyStr);
         param.Add("afterCurrency", afterCurrencyStr);
-        Backend.GameLog.InsertLogV2("ApplyPresetDeck", param);
+        OfflineGameLog.InsertLogV2("ApplyPresetDeck", param);
 
         Debug.Log("Before Currency:" + beforeCurrencyStr);
         Debug.Log("After Currency:" + afterCurrencyStr);
@@ -326,7 +326,7 @@ public class PresetDatabase : Database
         if(discount != 0)
         {
             Debug.LogError("프리셋 변경 시 재화 변경 이상:" + discount);
-            Backend.GameLog.InsertLogV2("PresetError", new Param()
+            OfflineGameLog.InsertLogV2("PresetError", new Param()
             {
                 { "discount", discount }
             });

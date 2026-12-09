@@ -267,7 +267,7 @@ public class DungeonPopup : MonoBehaviour
                     
                     Param param = new Param();
                     param.Add("stageKey", tempKey);
-                    Backend.GameLog.InsertLogV2("DungeonSkip", param);
+                    OfflineGameLog.InsertLogV2("DungeonSkip", param);
                 },
                 () =>
                 {

@@ -101,6 +101,6 @@ public class EquipAddOptionDB : Database
 
         param.Add("use_cost", usecost);
 
-        Backend.GameLog.InsertLogV2("equip_roll", param);
+        OfflineGameLog.InsertLogV2("equip_roll", param);
     }
 }

@@ -183,6 +183,6 @@ public class PuchaseButton : MonoBehaviour
         {
             param.Add("item" + itemArg.id.ToString(), itemArg.value.ToString());
         }
-        Backend.GameLog.InsertLogV2("iap_reward_p", param);
+        OfflineGameLog.InsertLogV2("iap_reward_p", param);
     }
 }

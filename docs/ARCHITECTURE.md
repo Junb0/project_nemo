@@ -7,8 +7,8 @@
 
 | 찾는 것 | 위치 |
 |---|---|
-| 게임 시작·로그인 | `Script/UI/MenuLoginClient.cs`, `Script/LoginScene/` |
-| 세이브(클라우드 "Player" JSON) | `Script/LoginScene/SaveDataManager.cs`, `PlayerDataManager.cs`, `SaveSchemaMigration.cs` |
+| 게임 시작 | `Script/UI/MenuLoginClient.cs`(스팀판은 로그인 없이 `StartOffline` → 로컬 세이브 → System 씬), `Script/LoginScene/` |
+| 세이브("Player" JSON, 스팀판은 `persistentDataPath/save.json`) | `Script/LoginScene/SaveDataManager.cs`, `PlayerDataManager.cs`(파일 읽기·쓰기, `.bak` 백업), `SaveSchemaMigration.cs` |
 | 정적 테이블·유저 데이터 DB | `Script/Utility/CSVReader/DatabaseCenter.cs`(`Database`, `WritableDatabase`, `DatabaseCenter.Get<T>()`), `DatabaseLoader.cs`, 각 DB는 `Script/DB/`. **DB별 테이블·세이브 키·의존·사용 횟수는 [DB_CATALOG.md](DB_CATALOG.md)** (`Tools > Docs > DB 목록 갱신`으로 재생성) |
 | 네모 아웃게임 스탯·전투력 | `Script/DB/Nemo/NemoStat/NemoStatGetter.cs` |
 | 스테이지 안 스탯(포인트·유물 슬롯) | `Script/DB/Nemo/NemoStatOutSystem.cs/NemoStageStatGetter.cs` (**`NemoStatOutSystem.cs`는 폴더 이름이다**) |
@@ -24,10 +24,10 @@
 | 스테이지 이벤트 | 기반 `Script/Stage/Event/UI/StageEventObjUI.cs`, 이벤트별 `Stage/Event/UI/List/`, 생성 `Stage/Event/StageEventUI.cs` |
 | 스테이지 배경 | `Script/Stage/Background/StageBackgroundImage.cs` |
 | 로비 탭·팝업 | `Script/UI/TabSwitch.cs`, `Script/UI/PopupAgent.cs`, 하단 탭 프리팹 `Prefab/UI/Lobby/Popup Menu Group.prefab` |
-| 서버(뒤끝) | `Script/Single/BackEndManager.cs`, `Script/Single/BackEndTableManager.cs`, `Script/BackEnd/` |
+| 서버(뒤끝, 스팀판은 꺼짐) | `Script/Single/OfflineMode.cs`(서버 호출을 건너뛰는 스위치), `Script/Single/BackEndManager.cs`(초기화 안 함, 시간은 PC 시계 KST), `Script/Single/BackEndTableManager.cs`, `Script/BackEnd/` |
 | 결제 | `Script/IAP/IAPManager.cs` |
 | 광고 | `Script/Adjust/AdjustManager.cs`(이름과 달리 AppLovin MAX), `Script/DB/Ads/AdsDB.cs` |
-| 분석(퍼널·리텐션) | `Script/Firebase/AnalyticsLog.cs`(Firebase Analytics), 이벤트 목록 [ANALYTICS.md](ANALYTICS.md). 경제 로그는 `Backend.GameLog` |
+| 분석(퍼널·리텐션) | 스팀판은 보내지 않음. `Script/Firebase/AnalyticsLog.cs`, 경제 로그 자리는 `Script/Single/OfflineGameLog.cs`(빈 함수) |
 | 가챠 | `Script/DB/Gacha/GachaRatioInfoDatabase.cs`, `Script/Gacha/` |
 | 검증 도구 | `Assets/Editor/GoldenMaster/`, 테스트 `Assets/Editor/Tests/` |
 
@@ -85,6 +85,7 @@
 
 ## 6. 서버·결제·광고
 
+- **스팀판(오프라인)**: 뒤끝을 초기화하지 않는다. 세이브는 로컬 파일, 서버를 부르던 곳은 `OfflineMode.Enabled`로 건너뛴다(랭킹 조회는 빈 순위 `RankData(0, "", 0, "")`). 아래는 모바일판 시절 구조이고 1-5·1-6에서 지운다([steam/PLAN.md](steam/PLAN.md)).
 - 뒤끝 SDK 5.18. 클라우드 세이브 "Player" 하나 + GameData 테이블(`ShowUserData`, 랭킹용 테이블들). 서버 권한 이전은 범위 밖(decisions 12).
 - 결제: Unity IAP → `ProcessPurchase`에서 뒤끝 영수증 검증 → 성공 시 지급·확정, 네트워크 오류면 대기로 남겨 다음 실행 때 재검증(decisions 18).
 - 우편: `DB/Post/PostDB.ReceivePost`는 서버 수령 성공 후 지급(decisions 17).

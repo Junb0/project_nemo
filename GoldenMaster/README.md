@@ -34,7 +34,9 @@ fixture 세이브의 최상위 키마다, 게임이 그 키를 읽을 때 쓰는
 - `기본값으로 채워진 필드`: 오래된 세이브에 없던 필드(나중 버전에서 추가됨)가 기본값으로 생긴 것. 손실이 아닙니다.
 - 에디터에서 `Vector2Int`를 직렬화하면 `magnitude`, `sqrMagnitude`가 같이 나오지만 실제 서버 세이브에는 없고 읽을 때 무시되므로 차이로 치지 않습니다.
 
-전투 덤프는 현재 스테이지 덱(PlayerPrefs `CURRENT_STAGE_DECK_TYPE`)으로 들어가서, 자동 검증 동안 기준값과 같은 Stage_2로 고정하고 끝나면 원래 값으로 되돌린다. 끝나면 `dumps/autorun_<시각>.txt`에 결과가 남고(첫 줄이 `결과: 모두 차이 0`이면 통과), fixture는 자동으로 해제됩니다. 중간에 멈추려면 `자동 검증 중단`을 누릅니다. 로그인은 에디터에 저장된 게스트 계정으로 됩니다.
+전투 덤프는 현재 스테이지 덱(PlayerPrefs `CURRENT_STAGE_DECK_TYPE`)으로 들어가서, 자동 검증 동안 기준값과 같은 Stage_2로 고정하고 끝나면 원래 값으로 되돌린다. 끝나면 `dumps/autorun_<시각>.txt`에 결과가 남고(첫 줄이 `결과: 모두 차이 0`이면 통과), fixture는 자동으로 해제됩니다. 중간에 멈추려면 `자동 검증 중단`을 누릅니다. 스팀판은 서버 로그인 없이 fixture 파일을 로컬 세이브 자리에 읽어 시작하고, fixture 모드에서는 `save.json` 쓰기를 막습니다.
+
+셸에서는 `tools/editor_cmd.sh refresh`(컴파일, 성공이면 `loaded`, 실패면 에러 줄)와 `tools/editor_cmd.sh gm`(자동 검증 시작 후 결과 첫 줄)을 씁니다. 에디터 창에 포커스가 없어도 됩니다(`Assets/Editor/GoldenMaster/EditorFileTrigger.cs`).
 
 ## 사용법 (수동)
 

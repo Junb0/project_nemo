@@ -46,6 +46,7 @@ public class TowerDB : Database
     }
     public void RankSave()
     {
+        if (OfflineMode.Enabled) return;
         Param param = new Param();
         long score = 9999999999;
         score -= (long)(BackEndManager.Instance.GetRealServerTime() - System.DateTime.Parse("2024-08-01")).TotalMinutes;
@@ -86,7 +87,7 @@ public class TowerDB : Database
         //로그
         Param logParam = new Param();
         logParam.Add("tower", (int)GetTowerLastClearFloor());
-        Backend.GameLog.InsertLogV2("tower_clear", logParam);
+        OfflineGameLog.InsertLogV2("tower_clear", logParam);
     }
 }
 

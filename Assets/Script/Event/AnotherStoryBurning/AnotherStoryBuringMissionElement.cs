@@ -67,7 +67,7 @@ public class AnotherStoryBuringMissionElement : MonoBehaviour
                 rewardParam.Add("reward_amount_" + i, rewards[i].value.ToString());
             }
 
-            BackEnd.Backend.GameLog.InsertLogV2("ASBurnLog", rewardParam);
+            OfflineGameLog.InsertLogV2("ASBurnLog", rewardParam);
 
 
             ItemRewardPopup itemRewardPopup = popupAgent.PushPopup("Popup/ItemRewardPopup").GetComponent<ItemRewardPopup>();

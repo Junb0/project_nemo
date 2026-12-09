@@ -24,7 +24,7 @@ public class ItemTableLogManager
         {
             Param param = new Param();
             param.Add("data", playerDataManager.AllData.ToString());
-            Backend.GameLog.InsertLogV2("UserCloudData", param);
+            OfflineGameLog.InsertLogV2("UserCloudData", param);
         });
 
 
@@ -57,7 +57,7 @@ public class ItemTableLogManager
         //             itemTableLog.Add(item.Key, item.Value.value);
         //         }
         //     }
-        //     Backend.GameLog.InsertLogV2("ItemTableLog", param);
+        //     OfflineGameLog.InsertLogV2("ItemTableLog", param);
         // });
     }
 

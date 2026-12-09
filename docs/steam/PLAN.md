@@ -13,14 +13,19 @@
 
 | # | 작업 | 대상 |
 |---|---|---|
-| 1-1 | 로컬 세이브: 클라우드 "Player" JSON 대신 `persistentDataPath/save.json` | `LoginScene/PlayerDataManager.cs`, `SaveDataManager.cs` |
-| 1-2 | 로그인 생략: 뒤끝 초기화·게스트/구글/애플 로그인·닉네임 생성 없이 바로 System → Lobby | `UI/MenuLoginClient.cs`, `LoginScene/` |
-| 1-3 | 서버 시간 → 로컬 시간 | `Backend.Utils.GetServerTime` 사용처 |
-| 1-4 | 로그·분석 no-op | `Backend.GameLog.InsertLogV2`(61곳), `Firebase/AnalyticsLog.cs` |
+| 1-1 ✅ | 로컬 세이브: 클라우드 "Player" JSON 대신 `persistentDataPath/save.json` (임시 파일 → 바꿔치기, 직전본 `save.json.bak`, 창 닫을 때 저장) | `LoginScene/PlayerDataManager.cs`, `BackEnd/AppPauseCheck.cs` |
+| 1-2 ✅ | 로그인 생략: 뒤끝 초기화·게스트/구글/애플 로그인·닉네임 생성 없이 바로 System → Lobby. 서버를 부르던 DB·시스템(랭킹, 길드, 우편, 친구, ShowUserData, PVP·무한·이벤트 랭킹, 이벤트 차트)은 `OfflineMode.Enabled` 검사로 건너뜀 | `UI/MenuLoginClient.cs`, `Single/OfflineMode.cs` |
+| 1-3 ✅ | 서버 시간 → 로컬 시간. `GetRealServerTime`이 PC 시계 UTC+9(예전과 같은 KST 기준)를 돌려준다 | `Single/BackEndManager.cs` |
+| 1-4 ✅ | 로그·분석 no-op. 61곳을 `OfflineGameLog.InsertLogV2`(빈 함수)로 바꾸고 `AnalyticsLog`는 보내지 않음 | `Single/OfflineGameLog.cs`, `Firebase/AnalyticsLog.cs` |
 | 1-5 | 온라인 전용 기능 제거: 길드, 아레나(PvpNew), 친구, 우편, 랭킹·리더보드, 퀴즈 랭킹, 공지, 쿠폰, 매치, 채팅 | 로비 진입 버튼 먼저 끄고 코드 삭제 |
 | 1-6 | SDK 삭제: Firebase, AppLovin MAX(`Adjust/`), Facebook, AppleAuth, 구글 로그인 툴킷, Unity IAP(`com.unity.purchasing`), `com.unity.ads.ios-support`, 마지막으로 TheBackend | `Assets/`, `Packages/manifest.json` |
 | 1-7 | 빌드 대상 Standalone Windows, 모바일 전용 설정 정리 | ProjectSettings |
-| 1-8 | 적 체력 곡선의 웨이브 분모 60을 이름 있는 상수로 꺼냄(값은 60 유지) | `Stage/Flow/BattleSystem/StageWaveEnemySpawn.cs` 39·83줄 |
+| 1-8 ✅ | 적 체력 곡선의 웨이브 분모 60을 이름 있는 상수 `StageWaveEnemySpawn.WAVE_CURVE_DENOMINATOR`로 꺼냄(값은 60 유지) | `Stage/Flow/BattleSystem/StageWaveEnemySpawn.cs` |
+
+1단계 진행 메모(2026-12-09)
+- 1-1~1-4, 1-8 완료. GM 자동 검증은 서버 로그인 없이 fixture를 그대로 읽어 돈다(`PlayerDataManager.LoadAsync`의 fixture 분기, 쓰기는 fixture 모드에서 막힘). 세 fixture 모두 `결과: 모두 차이 0`.
+- MCP 없이 에디터를 움직이는 `tools/editor_cmd.sh refresh|gm`(`Assets/Editor/GoldenMaster/EditorFileTrigger.cs`)을 추가했다. 창에 포커스가 없어도 컴파일·자동 검증을 돌린다.
+- 시작 때 뜨던 "Deprecated packages" 창(쓰지 않는 `com.unity.ide.vscode`)이 에디터를 막아 패키지를 뺐다.
 
 ## 2단계: F2P 시스템 제거 (전투 수치 변화 0, 경제는 바뀜)
 

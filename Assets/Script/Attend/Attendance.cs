@@ -81,7 +81,7 @@ public class Attendance
             Param param = new Param();
             param.Add("attendance_check", saveData.attendanceCheck);
 
-            Backend.GameLog.InsertLogV2("attendance_"+this.Id, param);
+            OfflineGameLog.InsertLogV2("attendance_"+this.Id, param);
         }
 
 
@@ -99,7 +99,7 @@ public class Attendance
                     np.Add("attendance_check", saveData.attendanceCheck);
                     np.Add("Distance", saveData.attendanceCheck - timeSinceLastLogin.TotalDays);
 
-                    Backend.GameLog.InsertLogV2("over_attendance", np);
+                    OfflineGameLog.InsertLogV2("over_attendance", np);
                 }
             }
         }

@@ -68,6 +68,7 @@ public class InfinitieModeRankSystem
 
     public void UpdateRank(InfinitieModeSystem.InfiniteModeDifficulty difficulty)
     {
+        if (OfflineMode.Enabled) return;
         rankData = new List<RankDB.RankData>();
         rankScores = new List<int>();
         string uuid = GetRankUUID(difficulty);
@@ -140,6 +141,7 @@ public class InfinitieModeRankSystem
 
     public int GetTableScore(InfinitieModeSystem.InfiniteModeDifficulty difficulty, string indate, string ownerIndate)
     {
+        if (OfflineMode.Enabled) return default;
         string prefix = GetDifficultyPrefix(difficulty);
         var bro = Backend.GameData.GetV2(TABLE_NAME, indate, ownerIndate);
         if (bro.IsSuccess() && bro.Rows().Count > 0)
@@ -160,6 +162,7 @@ public class InfinitieModeRankSystem
 
     public void RankSave(InfinitieModeSystem.InfiniteModeDifficulty difficulty, int wave, int score)
     {
+        if (OfflineMode.Enabled) return;
         long prevResult = saveData.bestResult[difficulty];
         long newResult  = (long)wave * 10_000_000L + score;
         if (newResult <= prevResult) return;
@@ -198,7 +201,7 @@ public class InfinitieModeRankSystem
         logParam.Add("difficulty", difficulty.ToString());
         logParam.Add("wave", wave);
         logParam.Add("score", score);
-        Backend.GameLog.InsertLogV2("infinite_mode_rank", logParam);
+        OfflineGameLog.InsertLogV2("infinite_mode_rank", logParam);
     }
 
     private string GetDifficultyPrefix(InfinitieModeSystem.InfiniteModeDifficulty difficulty)

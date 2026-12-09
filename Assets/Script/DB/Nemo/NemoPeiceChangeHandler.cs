@@ -49,7 +49,7 @@ public class NemoPeiceChangeHandler
         param.Add("nemoId", nemoId);
         param.Add("pieceCount", pieceCount);
         param.Add("rewardCount", rewardCount);
-        Backend.GameLog.InsertLogV2("ExchangePiece", param);
+        OfflineGameLog.InsertLogV2("ExchangePiece", param);
 
 
 

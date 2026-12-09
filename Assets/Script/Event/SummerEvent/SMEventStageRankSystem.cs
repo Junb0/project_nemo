@@ -45,6 +45,7 @@ public class SMEventStageRankSystem
     }
     public void UpdateStageRank()
     {
+        if (OfflineMode.Enabled) return;
         if(lastUpdateTime != DateTime.MinValue && DateTime.Now - lastUpdateTime < TimeSpan.FromMinutes(1))
         {
             OnRankDataLoad.OnNext(Unit.Default);
@@ -84,6 +85,7 @@ public class SMEventStageRankSystem
 
     public void RegistRank(int score)
     {
+        if (OfflineMode.Enabled) return;
         if(myRankData.score >= score)
         {
             Debug.Log("이미 등록된 점수보다 낮은 점수입니다.");
@@ -137,6 +139,7 @@ public class SMEventStageRankSystem
     }
     public RankDB.RankData LoadMyRank()
     {
+        if (OfflineMode.Enabled) return new RankDB.RankData(0, "", 0, "");  // 오프라인: 순위 없음
         var bro = Backend.Leaderboard.User.GetMyLeaderboard(key);
         if (bro.IsSuccess())
         {

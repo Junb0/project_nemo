@@ -487,7 +487,7 @@ public class DisplayTowerInformation : MonoBehaviour
                     itemRewardPopup.SetReward(stageReward.items);
                     Param param = new Param();
                     param.Add("stageKey", stageLevel.stage);
-                    Backend.GameLog.InsertLogV2("StageSkip", param);
+                    OfflineGameLog.InsertLogV2("StageSkip", param);
                 },
                 () =>
                 {
