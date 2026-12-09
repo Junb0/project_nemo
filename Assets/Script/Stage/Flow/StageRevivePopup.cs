@@ -15,6 +15,15 @@ public class StageRevivePopup : MonoBehaviour
     public Subject<bool> OnEnd = new Subject<bool>();
     
 
+    // 스팀판: 광고(카메라) 아이콘을 숨기고 "무료 부활!"로(docs/steam/PLAN.md 2-8).
+    private void ShowFreeRevive()
+    {
+        foreach (var img in ReviveButton.GetComponentsInChildren<Image>(true))
+            if (img.sprite != null && img.sprite.name == "icon_comercial") img.gameObject.SetActive(false);
+        var label = ReviveButton.GetComponentInChildren<TMPro.TMP_Text>(true);
+        if (label != null) label.text = "무료 부활!";
+    }
+
     public void Init()
     {
 
@@ -22,6 +31,7 @@ public class StageRevivePopup : MonoBehaviour
         SkipButton.gameObject.SetActive(true);
         OnEnd = new Subject<bool>();
 
+        if (F2PCut.Enabled) ShowFreeRevive();
         ReviveButton.onClick.RemoveAllListeners();
         ReviveButton.onClick.AddListener(() =>
         {

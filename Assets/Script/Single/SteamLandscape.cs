@@ -32,3 +32,40 @@ public class SteamUpright : MonoBehaviour
         if (SteamLandscape.Enabled) transform.rotation = SteamLandscape.ViewRotation;
     }
 }
+
+// 가로 전장에서 유닛 체력바(Namo 자식 2 · 3, 방패 바)를 화면 기준으로 세운다. 위치는 "화면에서 본 유닛 기준 오프셋 = 원래 local 오프셋"으로 둔다.
+// 게임이 바꾼 localPosition(방패 바)은 지난번 이 컴포넌트가 쓴 값과 비교해 알아낸다. 자식 순서 · 계산은 건드리지 않는다.
+public class SteamHpBarUpright : MonoBehaviour
+{
+    private Transform[] bars;
+    private Vector3[] gameLocal;
+    private Vector3[] writtenLocal;
+
+    public void Init(params Transform[] targets)
+    {
+        bars = targets;
+        gameLocal = new Vector3[bars.Length];
+        writtenLocal = new Vector3[bars.Length];
+        for (int i = 0; i < bars.Length; i++) gameLocal[i] = writtenLocal[i] = bars[i].localPosition;
+    }
+
+    private void LateUpdate()
+    {
+        if (bars == null || !SteamLandscape.Enabled) return;
+        Quaternion view = SteamLandscape.ViewRotation;
+        for (int i = 0; i < bars.Length; i++)
+        {
+            Transform b = bars[i];
+            if (b == null) continue;
+            if (b.localPosition != writtenLocal[i]) gameLocal[i] = b.localPosition; // 게임이 새로 정한 위치
+            Transform parent = b.parent;
+            // 부모(유닛 또는 테두리) 기준 오프셋을, 화면에서 유닛이 위를 본다고 치고 다시 놓는다.
+            Vector3 parentOffsetLocal = parent == transform ? Vector3.zero : (Vector3)(Vector2)parent.localPosition;
+            Vector3 offset = view * Vector3.Scale(parentOffsetLocal + gameLocal[i], transform.lossyScale);
+            Vector3 world = transform.position + offset;
+            world.z = b.position.z;
+            b.SetPositionAndRotation(world, view);
+            writtenLocal[i] = b.localPosition;
+        }
+    }
+}

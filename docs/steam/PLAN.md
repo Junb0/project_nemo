@@ -118,14 +118,14 @@
 ### 2-8 ✅ 판당 1번 무료 부활
 
 - 덱이 전멸하면 뜨던 광고 부활 창의 "부활!"이 광고 없이 바로 부활한다(`StageRevivePopup`, `F2PCut.Enabled`). 효과는 그대로(원정대 공격력 · 체력 +100%). 두 번째 전멸에는 원래대로 창 없이 실패(`NormalStageSystem.isRevive`).
-- 남은 것: 버튼의 광고(카메라) 아이콘은 그대로다. 프리팹 `Prefab/Stage/UI/PopupRevive.prefab`에서 숨기거나 "무료 부활" 글로 바꾼다.
+- 버튼의 광고(카메라) 아이콘은 숨기고 글은 "무료 부활!"(`StageRevivePopup.ShowFreeRevive`, 프리팹은 그대로).
 
 ### 2-4 가로 전장: 카메라 90도 회전 (2026-12-09 결정 "90도 회전", 1단계 ✅)
 
 결정은 "적이 오른쪽에서 오는 진짜 가로 전장". 전투 좌표를 돌리는 대신 **전장 카메라를 z축 90도 돌려** 같은 화면을 만들었다. 전투 계산 · 좌표 · 사거리 · 범위는 한 줄도 바뀌지 않아 GM이 그대로 0이다(회전 전 autorun_20261209_215744, 회전 후 autorun_20261209_221035 둘 다 "모두 차이 0"). 그래서 "좌표 · 방향 때문에 바뀐 항목"도 "그 밖의 항목"도 0이고 기준값을 다시 뜰 일이 없다. 유닛은 위에서 내려다본 그림(정면 = 위)이라 돌려도 어색하지 않고, 아군은 오른쪽, 적은 왼쪽을 본다.
 
 - 한 곳: `Script/Single/SteamLandscape.cs` — `Enabled`, `ROLL`(90), `ViewRotation`, `OrthoSize`(화면 높이에 전장 가로 4.5칸, 너비에 전장 세로 8칸; 16:9면 2.25). `CameraFocus.Start`가 부른다. 세워야 하는 그림은 `SteamUpright`(카메라와 같은 회전) 또는 직접 `ViewRotation`.
-- 세운 것: 데미지 숫자(`DamageEffect.Awake`).
+- 세운 것: 데미지 숫자(`DamageEffect.Awake`), 체력바 · 방패 바(`SteamHpBarUpright`, `Namo.InitializeReferences`가 붙임. 유닛 기준 오프셋을 화면 기준으로 다시 놓고 화면과 같은 회전).
 - 게임 뷰를 1920×1080으로: `Tools > Dev > 게임 뷰 1920x1080`(`SteamGameView`).
 - 스크린샷 `docs/steam/screens/`: `battle_run1.png`(전투), `battle_run9_skills.png`(사신 낫 · 번개 · 화살 등 큰 스킬, 데미지 숫자), `event_run1.png`(이벤트), `reward_run1.png`(유물 선택). 다시 찍기: `tools/editor_cmd.sh "run SteamRunPrototype.StartScreens1"`(9판 `StartScreens9`) → `docs/steam/screens/runN_wW.png`.
 
@@ -133,7 +133,7 @@
 
 | 항목 | 지금 | 할 일 |
 |---|---|---|
-| 체력바 | 유닛 자식(`Namo` 자식 2 · 3, 방패 바)이라 세로로 눕는다 | 화면 기준으로 세우고 위치를 유닛의 화면 위쪽에 두는 갱신. 자식 순서(GetChild)는 그대로 |
+| 체력바 | ✅ 가로로 세움(`SteamHpBarUpright`) | - |
 | 배경 | 세로 배경이 통째로 누움: 위 · 아래 벽이 화면 오른쪽 · 왼쪽, 왼쪽에 아래 판넬(갈색)이 넓게 보임 | 가로 배경 5장을 새로 만들 때 교체. 그때까지는 그대로 |
 | 전투 UI | 세로용 덱 패널 · 배율 표시가 화면 가운데 아래에 겹쳐 전장 일부를 가림 | 가로 UI 재배치(별도 작업) |
 | 보스 | 이번 스크린샷에는 보스 장면이 안 잡힘(덱이 금방 끝내거나 그 전에 전멸) | 다음 스크린샷 때 보스 웨이브에서 더 기다려 찍기 |

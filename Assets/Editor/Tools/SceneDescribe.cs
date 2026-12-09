@@ -106,6 +106,29 @@ public static class SceneDescribe
         return "done";
     }
 
+    /// <summary>Temp/describe_paths.txt 첫 줄의 프리팹 계층(이름 · 켜짐 · 스프라이트 · 글)을 Temp/describe_out.txt로.</summary>
+    public static string PrefabTree()
+    {
+        string root = Directory.GetParent(Application.dataPath).FullName;
+        string path = File.ReadAllLines(Path.Combine(root, "Temp", "describe_paths.txt"))[0].Trim();
+        GameObject go = PrefabUtility.LoadPrefabContents(path);
+        var sb = new StringBuilder();
+        try
+        {
+            foreach (var t in go.GetComponentsInChildren<Transform>(true))
+            {
+                int depth = 0; for (var p = t.parent; p != null; p = p.parent) depth++;
+                var img = t.GetComponent<UnityEngine.UI.Image>();
+                var tmp = t.GetComponent<TMPro.TMP_Text>();
+                var rt = t as RectTransform;
+                sb.AppendLine($"{new string(' ', depth * 2)}{t.name}{(t.gameObject.activeSelf ? "" : " (off)")}{(img != null && img.sprite != null ? " img=" + img.sprite.name : "")}{(tmp != null ? " text=" + tmp.text.Replace("\n", " ") : "")}{(rt != null ? $" anchor={rt.anchorMin}-{rt.anchorMax} pos={rt.anchoredPosition} size={rt.sizeDelta}" : "")}");
+            }
+        }
+        finally { PrefabUtility.UnloadPrefabContents(go); }
+        File.WriteAllText(Path.Combine(root, "Temp", "describe_out.txt"), sb.ToString(), new UTF8Encoding(false));
+        return "done";
+    }
+
     public static GameObject Find(Scene scene, string path)
     {
         string[] parts = path.Split('/');

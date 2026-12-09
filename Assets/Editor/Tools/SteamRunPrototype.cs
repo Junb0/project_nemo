@@ -107,6 +107,21 @@ public static class SteamRunPrototype
     public static string StartScreens1() => StartScreens(1);
     public static string StartScreens9() => StartScreens(9);
 
+    // 체력바 확인용: 켜진 체력바 수와 첫 번째의 유닛 기준 화면 오프셋.
+    private static string HpBarProbe()
+    {
+        int n = 0, on = 0; string sample = "";
+        foreach (var u in UnityEngine.Object.FindObjectsByType<SteamHpBarUpright>(FindObjectsSortMode.None))
+        {
+            n++;
+            var bar = u.transform.GetChild(2);
+            if (!bar.gameObject.activeInHierarchy) continue;
+            on++;
+            if (sample == "") sample = $" 예: 유닛 회전 {u.transform.eulerAngles.z:0} 바 오프셋 {(bar.position - u.transform.position)} 바 회전 {bar.eulerAngles.z:0} 크기 {bar.lossyScale}";
+        }
+        return $" (체력바 {on}/{n}{sample})";
+    }
+
     private static string StartQueue(params int[] runs)
     {
         SessionState.SetBool(KEY_SHOTS, false);
@@ -259,7 +274,7 @@ public static class SteamRunPrototype
             string type = waves != null && lastAct < waves.Length ? waves[lastAct].GetType().Name : "-";
             Log($"  웨이브 {lastAct + 1} {type} ({EditorApplication.timeSinceStartup - SessionState.GetFloat(KEY_START, 0):F0}s)");
         }
-        if (SessionState.GetBool(KEY_SHOTS, false) && shotCount < MAX_SHOTS && shotWave != lastAct && EditorApplication.timeSinceStartup - lastActTime > 0.6)
+        if (SessionState.GetBool(KEY_SHOTS, false) && shotCount < MAX_SHOTS && shotWave != lastAct && EditorApplication.timeSinceStartup - lastActTime > 2.0)
         {
             var w = stage.Waves;
             if (w != null && lastAct >= 0 && lastAct < w.Length && (w[lastAct] is BattleWave || w[lastAct] is BossWave))
@@ -267,7 +282,7 @@ public static class SteamRunPrototype
                 string dir = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "docs", "steam", "screens");
                 Directory.CreateDirectory(dir);
                 ScreenCapture.CaptureScreenshot(Path.Combine(dir, $"run{CurrentRun}_w{lastAct + 1}.png"));
-                Log($"  화면: run{CurrentRun}_w{lastAct + 1}.png");
+                Log($"  화면: run{CurrentRun}_w{lastAct + 1}.png{HpBarProbe()}");
                 shotCount++;
             }
             shotWave = lastAct;

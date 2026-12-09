@@ -436,6 +436,9 @@ public abstract partial class Namo : MonoBehaviour, IComponent
         hpbarOutline = transform.GetChild(3);
         debuf = transform.GetChild(4);
         HpBarSet();
+        // 스팀판 가로 전장: 체력바를 화면 기준으로 세운다(SteamLandscape).
+        if (SteamLandscape.Enabled && GetComponent<SteamHpBarUpright>() == null)
+            gameObject.AddComponent<SteamHpBarUpright>().Init(hpbar, hpbarOutline);
     }
     protected virtual void InitializeEventSubjects()
     {
