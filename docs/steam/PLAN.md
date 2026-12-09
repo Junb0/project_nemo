@@ -1,0 +1,37 @@
+# 스팀판 전환 계획 (오프라인 PC 패키지)
+
+모바일 F2P 네모원정대(라이브 v1.7.5 + 리팩토링)를 2~3시간 분량의 오프라인 스팀 패키지로 바꾼다.
+이 저장소(`Junb0/project_nemo`)는 원본 `dipper1002/namorealwar`의 `claude/wizardly-johnson-i26x9t`(552e7298) 스냅샷에서 시작했다. 원본에는 쓰지 않는다.
+
+## 원칙
+
+- **1·2단계에서는 전투 수치를 바꾸지 않는다.** 단계(커밋 묶음)마다 Golden Master 자동 검증이 `결과: 모두 차이 0`이어야 한다. 서버 로그인 대신 로컬 세이브로 시작하도록 GM 자동 검증도 같이 고친다.
+- 세이브 JSON 형식(필드 이름, enum 순서)은 그대로 둔다. GM fixture와 기준값을 계속 쓰기 위해서다.
+- 3단계(밸런스 재해석)부터는 수치가 바뀐다. 바꾼 값은 `docs/refactor/decisions.md`에 적고 GM 기준값의 해당 항목만 고친다.
+
+## 1단계: 온라인 의존 제거 (수치 변화 0)
+
+| # | 작업 | 대상 |
+|---|---|---|
+| 1-1 | 로컬 세이브: 클라우드 "Player" JSON 대신 `persistentDataPath/save.json` | `LoginScene/PlayerDataManager.cs`, `SaveDataManager.cs` |
+| 1-2 | 로그인 생략: 뒤끝 초기화·게스트/구글/애플 로그인·닉네임 생성 없이 바로 System → Lobby | `UI/MenuLoginClient.cs`, `LoginScene/` |
+| 1-3 | 서버 시간 → 로컬 시간 | `Backend.Utils.GetServerTime` 사용처 |
+| 1-4 | 로그·분석 no-op | `Backend.GameLog.InsertLogV2`(61곳), `Firebase/AnalyticsLog.cs` |
+| 1-5 | 온라인 전용 기능 제거: 길드, 아레나(PvpNew), 친구, 우편, 랭킹·리더보드, 퀴즈 랭킹, 공지, 쿠폰, 매치, 채팅 | 로비 진입 버튼 먼저 끄고 코드 삭제 |
+| 1-6 | SDK 삭제: Firebase, AppLovin MAX(`Adjust/`), Facebook, AppleAuth, 구글 로그인 툴킷, Unity IAP(`com.unity.purchasing`), `com.unity.ads.ios-support`, 마지막으로 TheBackend | `Assets/`, `Packages/manifest.json` |
+| 1-7 | 빌드 대상 Standalone Windows, 모바일 전용 설정 정리 | ProjectSettings |
+| 1-8 | 적 체력 곡선의 웨이브 분모 60을 이름 있는 상수로 꺼냄(값은 60 유지) | `Stage/Flow/BattleSystem/StageWaveEnemySpawn.cs` 39·83줄 |
+
+## 2단계: F2P 시스템 제거 (전투 수치 변화 0, 경제는 바뀜)
+
+상점·결제, 가챠, 스태미너, 광고 보상, 시즌 패스, 멤버십, 기간 이벤트, 출석. 무엇을 남기고 어떻게 대체할지(예: 가챠 → 스테이지 보상 해금)는 설계 문서를 따른다. 설계가 정해지지 않은 항목은 진입만 막고 코드는 남긴다.
+
+## 3단계: 패키지 밸런스 (수치 변화 있음)
+
+- 한 판 15~20웨이브. 1-8에서 꺼낸 웨이브 분모를 판의 총 웨이브 수에 맞춘다.
+- 설계 문서: https://claude.ai/artifact/Ja1nxLVGSJoF44NYYPZURH
+
+## 검증 환경
+
+- Unity 6000.0.60f1, 로컬 경로 `C:\work\project_nemo`.
+- 컴파일 확인 → `Tools > Golden Master > 5. 전체 자동 검증 (세 fixture)` → `GoldenMaster/dumps/autorun_*.txt` 첫 줄 확인.
