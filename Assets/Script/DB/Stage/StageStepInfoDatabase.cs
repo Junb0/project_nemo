@@ -180,6 +180,7 @@ public class StageStepInfoDatabase : Database
         Wave wave = null;
 
         bool eventTable = false;
+        string steamTrait = null;
 
 
         stageFlow.eventTable = new List<int>();
@@ -265,6 +266,11 @@ public class StageStepInfoDatabase : Database
             else if (commds[0] == "curvewaves")
             {
                 stageFlow.curveWaves = int.Parse(commds[2]);
+            }
+            else if (commds[0] == "steamtrait")
+            {
+                // 스팀판: 등장 속성. 모바일 txt의 "Trait" 줄은 아래에서 stage_info 값으로 덮이므로 따로 둔다. "random"이면 10종 중 5종.
+                steamTrait = commds[2];
             }
             else if (commds[0] == "eventlist")
             {
@@ -430,7 +436,11 @@ public class StageStepInfoDatabase : Database
 
         Debug.Log("StageFlow TraitID Init");
         stageFlow.traitID = new List<int>();
-        if (stageInfoDB.GetStageInfo(stageName).trait == "")
+        if (steamTrait != null && steamTrait != "random")
+        {
+            foreach (string t in steamTrait.Split('/')) stageFlow.traitID.Add(int.Parse(t));
+        }
+        else if (steamTrait == "random" || stageInfoDB.GetStageInfo(stageName).trait == "")
         {
             int[] traitID = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
             //셔플

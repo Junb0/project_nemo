@@ -146,6 +146,8 @@ public class StageBackgroundImage : MonoBehaviour
     /// </summary>
     private static string GetThemeKey()
     {
+        string devTheme = SteamDevRun.ThemeKey; // 스팀판 개발용 판이 켜져 있으면 그 판의 지역 배경
+        if (devTheme != null) return devTheme;
         if (NormalStageSystem.STAGE_TYPE == StageType.STAGE || NormalStageSystem.STAGE_TYPE == StageType.STAGE_CONTINUE)
         {
             int world = NormalStageSystem.GetStageWorld();
