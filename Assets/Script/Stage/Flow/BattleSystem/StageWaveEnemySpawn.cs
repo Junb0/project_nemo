@@ -5,6 +5,9 @@ using System.Collections.Generic;
 
 public class StageWaveEnemySpawn : MonoBehaviour
 {
+    // 적 체력 곡선의 웨이브 분모. 모바일판은 60웨이브 기준. 스팀판 3단계에서 한 판의 총 웨이브 수에 맞춘다(docs/steam/PLAN.md 1-8).
+    public const float WAVE_CURVE_DENOMINATOR = 60f;
+
     [Inject] private StageEnemySpawner stageEnemySpawner;
     [Inject] private StageEnemySkillUse stageEnemySkillUse;
     [Inject] private BossHP bossHP;
@@ -36,7 +39,7 @@ public class StageWaveEnemySpawn : MonoBehaviour
     }
     public Namo SpawnEnemy(BattleWave.Data data, Vector2 vec, int gold)
     {
-        float ratio = (float)actIndex / 60f;
+        float ratio = (float)actIndex / WAVE_CURVE_DENOMINATOR;
         StageFlowInfoDatabase.StageActSpawn stageActSpawn = new StageFlowInfoDatabase.StageActSpawn()
         {
             spawnPreset = -1,
@@ -80,7 +83,7 @@ public class StageWaveEnemySpawn : MonoBehaviour
         this.waveData = waveData;
 
         spawnedNamoList.Clear();
-        float ratio = (float)actIndex/60f;
+        float ratio = (float)actIndex / WAVE_CURVE_DENOMINATOR;
         StageFlowInfoDatabase.StageActSpawn stageActSpawn = new StageFlowInfoDatabase.StageActSpawn()
         {
             spawnPreset = -1
