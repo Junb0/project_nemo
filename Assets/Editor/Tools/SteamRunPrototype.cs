@@ -32,6 +32,10 @@ public static class SteamRunPrototype
     private const string KEY_TABLE = "SteamRun.Table";
     private const string KEY_LOG = "SteamRun.Log";
     private const string KEY_START = "SteamRun.StartTime";
+    private const string KEY_SHOTS = "SteamRun.Shots";
+    private const int MAX_SHOTS = 8;
+    private static int shotWave = -1;
+    private static int shotCount;
 
     private enum Phase { Idle, Start, WaitLobby, WaitStage, Playing, WaitExit }
 
@@ -92,8 +96,20 @@ public static class SteamRunPrototype
     public static string StartAutoPlay8() => StartQueue(8);
     public static string StartAutoPlay9() => StartQueue(9);
 
+    /// <summary>판 하나를 자동 플레이하며 전투 · 보스 웨이브 화면을 docs/steam/screens/runN_wW.png로 남긴다(게임 뷰는 1920×1080으로 맞춤).</summary>
+    public static string StartScreens(int run)
+    {
+        SteamGameView.Landscape();
+        string r = StartQueue(run);
+        SessionState.SetBool(KEY_SHOTS, true);
+        return r;
+    }
+    public static string StartScreens1() => StartScreens(1);
+    public static string StartScreens9() => StartScreens(9);
+
     private static string StartQueue(params int[] runs)
     {
+        SessionState.SetBool(KEY_SHOTS, false);
         if (EditorApplication.isPlaying) return "error: 플레이 중";
         if (CurrentPhase != Phase.Idle) return "error: 이미 도는 중";
         SessionState.SetString(KEY_QUEUE, string.Join(",", runs));
@@ -223,6 +239,8 @@ public static class SteamRunPrototype
         stage.OnEndStageSubject.Subscribe(_ => ended = true);
         if (!AutoSystem.IsAuto()) auto.OnOffAuto();
         SessionState.SetFloat(KEY_START, (float)EditorApplication.timeSinceStartup);
+        shotWave = -1;
+        shotCount = 0;
         Log($"{CurrentRun}판 입장: {NormalStageSystem.STAGE_KEY}, 웨이브 {stage.GetActCount()}개, 곡선 분모 {StageWaveEnemySpawn.CurveDenominator}, 속성 {string.Join("/", stage.GetTraitList())}");
         SetPhase(Phase.Playing);
     }
@@ -230,7 +248,7 @@ public static class SteamRunPrototype
     private static void Playing()
     {
         if (!EditorApplication.isPlaying) { EndRun($"| {CurrentRun} | 플레이가 중간에 멈춤 | - | - | - |"); return; }
-        Time.timeScale = TIME_SCALE;
+        Time.timeScale = SessionState.GetBool(KEY_SHOTS, false) ? 1f : TIME_SCALE;
         var stage = StageBinder.normalStageSystem;
         if (stage == null) return;
         if (stage.ActIndex != lastAct)
@@ -240,6 +258,19 @@ public static class SteamRunPrototype
             var waves = stage.Waves;
             string type = waves != null && lastAct < waves.Length ? waves[lastAct].GetType().Name : "-";
             Log($"  웨이브 {lastAct + 1} {type} ({EditorApplication.timeSinceStartup - SessionState.GetFloat(KEY_START, 0):F0}s)");
+        }
+        if (SessionState.GetBool(KEY_SHOTS, false) && shotCount < MAX_SHOTS && shotWave != lastAct && EditorApplication.timeSinceStartup - lastActTime > 0.6)
+        {
+            var w = stage.Waves;
+            if (w != null && lastAct >= 0 && lastAct < w.Length && (w[lastAct] is BattleWave || w[lastAct] is BossWave))
+            {
+                string dir = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "docs", "steam", "screens");
+                Directory.CreateDirectory(dir);
+                ScreenCapture.CaptureScreenshot(Path.Combine(dir, $"run{CurrentRun}_w{lastAct + 1}.png"));
+                Log($"  화면: run{CurrentRun}_w{lastAct + 1}.png");
+                shotCount++;
+            }
+            shotWave = lastAct;
         }
         if (!ended)
         {

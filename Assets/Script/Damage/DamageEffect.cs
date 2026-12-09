@@ -18,6 +18,8 @@ public class DamageEffect : MonoBehaviour
     public void Awake()
     {
         text = GetComponent<TMP_Text>();
+        // 스팀판 가로 전장: 카메라가 90도 돌아 있으니 숫자를 화면 기준으로 세운다(SteamLandscape).
+        if (SteamLandscape.Enabled) transform.rotation = SteamLandscape.ViewRotation;
     }
     public void ShowDamage(Transform t, float damage, Team team)
     {

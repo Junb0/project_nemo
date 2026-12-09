@@ -80,6 +80,32 @@ public static class SceneDescribe
         return "done";
     }
 
+    /// <summary>전투 씬(StageTest)의 캔버스 · 카메라 · SpriteRenderer 루트를 Temp/describe_out.txt로.</summary>
+    public static string StageCanvases()
+    {
+        const string path = "Assets/Scenes/StageTest.unity";
+        string root = Directory.GetParent(Application.dataPath).FullName;
+        Scene scene = SceneManager.GetSceneByPath(path);
+        bool opened = false;
+        if (!scene.isLoaded) { scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive); opened = true; }
+        var sb = new StringBuilder();
+        foreach (var r in scene.GetRootGameObjects())
+        {
+            foreach (var c in r.GetComponentsInChildren<Canvas>(true))
+            {
+                if (c.transform.parent != null && c.transform.parent.GetComponentInParent<Canvas>(true) != null) continue;
+                string p = c.name; for (var t = c.transform.parent; t != null; t = t.parent) p = t.name + "/" + p;
+                sb.AppendLine($"Canvas {c.renderMode} pos={c.transform.position} rot={c.transform.eulerAngles} scale={c.transform.lossyScale} active={c.gameObject.activeInHierarchy} :: {p} [{string.Join(", ", c.transform.Cast<Transform>().Select(x => x.name).Take(12))}]");
+            }
+            foreach (var cam in r.GetComponentsInChildren<Camera>(true))
+                sb.AppendLine($"Camera {cam.name} ortho={cam.orthographicSize} pos={cam.transform.position} rot={cam.transform.eulerAngles} comps={string.Join(",", cam.GetComponents<Component>().Select(x => x.GetType().Name))}");
+            sb.AppendLine($"Root {r.name} pos={r.transform.position} children=[{string.Join(", ", r.transform.Cast<Transform>().Select(x => x.name).Take(15))}]");
+        }
+        if (opened) EditorSceneManager.CloseScene(scene, true);
+        File.WriteAllText(Path.Combine(root, "Temp", "describe_out.txt"), sb.ToString(), new UTF8Encoding(false));
+        return "done";
+    }
+
     public static GameObject Find(Scene scene, string path)
     {
         string[] parts = path.Split('/');
