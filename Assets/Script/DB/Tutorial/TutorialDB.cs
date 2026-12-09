@@ -46,7 +46,7 @@ public class TutorialDB : WritableDatabase, IDatabaseLoad
         if(_tutorialSaveData.clearedTutorialIdList.Contains(tutorialId) == false)
         {
             _tutorialSaveData.clearedTutorialIdList.Add(tutorialId);
-            AnalyticsLog.Event("tutorial_step", new Firebase.Analytics.Parameter("tutorial_id", (long)tutorialId));
+            AnalyticsLog.Event("tutorial_step", new AnalyticsLog.Parameter("tutorial_id", (long)tutorialId));
         }
 
         SaveDataManager.Instance.Save();

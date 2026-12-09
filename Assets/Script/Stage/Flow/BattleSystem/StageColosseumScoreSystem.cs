@@ -154,9 +154,9 @@ public class StageColosseumScoreSystem : MonoBehaviour
         LastEndReason = reason;
         OnFinished?.Invoke(score, killCount, lap, alive);
         AnalyticsLog.Event("colosseum_end",
-            new Firebase.Analytics.Parameter("score", (long)score),
-            new Firebase.Analytics.Parameter("kills", (long)killCount),
-            new Firebase.Analytics.Parameter("lap", (long)lap));
+            new AnalyticsLog.Parameter("score", (long)score),
+            new AnalyticsLog.Parameter("kills", (long)killCount),
+            new AnalyticsLog.Parameter("lap", (long)lap));
         gameObject.SetActive(false);
     }
 

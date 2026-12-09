@@ -177,9 +177,9 @@ public class GachaButton : MonoBehaviour
             return;
         }
         AnalyticsLog.Event("gacha_pull",
-            new Firebase.Analytics.Parameter("gacha_type", GetType().Name),
-            new Firebase.Analytics.Parameter("gacha_id", (long)gahcaId),
-            new Firebase.Analytics.Parameter("count", (long)gachaCount));
+            new AnalyticsLog.Parameter("gacha_type", GetType().Name),
+            new AnalyticsLog.Parameter("gacha_id", (long)gahcaId),
+            new AnalyticsLog.Parameter("count", (long)gachaCount));
         DoGacha(gachaCount);
     }
 

@@ -4,7 +4,6 @@ using UnityEngine;
 using UniRx;
 using BackEnd;
 using LitJson;
-using Google.MiniJSON;
 using UnityEngine.Events;
 
 [DatabaseDependency(typeof(GuildDB))]

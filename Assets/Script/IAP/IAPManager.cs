@@ -353,18 +353,13 @@ public class IAPManager : IInitializable, IDetailedStoreListener
         param.Add("definition",purchaseEventArgs.purchasedProduct.definition);
         param.Add("transaction_id",purchaseEventArgs.purchasedProduct.transactionID);
         OfflineGameLog.InsertLogV2("iap_success", param);
-        AnalyticsLog.Event("iap_purchase", new Firebase.Analytics.Parameter("product_id", purchaseEventArgs.purchasedProduct.definition.id));
+        AnalyticsLog.Event("iap_purchase", new AnalyticsLog.Parameter("product_id", purchaseEventArgs.purchasedProduct.definition.id));
         AnalyticsLog.UserProperty("payer", "1");
     }
 
     public void LogFB(PurchaseEventArgs purchaseEventArgs)
     {
-
-        var iapParameters = new Dictionary<string, object>();
-        Facebook.Unity.FB.LogPurchase(
-            purchaseEventArgs.purchasedProduct.metadata.localizedPrice,
-            purchaseEventArgs.purchasedProduct.metadata.isoCurrencyCode
-        );
+        // 스팀판: Facebook SDK 삭제로 구매 기록을 보내지 않는다.
     }
 
 
