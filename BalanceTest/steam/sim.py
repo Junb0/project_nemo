@@ -17,6 +17,9 @@ START = [1001, 1002, 1003, 1004, 1006, 1024]
 RUNS = {}
 for m in re.finditer(r'new Run \{ no = (\d+),.*?waves = (\d+),.*?midBoss = (\d+), finalBosses = new\[\] \{([^}]*)\}, unlockUnits = new\[\] \{([^}]*)\}, deckSlots = (\d)', src):
     RUNS[int(m[1])] = dict(waves=int(m[2]), bosses=(m[3] != '0') + len(m[4].split(',')), unlock=[int(x) for x in m[5].split(',')], slots=int(m[6]))
+RUNS[101] = dict(waves=420, bosses=0, unlock=[], slots=5); RUNS[102] = dict(waves=33, bosses=15, unlock=[], slots=5)  # 엔딩 뒤 모드(SteamMission)
+MODE = {101: 'Endless', 102: 'BossRush'}
+GRADE, DAILY, TIME = 0, False, 1500  # --grade · --daily · --timeout
 ROLE = {int(r['id']): r['roleType'] for r in csv.DictReader(open(os.path.join(ROOT, 'Assets/Table/Nemo/nemo_type.csv'), encoding='utf-8-sig'))}
 LAB = {int(r['id']): r for r in csv.DictReader(open(os.path.join(ROOT, 'Assets/Table/Lab/steam_lab_tree_info.csv'), encoding='utf-8-sig'))}
 TRIES = [1.0, 1.1, 1.3, 1.3, 1.4, 1.5, 1.7, 1.8, 2.0]  # 설계 문서의 예상 도전 횟수
@@ -24,7 +27,8 @@ TRIES = [1.0, 1.1, 1.3, 1.3, 1.4, 1.5, 1.7, 1.8, 2.0]  # 설계 문서의 예상
 def player(no, rng):
     """no판을 처음 여는 평균 플레이어의 세이브와 덱."""
     medals, attempts, since = 0.0, 0, {u: 0 for u in START}
-    for k in range(1, no):
+    last = 10 if no > 100 or GRADE or DAILY else no  # 엔딩 뒤면 9판을 다 깬 세이브
+    for k in range(1, last):
         r, t = RUNS[k], int(TRIES[k - 1]) + (rng.random() < TRIES[k - 1] % 1)
         medals += r['waves'] + 5 * r['bosses'] + 20 + (t - 1) * r['waves'] * 0.6 + 10
         attempts += t
@@ -46,7 +50,8 @@ def player(no, rng):
     runs = {u: sum(rng.random() < 0.6 for _ in range(n)) for u, n in since.items()}
     codex = list(range(514, 514 + int(112 * (1 - math.exp(-8 * attempts / 112)))))
     save = {'SteamMeta': dict(version=1, medals=int(medals), medalsEarnedTotal=0, labLevels=lab, unitRuns=runs, artifactCodex=codex),
-            'SteamCampaign': dict(version=1, runs=[dict(run=k, tries=1, clears=1, bestWave=RUNS[k]['waves'], firstClearUnix=1) for k in range(1, no)])}
+            'SteamCampaign': dict(version=1, runs=[dict(run=k, tries=1, clears=1, bestWave=RUNS[k]['waves'], firstClearUnix=1) for k in range(1, last)])}
+    if GRADE: save['SteamMeta']['runGrades'] = {str(no): GRADE - 1}
     return save, deck
 
 def one(job):
@@ -56,10 +61,12 @@ def one(job):
     d = os.path.join(out, f'r{no}_{i:03d}'); os.makedirs(d, exist_ok=True)
     sp = os.path.join(d, 'save.json'); json.dump(save, open(sp, 'w'))
     args = [EXE, '-batchmode', '-nographics', '-steamsim', '-simrun', str(no), '-simsave', sp, '-simdeck', ','.join(map(str, deck)), '-simout', d, '-logFile', os.path.join(d, 'player.log')]
+    if GRADE: args += ['-simgrade', str(GRADE)]
+    if no in MODE or DAILY: args += ['-simmode', MODE.get(no, 'Daily')]
     if hp: args += ['-simhp', str(hp)]
     if atk: args += ['-simatk', str(atk)]
     t = time.time()
-    try: code = subprocess.run(args, timeout=1500, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
+    try: code = subprocess.run(args, timeout=TIME, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
     except subprocess.TimeoutExpired: code = -1
     r = dict(no=no, i=i, hp=hp, atk=atk, deck=deck, lab=sum(save['SteamMeta']['labLevels'].values()), code=code, real=time.time() - t, result='?')
     rows = [json.loads(l) for f in glob.glob(os.path.join(d, '*.jsonl')) for l in open(f, encoding='utf-8')]
@@ -84,7 +91,8 @@ def summary(res):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('name'); ap.add_argument('--runs', default='1'); ap.add_argument('--n', type=int, default=8)
     ap.add_argument('--hp', default=''); ap.add_argument('--atk', default=''); ap.add_argument('--jobs', type=int, default=8); ap.add_argument('--seed', type=int, default=1)
-    a = ap.parse_args(); out = os.path.join(ROOT, 'BalanceTest', 'results', 'steam_' + a.name); os.makedirs(out, exist_ok=True)
+    ap.add_argument('--grade', type=int, default=0); ap.add_argument('--daily', action='store_true'); ap.add_argument('--timeout', type=int, default=1500)
+    a = ap.parse_args(); GRADE, DAILY, TIME = a.grade, a.daily, a.timeout; out = os.path.join(ROOT, 'BalanceTest', 'results', 'steam_' + a.name); os.makedirs(out, exist_ok=True)
     runs = [int(x) for x in a.runs.split(',')]
     hp = [float(x) for x in a.hp.split(',')] if a.hp else [0] * len(runs); atk = [float(x) for x in a.atk.split(',')] if a.atk else [h / 10 for h in hp]
     jobs = [(no, i, h, k, os.path.join(out, f'{no}_{h:g}_{k:g}'), a.seed) for no, h, k in zip(runs, hp, atk) for i in range(a.n)]

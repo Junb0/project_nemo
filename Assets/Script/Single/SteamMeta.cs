@@ -74,6 +74,23 @@ public class SteamMetaDB : Database
         public Dictionary<int, int> unitRuns = new Dictionary<int, int>();
         public List<int> artifactCodex = new List<int>();
         public List<string> guides = new List<string>(); // 본 첫 판 안내(SteamTutorial)
+        // 엔딩 뒤(SteamMission)
+        public int eventSuccess;
+        public List<int> endingUnits = new List<int>();
+        public Dictionary<int, int> runGrades = new Dictionary<int, int>(); // 판 → 깬 가장 높은 등급
+        public int endlessBest;          // 도달 웨이브
+        public int bossRushBest;         // 잡은 보스 수
+        public float bossRushTime;       // 15마리를 다 잡았을 때 전투 시간(초), 없으면 0
+        public List<DailyRecord> daily = new List<DailyRecord>(); // 최근 30일
+    }
+
+    [Serializable]
+    public class DailyRecord
+    {
+        public int date;
+        public int wave;
+        public bool cleared;
+        public float sec;
     }
 
     private readonly SaveData saveData;
@@ -85,6 +102,9 @@ public class SteamMetaDB : Database
         if (saveData.unitRuns == null) saveData.unitRuns = new Dictionary<int, int>();
         if (saveData.artifactCodex == null) saveData.artifactCodex = new List<int>();
         if (saveData.guides == null) saveData.guides = new List<string>();
+        if (saveData.endingUnits == null) saveData.endingUnits = new List<int>();
+        if (saveData.runGrades == null) saveData.runGrades = new Dictionary<int, int>();
+        if (saveData.daily == null) saveData.daily = new List<DailyRecord>();
     }
 
     public int CodexCount => saveData.artifactCodex.Count;
@@ -94,6 +114,48 @@ public class SteamMetaDB : Database
         if (saveData.artifactCodex.Contains(artifactId)) return false;
         saveData.artifactCodex.Add(artifactId);
         return true;
+    }
+
+    // ---------- 엔딩 뒤 ----------
+    public IReadOnlyList<int> EndingUnits => saveData.endingUnits;
+    public bool UnlockEndingUnit(int id)
+    {
+        if (saveData.endingUnits.Contains(id)) return false;
+        saveData.endingUnits.Add(id);
+        return true;
+    }
+    public int EventSuccess => saveData.eventSuccess;
+    public void AddEventSuccess() => saveData.eventSuccess++;
+
+    public int BestGrade { get { int best = 0; foreach (int g in saveData.runGrades.Values) best = Math.Max(best, g); return best; } }
+    public int RunGrade(int run) => saveData.runGrades.TryGetValue(run, out int g) ? g : 0;
+    public void RecordGrade(int run, int grade) => saveData.runGrades[run] = Math.Max(RunGrade(run), grade);
+
+    public int EndlessBest => saveData.endlessBest;
+    public void RecordEndless(int wave) => saveData.endlessBest = Math.Max(saveData.endlessBest, wave);
+
+    public int BossRushBest => saveData.bossRushBest;
+    public float BossRushTime => saveData.bossRushTime;
+    public void RecordBossRush(int kills, float clearSec)
+    {
+        saveData.bossRushBest = Math.Max(saveData.bossRushBest, kills);
+        if (clearSec > 0 && (saveData.bossRushTime <= 0 || clearSec < saveData.bossRushTime)) saveData.bossRushTime = clearSec;
+    }
+
+    public DailyRecord GetDaily(int date) => saveData.daily.Find(d => d.date == date);
+    public void RecordDaily(int date, int wave, bool cleared, float sec)
+    {
+        if (date == 0) return;
+        var r = GetDaily(date);
+        if (r == null)
+        {
+            saveData.daily.Add(r = new DailyRecord { date = date });
+            if (saveData.daily.Count > 30) saveData.daily.RemoveAt(0);
+        }
+        // 멀리 간 기록이 먼저, 같으면 빠른 기록
+        if (wave < r.wave || (wave == r.wave && r.cleared && !cleared)) return;
+        if (wave == r.wave && cleared == r.cleared && r.sec > 0 && sec >= r.sec) return;
+        r.wave = wave; r.cleared = cleared; r.sec = sec;
     }
 
     public bool HasSeenGuide(string name) => saveData.guides.Contains(name);

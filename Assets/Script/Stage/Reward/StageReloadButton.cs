@@ -15,7 +15,13 @@ public class StageReloadButton : MonoBehaviour
         int labExtra = SteamLab.IntValue(OutGameValueDatabase.OutGameValueType.ShopRefreshCount);
         freeReloadCount = 2 + labExtra;
         reloadCount = 5 + labExtra;
-        if (StageSpecialStat.adsCount >= freeReloadCount)
+        if (SteamMode.Enabled)
+        {
+            // 스팀판은 광고로 더 하는 재설정이 없다: 설계 "판당 2번 기본, 마법 속성으로 늘어남". 원정 등급 6부터 하나 적다.
+            freeReloadCount -= SteamMission.RerollPenalty;
+            reloadCount = freeReloadCount;
+        }
+        if (StageSpecialStat.adsCount >= freeReloadCount && !SteamMode.Enabled)
         {
             reloadButton.transform.GetChild(1).gameObject.SetActive(true);
             reloadButton.transform.GetChild(0).GetComponent<RectTransform>().anchoredPosition = new Vector2(23.1f,0);
@@ -33,6 +39,7 @@ public class StageReloadButton : MonoBehaviour
         {
             reloadButton.interactable = false;
         }
+        else if (SteamMode.Enabled) reloadButton.interactable = true; // 마법 속성으로 다시 생겼을 때
     }
     public void Init(StageRewardUI stageRewardUI, string message)
     {

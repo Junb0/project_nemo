@@ -96,6 +96,7 @@ public class StageRewardArtifact : MonoBehaviour, IStageReward, IStageRewardButt
     }
     public void Init(int[] id)
     {
+        id = SteamMission.Choices(id); // 스팀판 원정 등급 2: 선택지 하나 적게
         rewardFinish = false;
         if(animator == null)
         {

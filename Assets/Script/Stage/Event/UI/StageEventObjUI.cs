@@ -92,6 +92,7 @@ public abstract class StageEventObjUI : MonoBehaviour, IAutoObject, ISelectUI
         OutGameValueDatabase outGameValueDatabase = DatabaseCenter.Get<OutGameValueDatabase>();
         float addValue = outGameValueDatabase.GetValue(OutGameValueDatabase.OutGameValueType.EventSuccessRate).value1;
         int currentValue = value + (int)addValue;
+        if (value < 100) currentValue = Mathf.Max(0, currentValue - SteamMission.EventPenalty); // 스팀판 원정 등급 7
         if (currentValue > 100) currentValue = 100;
         return currentValue;
     }
@@ -163,6 +164,7 @@ public abstract class StageEventObjUI : MonoBehaviour, IAutoObject, ISelectUI
         HideUI();
         if (isEnd) return;
         SteamMetrics.EndEvent(stageEvent, result);
+        if (result.isSuccess) SteamEnding.OnEventSuccess();
         onEndActSubject.OnNext(Unit.Default);
         isEnd = true;
     }

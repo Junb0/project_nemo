@@ -25,6 +25,7 @@
 | 스테이지 배경 | `Script/Stage/Background/StageBackgroundImage.cs` |
 | 로비 탭·팝업 | `Script/UI/TabSwitch.cs`, `Script/UI/PopupAgent.cs`, 하단 탭 프리팹 `Prefab/UI/Lobby/Popup Menu Group.prefab` |
 | 스팀판 로비 · 메타 | `Script/Single/`: `SteamLobby.cs`(지도 · 덱 편성 · 연구소 · 유닛 · 유물 도감, 로비 씬 위에 코드로 그림), `SteamUi.cs`(UI 조립 도우미), `SteamStartGift.cs`(출발 선물), `SteamDeckField.cs`(덱 드래그 배치), `SteamHotkeys.cs`(판 안 단축키), `SteamSettings.cs`(설정 화면, PlayerPrefs), `SteamFixedStep.cs`(배속 고정 간격), `SteamMetrics.cs`(플레이테스트 지표 JSONL), `SteamCampaign.cs`(판 · 해금 · 덱 칸), `SteamMeta.cs`(세이브: 훈장 · 연구소 · 유닛 판 수 · 유물 도감), `SteamMedals.cs`, `SteamLab.cs`, `SteamMode.cs`(스위치) |
+| 스팀판 엔딩 뒤 · 로그 | `Script/Single/SteamMission.cs`(원정 등급 규칙 · 끝없는 원정 · 보스 러시 · 일일 원정, 같은 파일의 `SteamEnding`이 유닛 11종 조건), `Resources/SteamRuns/steam_run_101 · 102.txt`, `Script/Single/SteamLog.cs`(세션 로그 파일). 규칙 표는 docs/steam/PLAN.md 4장 |
 | 서버(스팀판은 SDK 없음) | `Script/Single/BackEndManager.cs`(이름만 남음: 시간은 PC 시계 KST, 금칙어 필터는 거르지 않음), `Script/Single/OfflinePlayer.cs`(닉네임 · 계정 정보 대체), `Script/Single/OfflineMode.cs`, `Script/BackEnd/` |
 | 결제(스팀판은 없음) | `Script/IAP/IAPManager.cs`(가격 0, 구매 항상 실패), `Script/IAP/OfflineStoreTypes.cs`(`Product` · `ProductType` 대체) |
 | 광고(스팀판은 없음) | `Script/Adjust/AdjustManager.cs`(`ShowAds`가 광고 없이 바로 보상), `Script/DB/Ads/AdsDB.cs` |

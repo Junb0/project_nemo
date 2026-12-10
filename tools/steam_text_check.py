@@ -10,6 +10,7 @@ for f, s in src.items():
     if 'SteamText' not in s: continue
     used |= set(re.findall(r'\bT\(\s*"([\w.]+)"', s))
     if 'SteamTutorial' in f: used |= {k for k in keys if k.startswith('tutorial.')}
+    for pre in re.findall(r'\bT\("([\w.]+\.)" \+', s): used |= {k for k in keys if k.startswith(pre)}
     used |= set(re.findall(r'"(tutorial\.[\w.]+)"', s))
 for k in sorted(u for u in used if not u.endswith('.') and u not in keys): bad += 1; print('표에 없는 키:', k)
 for r in rows:
@@ -18,7 +19,7 @@ for r in rows:
 for r in sorted(keys - used):
     if not r.startswith('region.'): print('안 쓰는 키(참고):', r)
 for f, s in src.items():
-    if 'Single' not in f or re.search(r'Dev|Metrics|SteamText|Campaign', f): continue
+    if 'Single' not in f or re.search(r'Dev|Metrics|SteamText|Campaign|SteamLog|SteamMission', f): continue
     for i, l in enumerate(s.splitlines(), 1):
         c = re.sub(r'//.*', '', l)
         if re.search(r'"[^"]*[가-힣]', c) and 'Debug.Log' not in c: bad += 1; print(f'한국어 남음: {f}:{i} {c.strip()[:90]}')

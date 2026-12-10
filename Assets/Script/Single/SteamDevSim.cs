@@ -53,7 +53,9 @@ public class SteamDevSim : MonoBehaviour
         var run = SteamCampaign.Get(no);
         if (Arg("-simhp") != null) run.enemyHp = ArgF("-simhp");
         if (Arg("-simatk") != null) run.enemyAttack = ArgF("-simatk");
-        SteamLobby.Instance.ShowDeck(no);
+        if (Arg("-simgrade") != null) SteamMission.SelectedGrade = int.Parse(Arg("-simgrade"));
+        if (no > 100 || Arg("-simmode") != null) SteamLobby.Instance.ShowMode((SteamMission.Mode)Enum.Parse(typeof(SteamMission.Mode), Arg("-simmode"))); // 모드 판(SteamMission)
+        else SteamLobby.Instance.ShowDeck(no);
         SteamLobby.Instance.SetDeckForTest(Arg("-simdeck").Split(',').Select(int.Parse));
         SteamLobby.Instance.Enter();
         while (StageBinder.normalStageSystem == null || AutoSystem.GetAutoIngameSystem() == null) yield return null;

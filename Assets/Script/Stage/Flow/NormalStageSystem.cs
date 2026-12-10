@@ -146,6 +146,7 @@ public class NormalStageSystem : MonoBehaviour, Iinit
 
         //if (GetStageWorld() >= 1001) isRevive = true;//TODO: 임시 이벤트 스테이지 부활방지
         isRevive = STAGE_RULE.UseRevive ? false : true;
+        if (SteamMission.NoRevive) isRevive = true; // 스팀판 원정 등급 4부터 무료 부활 없음
 
         waveSystem = new IWaveSystem[3];
         waveSystem[0] = stageBattleWaveSystem;
@@ -155,6 +156,7 @@ public class NormalStageSystem : MonoBehaviour, Iinit
         if (STAGE_RULE.UseRandomSeed)
         {
             StageSeedSystem.InitSeed();
+            SteamMission.ApplySeed(); // 스팀판 일일 원정: 날짜가 시드
         }
 
 
@@ -185,7 +187,7 @@ public class NormalStageSystem : MonoBehaviour, Iinit
 
         currentStageData = DatabaseCenter.Get<StageStepInfoDatabase>().GetStageStep(STAGE_KEY, stageInfoDatabase, STAGE_TYPE);
         StageWaveEnemySpawn.CurveDenominator = currentStageData.curveWaves;
-        SteamCampaign.OnStageStart(this);
+        SteamCampaign.OnStageStart(this, stageBattleWaveSystem);
 
         stageBattleWaveSystem.ActIndexMax = currentStageData.waves.Count - 1;
 

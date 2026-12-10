@@ -140,7 +140,8 @@ public class SteamMetrics : MonoBehaviour
         Write("run_start", new
         {
             run = runNo,
-            grade = 0, // 원정 등급은 아직 없다
+            mode = SteamMission.Current.ToString(),
+            grade = SteamMission.Grade,
             start_wave = stage.ActIndex + 1,
             deck = SteamCampaign.LastRunDeck.Select(id => new { id, x = pos.TryGetValue(id, out var p) ? p.x : -1, y = pos.TryGetValue(id, out var q) ? q.y : -1, mastery = SteamMeta.Mastery(id) }).ToArray(),
             seed = StageSeedSystem.GetSeed(),

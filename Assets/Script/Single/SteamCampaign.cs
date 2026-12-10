@@ -37,7 +37,7 @@ public static class SteamCampaign
         new Run { no = 9, region = "차원의 끝", waves = 20, enterWorld = 4, themeKey = "1000", midBoss = 3006, finalBosses = new[] { 2011, 2014, 2015 }, unlockUnits = new[] { 1040 }, deckSlots = 5, enemyHp = 9800, enemyAttack = 345 },
     };
 
-    public static Run Get(int no) => no >= 1 && no <= Runs.Length ? Runs[no - 1] : null;
+    public static Run Get(int no) => no >= 1 && no <= Runs.Length ? Runs[no - 1] : SteamMission.ModeRun(no);
 
     private static readonly EnemyStat enemyStat = new EnemyStat();
     /// <summary>캠페인 판이면 그 판의 적 기본 스탯, 아니면 null(모바일 표를 쓴다). StageEnemySpawner.</summary>
@@ -45,8 +45,8 @@ public static class SteamCampaign
     {
         var run = SteamMode.Enabled ? Get(SteamDevRun.CurrentRunNo) : null;
         if (run == null || run.enemyHp <= 0) return null;
-        enemyStat.hp = run.enemyHp;
-        enemyStat.attack = run.enemyAttack;
+        enemyStat.hp = run.enemyHp * SteamMission.EnemyHp;
+        enemyStat.attack = run.enemyAttack * SteamMission.EnemyAttack;
         return enemyStat;
     }
 
@@ -58,6 +58,7 @@ public static class SteamCampaign
         var list = new List<int>(StartUnits);
         foreach (var run in Runs)
             if (db.IsCleared(run.no)) list.AddRange(run.unlockUnits);
+        if (DatabaseCenter.IsRegistered(typeof(SteamMetaDB))) list.AddRange(DatabaseCenter.Get<SteamMetaDB>().EndingUnits); // 엔딩 뒤 도전으로 연 유닛
         return list.Distinct().ToList();
     }
 
@@ -68,7 +69,7 @@ public static class SteamCampaign
     {
         if (!DatabaseCenter.IsRegistered(typeof(SteamCampaignDB))) return Array.IndexOf(StartUnits, nemoId) >= 0;
         var db = DatabaseCenter.Get<SteamCampaignDB>();
-        int stamp = db.GetHashCode() * 31 + db.Runs.Count(r => r.clears > 0);
+        int stamp = db.GetHashCode() * 31 + db.Runs.Count(r => r.clears > 0) * 31 + (DatabaseCenter.IsRegistered(typeof(SteamMetaDB)) ? DatabaseCenter.Get<SteamMetaDB>().EndingUnits.Count : 0);
         if (unlockedCache == null || stamp != unlockedCacheStamp)
         {
             unlockedCache = new HashSet<int>(UnlockedUnits(db));
@@ -100,25 +101,27 @@ public static class SteamCampaign
     }
 
     /// <summary>판을 시작할 때(NormalStageSystem) 부른다. 개발용 판이면 끝날 때 결과를 세이브에 남긴다.</summary>
-    public static void OnStageStart(NormalStageSystem stage)
+    public static void OnStageStart(NormalStageSystem stage, StageBattleWaveSystem battle)
     {
         int no = SteamDevRun.CurrentRunNo;
         if (no <= 0) return;
-        if (SteamMode.Enabled) { SteamMedals.Track(stage, no); SteamMetrics.BeginRun(stage, no); }
+        if (SteamMode.Enabled) { SteamMedals.Track(stage, no); SteamMetrics.BeginRun(stage, no); SteamMission.BeginRun(stage, battle); }
         stage.OnEndStageSubject.Take(1).Subscribe(_ =>
         {
             bool cleared = stage.ActIndex >= stage.GetActCount();
             var db = DatabaseCenter.Get<SteamCampaignDB>();
+            bool campaign = SteamMission.Current == SteamMission.Mode.Campaign;
             if (SteamMode.Enabled)
             {
                 // 숙련: 덱에 넣고 끝낸 판(클리어든 실패든) 수. 2판 → 숙련 2, 5판 → 숙련 3(설계 "유닛 숙련").
                 var meta = DatabaseCenter.Get<SteamMetaDB>();
                 foreach (int id in LastRunDeck) meta.AddUnitRun(id);
-                SteamMedals.OnRunEnd(cleared, firstClear: cleared && !db.IsCleared(no));
+                SteamMedals.OnRunEnd(cleared, firstClear: campaign && cleared && !db.IsCleared(no));
             }
-            bool first = cleared && !db.IsCleared(no);
-            db.Record(no, cleared, Math.Min(stage.ActIndex, stage.GetActCount()));
+            bool first = campaign && cleared && !db.IsCleared(no);
+            if (campaign) db.Record(no, cleared, Math.Min(stage.ActIndex, stage.GetActCount()));
             if (!SteamMode.Enabled) return;
+            SteamMission.EndRun(stage, no, cleared);
             SteamMetrics.EndRun(cleared ? "clear" : "wipe");
             if (!first) return;
             foreach (int id in Get(no).unlockUnits) SteamMetrics.Unlock("unit", id);

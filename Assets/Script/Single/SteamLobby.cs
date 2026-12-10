@@ -96,7 +96,7 @@ public class SteamLobby : MonoBehaviour
         medalText.text = T("lobby.medals", DatabaseCenter.Get<SteamMetaDB>().Medals);
         // 9판 클리어 뒤: 지역 자유 선택 + 원정 등급 자리(등급 기능은 다음 묶음)
         bool allClear = DatabaseCenter.Get<SteamCampaignDB>().IsCleared(SteamCampaign.Runs.Length);
-        gradeText.text = allClear ? T("lobby.grade_soon") : "";
+        gradeText.text = allClear ? T("lobby.grade", DatabaseCenter.Get<SteamMetaDB>().BestGrade) : "";
     }
 
     private void Open(string name)
@@ -111,15 +111,17 @@ public class SteamLobby : MonoBehaviour
     {
         Open("map");
         var db = DatabaseCenter.Get<SteamCampaignDB>();
-        bool free = db.IsCleared(SteamCampaign.Runs.Length);
+        var meta = DatabaseCenter.Get<SteamMetaDB>();
+        bool free = SteamMission.IsEnding;
+        SteamMission.Selected = SteamMission.Mode.Campaign;
         var regions = SteamCampaign.Runs.GroupBy(r => r.region).ToArray();
         float w = 352, gap = 18, x0 = (1920 - (regions.Length * w + (regions.Length - 1) * gap)) / 2f;
         var head = SteamUi.Box(content, "Head", 0, 20, 1920, 60);
-        SteamUi.Text(head, free ? T("map.head_free") : T("map.head"), 34);
+        if (free) DrawEnding(head); else SteamUi.Text(head, T("map.head"), 34);
         for (int i = 0; i < regions.Length; i++)
         {
             var g = regions[i];
-            var col = SteamUi.Box(content, "Region " + g.Key, x0 + i * (w + gap), 100, w, 840);
+            var col = SteamUi.Box(content, "Region " + g.Key, x0 + i * (w + gap), free ? 120 : 100, w, free ? 680 : 840);
             SteamUi.Image(col, SteamUi.Panel);
             var bgBox = SteamUi.Box(col, "Bg", 8, 8, w - 16, 300);
             var bg = bgBox.gameObject.AddComponent<Image>();
@@ -134,13 +136,47 @@ public class SteamLobby : MonoBehaviour
             {
                 bool open = free || db.IsOpen(run.no);
                 bool cleared = db.IsCleared(run.no);
-                string label = T("map.run", run.no, run.waves) + "\n" + (cleared ? T("map.cleared") : open ? T("map.deck", run.deckSlots) : T("map.locked"));
+                string label = T("map.run", run.no, run.waves) + "\n" + (cleared && meta.RunGrade(run.no) > 0 ? T("map.grade", meta.RunGrade(run.no)) : cleared ? T("map.cleared") : open ? T("map.deck", run.deckSlots) : T("map.locked"));
                 int no = run.no;
                 var b = SteamUi.Button(col, label, 24, y, w - 48, 150, () => ShowDeck(no), green: cleared, size: 32);
                 if (!open) { b.interactable = false; b.GetComponent<Image>().color = SteamUi.Locked; }
                 y += 170;
             }
         }
+    }
+
+    // 엔딩 뒤: 위에 원정 등급 고르기와 쌓인 규칙, 아래에 모드 3가지
+    private void DrawEnding(RectTransform head)
+    {
+        var meta = DatabaseCenter.Get<SteamMetaDB>();
+        int open = SteamMission.OpenGrade;
+        int grade = SteamMission.SelectedGrade = Mathf.Clamp(SteamMission.SelectedGrade, 0, open);
+        SteamUi.Text(head, grade == 0 ? T("grade.none") : T("grade.title", grade), 38);
+        var prev = SteamUi.Button(content, "<", 700, 18, 80, 64, () => { SteamMission.SelectedGrade--; ShowMap(); });
+        var next = SteamUi.Button(content, ">", 1140, 18, 80, 64, () => { SteamMission.SelectedGrade++; ShowMap(); });
+        prev.interactable = grade > 0;
+        next.interactable = grade < open;
+        string rules = grade == 0 ? T("grade.hint") : string.Join(" · ", Enumerable.Range(1, grade).Where(g => !(g == 1 && grade >= 9)).Select(g => T("grade.rule." + g)));
+        SteamUi.Text(SteamUi.Box(content, "Rules", 60, 82, 1800, 36), rules, 24, color: new Color(0.8f, 0.85f, 0.95f)).Fit();
+
+        var daily = meta.GetDaily(SteamMission.Today);
+        ModeButton(0, SteamMission.Mode.Endless, T("mode.endless"), meta.EndlessBest > 0 ? T("mode.endless_best", meta.EndlessBest) : T("mode.no_record"));
+        ModeButton(1, SteamMission.Mode.BossRush, T("mode.boss_rush"), meta.BossRushTime > 0 ? T("mode.boss_time", Clock(meta.BossRushTime)) : meta.BossRushBest > 0 ? T("mode.boss_best", meta.BossRushBest) : T("mode.no_record"));
+        ModeButton(2, SteamMission.Mode.Daily, T("mode.daily", SteamMission.DailyRun), daily == null ? T("mode.no_record") : daily.cleared ? T("mode.daily_clear", Clock(daily.sec)) : T("mode.daily_best", daily.wave));
+    }
+
+    private static string Clock(float sec) => $"{(int)sec / 60}:{(int)sec % 60:00}";
+
+    private void ModeButton(int slot, SteamMission.Mode mode, string title, string record)
+    {
+        SteamUi.Button(content, title + "\n<size=70%>" + record + "</size>", 44 + slot * 618, 820, 596, 130, () => ShowMode(mode), green: true, size: 36);
+    }
+
+    /// <summary>엔딩 뒤 모드의 덱 편성 화면.</summary>
+    public void ShowMode(SteamMission.Mode mode)
+    {
+        SteamMission.Selected = mode;
+        ShowDeck(SteamMission.RunNo(mode));
     }
 
     // ---------- 덱 편성 ----------
@@ -163,7 +199,7 @@ public class SteamLobby : MonoBehaviour
     {
         var run = SteamCampaign.Get(deckRun);
         SteamUi.Clear(content);
-        SteamUi.Text(SteamUi.Box(content, "Head", 0, 12, 1920, 60), T("deck.head", run.no, run.RegionName, deckPick.Count, run.deckSlots), 40);
+        SteamUi.Text(SteamUi.Box(content, "Head", 0, 12, 1920, 60), DeckTitle(run) + " — " + T("deck.count", deckPick.Count, run.deckSlots), 40);
 
         const float size = 690, icon = 100;
         var field = SteamUi.Box(content, "Field", 50, 90, size, size);
@@ -218,6 +254,17 @@ public class SteamLobby : MonoBehaviour
         SteamUi.Button(content, T("common.back"), 960, 850, 340, 100, ShowMap);
         var enter = SteamUi.Button(content, T("deck.enter"), 1340, 850, 340, 100, Enter, green: true, size: 44);
         enter.interactable = deckPick.Count > 0;
+    }
+
+    private static string DeckTitle(SteamCampaign.Run run)
+    {
+        switch (SteamMission.Selected)
+        {
+            case SteamMission.Mode.Endless: return T("mode.endless");
+            case SteamMission.Mode.BossRush: return T("mode.boss_rush");
+            case SteamMission.Mode.Daily: return T("mode.daily", run.no) + " · " + run.RegionName;
+            default: return T("deck.title", run.no, run.RegionName) + (SteamMission.SelectedGrade > 0 && SteamMission.IsEnding ? " · " + T("grade.title", SteamMission.SelectedGrade) : "");
+        }
     }
 
     private void MakeDraggable(GameObject go, RectTransform field, Sprite sprite, System.Action onClick, System.Action<Vector2?> onDrop)
@@ -331,7 +378,7 @@ public class SteamLobby : MonoBehaviour
     public void ShowUnits()
     {
         Open("units");
-        var all = SteamCampaign.StartUnits.Concat(SteamCampaign.Runs.SelectMany(r => r.unlockUnits)).Distinct().ToList();
+        var all = SteamCampaign.StartUnits.Concat(SteamCampaign.Runs.SelectMany(r => r.unlockUnits)).Concat(SteamEnding.Units).Distinct().ToList();
         var unlockAt = new Dictionary<int, int>();
         foreach (var r in SteamCampaign.Runs) foreach (int id in r.unlockUnits) if (!unlockAt.ContainsKey(id)) unlockAt[id] = r.no;
         var head = SteamUi.Box(content, "Head", 0, 10, 1920, 60);
@@ -344,7 +391,7 @@ public class SteamLobby : MonoBehaviour
             int id = all[i];
             bool locked = !SteamCampaign.IsUnlocked(id);
             var cell = UnitCellSmall(content, id, x0 + (i % cols) * (cw + gap), 80 + (i / cols) * (ch + gap), cw, ch, locked,
-                locked ? T("unit.unlock_at", unlockAt[id]) : null);
+                !locked ? null : unlockAt.TryGetValue(id, out int at) ? T("unit.unlock_at", at) : SteamMission.IsEnding ? T("unit.cond." + id) : T("unit.after_ending"));
         }
     }
 
@@ -357,7 +404,7 @@ public class SteamLobby : MonoBehaviour
         SteamUi.Text(SteamUi.Box(cell, "Name", 2, 102, w - 4, 40), locked ? "???" : info.name, 24);
         int m = SteamMeta.Mastery(id), runs = DatabaseCenter.Get<SteamMetaDB>().GetUnitRuns(id);
         string sub = locked ? lockText : m >= 3 ? T("unit.mastery", 3) : T("unit.mastery_next", m, runs, SteamMeta.MASTERY_RUNS[m]);
-        SteamUi.Text(SteamUi.Box(cell, "Sub", 2, 144, w - 4, 46), sub, 20, color: new Color(1f, 0.95f, 0.75f));
+        SteamUi.Text(SteamUi.Box(cell, "Sub", 2, 144, w - 4, 46), sub, sub.Length > 12 ? 16 : 20, color: new Color(1f, 0.95f, 0.75f));
         return cell;
     }
 

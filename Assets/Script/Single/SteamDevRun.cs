@@ -40,7 +40,8 @@ public static class SteamDevRun
         get
         {
             if (NormalStageSystem.STAGE_TYPE != StageType.STAGE) return null;
-            return SteamCampaign.Get(CurrentRunNo)?.themeKey;
+            var run = SteamCampaign.Get(CurrentRunNo);
+            return run == null ? null : SteamMission.Theme(run.themeKey);
         }
     }
 

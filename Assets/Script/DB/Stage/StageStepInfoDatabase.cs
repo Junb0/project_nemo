@@ -39,6 +39,7 @@ public class BattleWave : Wave
         public float size;
         public float attack;
         public float hp;
+        public bool elite; // 스팀 원정 등급 8: 스킬을 쓰는 적(SteamMission)
         public NemoInfoDatabase.NemoStatData statData;
     }
 }
@@ -465,6 +466,7 @@ public class StageStepInfoDatabase : Database
             }
         }
         Debug.Log("StageFlow TraitID Init Complete" + stageFlow.traitID.Count);
+        SteamMission.Prepare(stageFlow); // 스팀판: 엘리트 웨이브 · 끝없는 원정
 
 
         return stageFlow;
