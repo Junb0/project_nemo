@@ -408,6 +408,7 @@
 - **속성 설명**: 2 · 3단계는 앞 단계 글을 되풀이하지 않고 더해지는 것만 "+ …"로 보여 세 줄의 글자 크기가 같아졌다(`TraitListViewSystem.SteamTraitStep`).
 - **진 판 · 모드 결과 창**: 9판(원정 등급 1) · 끝없는 원정 · 보스 러시 · 일일 원정을 져서 확인했다. 다시 찍기: `NemoReleaseTest.exe -mute -selftest e`(유닛을 강제로 쓰러뜨리므로 피해량은 0으로 나온다).
 - **플레이테스트 묶음**: `Builds/Playtest_<날짜>.zip`(커밋 안 함) = `SteamBuildSettings.BuildRelease` 결과 + `docs/steam/PLAYTEST.md`. 에셋 출처 확인(`CREDITS.md`)이 덜 끝나 팀 안에서만 쓴다.
+- **유니티 서버 접속 끔**: 모바일판에서 켜져 있던 Unity 분석 · 하드웨어 통계 · 광고 설정 때문에 출시용 빌드가 켤 때 유니티 서버 2곳에 접속하고 있었다(모바일판과 같은 프로젝트 id). `SteamBuildSettings.TurnOffUnityServices`가 빌드 때마다 끈다. 확인: 실행 뒤 약 50초 동안 TCP 연결 0건(전에는 2건).
 - **스팀 연결**: Steamworks.NET은 "나중에"로 정해졌다(2026-12-10). 코드 틀만 둔다.
 
 ## 검증 환경

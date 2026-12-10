@@ -114,8 +114,24 @@ public static class SteamBuildSettings
     /// <summary>출시용과 설정이 같고 자동 점검(SteamSelfTest)만 더한 빌드. 세이브가 섞이지 않게 이름이 NemoReleaseTest다.</summary>
     public static string BuildReleaseTest() => Release("NemoReleaseTest", "Builds/SteamReleaseTest/NemoReleaseTest.exe", new[] { "STEAM_SELFTEST" });
 
+    /// <summary>오프라인 판이라 게임이 유니티 서버(분석 · 하드웨어 통계 · 광고)에 접속하지 않게 한다. 모바일판에서 켜져 있던 설정이다.</summary>
+    public static string TurnOffUnityServices()
+    {
+        var connect = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/UnityConnectSettings.asset")[0]);
+        foreach (var key in new[] { "m_Enabled", "CrashReportingSettings.m_Enabled", "UnityPurchasingSettings.m_Enabled", "UnityAnalyticsSettings.m_Enabled",
+                     "UnityAnalyticsSettings.m_InitializeOnStartup", "UnityAdsSettings.m_Enabled", "UnityAdsSettings.m_InitializeOnStartup", "PerformanceReportingSettings.m_Enabled" })
+            connect.FindProperty(key).boolValue = false;
+        connect.ApplyModifiedPropertiesWithoutUndo();
+        var player = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0]);
+        player.FindProperty("submitAnalytics").boolValue = false;
+        player.ApplyModifiedPropertiesWithoutUndo();
+        AssetDatabase.SaveAssets();
+        return "유니티 서버 접속 끔";
+    }
+
     private static string Release(string product, string path, string[] defines)
     {
+        TurnOffUnityServices();
         string name = PlayerSettings.productName;
         try
         {
