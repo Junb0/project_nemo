@@ -26,15 +26,15 @@ public static class SteamCampaign
 
     public static readonly Run[] Runs =
     {
-        new Run { no = 1, region = "초원", waves = 12, enterWorld = 1, themeKey = "1", midBoss = 0, finalBosses = new[] { 2001 }, unlockUnits = new[] { 1008, 1025, 1007 }, deckSlots = 3 },
-        new Run { no = 2, region = "초원", waves = 15, enterWorld = 1, themeKey = "1", midBoss = 2002, finalBosses = new[] { 2007 }, unlockUnits = new[] { 1019, 1011, 1028, 1029 }, deckSlots = 4 },
-        new Run { no = 3, region = "사막", waves = 15, enterWorld = 2, themeKey = "2", midBoss = 2010, finalBosses = new[] { 2011 }, unlockUnits = new[] { 1005, 1013, 1021 }, deckSlots = 5 },
-        new Run { no = 4, region = "사막", waves = 16, enterWorld = 2, themeKey = "2", midBoss = 2004, finalBosses = new[] { 2012 }, unlockUnits = new[] { 1018, 1023, 1030, 1016, 1017 }, deckSlots = 5 },
-        new Run { no = 5, region = "설원", waves = 17, enterWorld = 3, themeKey = "3", midBoss = 2013, finalBosses = new[] { 2014 }, unlockUnits = new[] { 1009, 1010, 1036 }, deckSlots = 5 },
-        new Run { no = 6, region = "설원", waves = 18, enterWorld = 3, themeKey = "3", midBoss = 2005, finalBosses = new[] { 2003 }, unlockUnits = new[] { 1022, 1026, 1038, 1012, 1015 }, deckSlots = 5 },
-        new Run { no = 7, region = "우주", waves = 18, enterWorld = 4, themeKey = "4", midBoss = 2008, finalBosses = new[] { 2015 }, unlockUnits = new[] { 1020, 1037, 1034 }, deckSlots = 5 },
-        new Run { no = 8, region = "우주", waves = 20, enterWorld = 4, themeKey = "4", midBoss = 2006, finalBosses = new[] { 2009 }, unlockUnits = new[] { 1035, 1039, 1027 }, deckSlots = 5 },
-        new Run { no = 9, region = "차원의 끝", waves = 20, enterWorld = 4, themeKey = "1000", midBoss = 3006, finalBosses = new[] { 2011, 2014, 2015 }, unlockUnits = new[] { 1040 }, deckSlots = 5 },
+        new Run { no = 1, region = "초원", waves = 12, enterWorld = 1, themeKey = "1", midBoss = 0, finalBosses = new[] { 2001 }, unlockUnits = new[] { 1008, 1025, 1007 }, deckSlots = 3, enemyHp = 900, enemyAttack = 50 },
+        new Run { no = 2, region = "초원", waves = 15, enterWorld = 1, themeKey = "1", midBoss = 2002, finalBosses = new[] { 2007 }, unlockUnits = new[] { 1019, 1011, 1028, 1029 }, deckSlots = 4, enemyHp = 2500, enemyAttack = 120 },
+        new Run { no = 3, region = "사막", waves = 15, enterWorld = 2, themeKey = "2", midBoss = 2010, finalBosses = new[] { 2011 }, unlockUnits = new[] { 1005, 1013, 1021 }, deckSlots = 5, enemyHp = 4500, enemyAttack = 160 },
+        new Run { no = 4, region = "사막", waves = 16, enterWorld = 2, themeKey = "2", midBoss = 2004, finalBosses = new[] { 2012 }, unlockUnits = new[] { 1018, 1023, 1030, 1016, 1017 }, deckSlots = 5, enemyHp = 5000, enemyAttack = 200 },
+        new Run { no = 5, region = "설원", waves = 17, enterWorld = 3, themeKey = "3", midBoss = 2013, finalBosses = new[] { 2014 }, unlockUnits = new[] { 1009, 1010, 1036 }, deckSlots = 5, enemyHp = 7500, enemyAttack = 280 },
+        new Run { no = 6, region = "설원", waves = 18, enterWorld = 3, themeKey = "3", midBoss = 2005, finalBosses = new[] { 2003 }, unlockUnits = new[] { 1022, 1026, 1038, 1012, 1015 }, deckSlots = 5, enemyHp = 8000, enemyAttack = 300 },
+        new Run { no = 7, region = "우주", waves = 18, enterWorld = 4, themeKey = "4", midBoss = 2008, finalBosses = new[] { 2015 }, unlockUnits = new[] { 1020, 1037, 1034 }, deckSlots = 5, enemyHp = 8500, enemyAttack = 300 },
+        new Run { no = 8, region = "우주", waves = 20, enterWorld = 4, themeKey = "4", midBoss = 2006, finalBosses = new[] { 2009 }, unlockUnits = new[] { 1035, 1039, 1027 }, deckSlots = 5, enemyHp = 8500, enemyAttack = 310 },
+        new Run { no = 9, region = "차원의 끝", waves = 20, enterWorld = 4, themeKey = "1000", midBoss = 3006, finalBosses = new[] { 2011, 2014, 2015 }, unlockUnits = new[] { 1040 }, deckSlots = 5, enemyHp = 9800, enemyAttack = 345 },
     };
 
     public static Run Get(int no) => no >= 1 && no <= Runs.Length ? Runs[no - 1] : null;

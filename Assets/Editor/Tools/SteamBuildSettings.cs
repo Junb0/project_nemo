@@ -78,4 +78,16 @@ public static class SteamBuildSettings
             AssetDatabase.SaveAssets();
         }
     }
+
+    // 개발 빌드는 스팀 밖에서 바로 켜도 붙도록 steam_appid.txt를 실행 파일 옆에 둔다. 출시 빌드에는 넣지 않는다(스팀이 번호를 준다).
+    private class CopyAppId : UnityEditor.Build.IPostprocessBuildWithReport
+    {
+        public int callbackOrder => 0;
+        public void OnPostprocessBuild(UnityEditor.Build.Reporting.BuildReport report)
+        {
+            var s = report.summary;
+            if (s.platform != BuildTarget.StandaloneWindows64 || (s.options & BuildOptions.Development) == 0) return;
+            System.IO.File.Copy("steam_appid.txt", System.IO.Path.Combine(System.IO.Path.GetDirectoryName(s.outputPath), "steam_appid.txt"), true);
+        }
+    }
 }
