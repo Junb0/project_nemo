@@ -35,6 +35,9 @@ public static class BalanceTestRunner
     private static JObject config;
     private static float previousTimeScale = 1;
     private static float currentFps = 60;
+    private static float currentSpeed = 1;   // probeSpeeds: 인게임 배속
+    private static bool currentFixedStep;    // probeSpeeds: 스팀판 고정 간격(SteamFixedStep)에 맡긴다
+    private const string KEY_CONFIG = "Balance.Config";
 
     private static string Root => Path.Combine(Directory.GetParent(Application.dataPath).FullName, "BalanceTest");
 
@@ -57,6 +60,14 @@ public static class BalanceTestRunner
         SessionState.SetString(KEY_OUTPUT, Path.Combine(Root, "results", $"run_{DateTime.Now:yyyyMMdd_HHmmss}.jsonl"));
         CurrentPhase = Phase.StartFixture;
         Debug.Log("[Balance] 시작");
+    }
+
+    /// <summary>스팀판 배속별 DPS: BalanceTest/config_speed.json(고정 간격 끔 · 켬 × 배속 1 · 1.5 · 2).</summary>
+    public static string RunSpeedProbe()
+    {
+        SessionState.SetString(KEY_CONFIG, "config_speed.json");
+        Run();
+        return "started";
     }
 
     [MenuItem("Tools/Balance/중단")]
@@ -129,7 +140,11 @@ public static class BalanceTestRunner
         if (deckCreate == null || deckCreate.DeckNamoList == null || deckCreate.DeckNamoList.Count == 0) return;
         if (!Settled(3f)) return;
 
-        config = JObject.Parse(File.ReadAllText(Path.Combine(Root, "config.json")));
+        config = JObject.Parse(File.ReadAllText(Path.Combine(Root, SessionState.GetString(KEY_CONFIG, "config.json"))));
+        SessionState.EraseString(KEY_CONFIG);
+        SteamFixedStep.Suspended = true; // 시간은 이 도구가 직접 다룬다
+        currentSpeed = 1;
+        currentFixedStep = false;
         // 아레나 모드는 계정의 실제 장비·성장을 그대로 쓴다(MaxOutAll은 장비를 모두 벗긴다). 후보 유닛만 최대로 키운다.
         if ((string)config["mode"] == "arena") BalanceArenaPvp.MaxOutUnits(config["arena"]["candidates"].Select(t => Math.Abs((int)t)));
         else if ((string)config["mode"] == "arenaRanker") { } // 업로드된 랭커 덱 스탯을 그대로 쓴다
@@ -176,8 +191,9 @@ public static class BalanceTestRunner
         if (!EditorApplication.isPlaying) { Finish("플레이가 멈췄습니다."); return; }
         // 프레임마다 게임 시간을 1/fps초씩 고정으로 진행한다(실제 게임과 같은 간격, CPU가 허락하는 만큼 빠르게).
         // timeScale을 올리면 한 프레임 간격이 커져 공격이 빠지는 등 결과가 달라지므로 1로 둔다.
-        Time.timeScale = 1;
-        Time.captureDeltaTime = 1f / currentFps;
+        Time.timeScale = currentSpeed;
+        SteamFixedStep.Suspended = !currentFixedStep;
+        if (!currentFixedStep) Time.captureDeltaTime = 1f / currentFps;
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = -1;
         if (waitUntil != null && !waitUntil()) return;
@@ -341,6 +357,8 @@ public static class BalanceTestRunner
             ["def"] = result.def,
             ["realSeconds"] = realSeconds,
             ["fps"] = currentFps,
+            ["speed"] = currentSpeed,
+            ["fixedStep"] = currentFixedStep,
             ["timeline"] = new JArray(result.timeline),
         });
     }
@@ -524,6 +542,23 @@ public static class BalanceTestRunner
         var score = new float[1];
         // probeFps: 프레임 간격(게임 1초당 프레임 수)마다 따로 돌린다. 인게임 배속 x2는 60fps 기기에서 30과 같은 간격이다.
         var fpsList = config["probeFps"]?.Select(t => (float)t).ToList() ?? new List<float> { (float)config["fps"] };
+        // probeSpeeds: 인게임 배속마다 고정 간격 끔 · 켬(60프레임 PC 기준)
+        var speeds = config["probeSpeeds"]?.Select(t => (float)t).ToList();
+        if (speeds != null)
+        {
+            foreach (int id in Units())
+                foreach (bool fixedStep in new[] { false, true })
+                    foreach (float speed in speeds)
+                    {
+                        currentSpeed = speed;
+                        currentFixedStep = fixedStep;
+                        foreach (string scenario in scenarios)
+                            for (int r = 0; r < repeat; r++) yield return Sim(id, build, scenario, "speed", score, r);
+                    }
+            currentSpeed = 1;
+            currentFixedStep = false;
+            yield break;
+        }
         foreach (int id in Units())
         {
             foreach (float fps in fpsList)

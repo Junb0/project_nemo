@@ -52,4 +52,30 @@ public static class SteamBuildSettings
         Debug.Log(msg);
         return msg;
     }
+
+    /// <summary>확인용 개발 빌드(Builds/SteamBench). 이름을 잠깐 NemoBench로 바꿔 세이브 · PlayerPrefs가 이 PC의 본 게임 것과 섞이지 않는다.</summary>
+    [MenuItem("Tools/Steam/확인용 개발 빌드")]
+    public static string BuildBench()
+    {
+        string name = PlayerSettings.productName;
+        try
+        {
+            PlayerSettings.productName = "NemoBench";
+            UnityEditor.AddressableAssets.Settings.AddressableAssetSettings.BuildPlayerContent(out var content);
+            if (!string.IsNullOrEmpty(content.Error)) return "error: Addressables " + content.Error;
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+                locationPathName = "Builds/SteamBench/NemoBench.exe",
+                target = BuildTarget.StandaloneWindows64,
+                options = BuildOptions.Development,
+            });
+            return $"빌드 {report.summary.result}, 에러 {report.summary.totalErrors}, {report.summary.totalSize / 1048576}MB, {report.summary.totalTime.TotalSeconds:0}초";
+        }
+        finally
+        {
+            PlayerSettings.productName = name;
+            AssetDatabase.SaveAssets();
+        }
+    }
 }

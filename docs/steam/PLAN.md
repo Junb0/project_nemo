@@ -197,6 +197,15 @@
 - **설정**(`SteamSettings`): 해상도, 창 모드 3가지, 전체 · 배경음 · 효과음 음량, 배속 기본값(캠페인 판 시작 때 적용), 데미지 숫자, 화면 흔들림(이펙트 흔들림 + 보스 때 카메라 당김). 로비 위쪽 "설정"과 판 안 일시정지 중 "설정"에서 연다. PC마다 다른 값이라 세이브가 아니라 PlayerPrefs.
 - 확인: `SteamRunPrototype.StartMenuFlow1`이 끌기 이벤트와 단축키 함수를 불러 본다. 실제 키 입력과 해상도 바꾸기는 에디터에서 자동으로 확인하지 못해 빌드에서 본다.
 
+### 2-12 ✅ 배속 고정 간격
+
+스팀 모드에서만 동작한다. 끈 GM 차이 0, 스팀 GM 차이 0(×1은 그대로라 기준값 갱신 없음). 이유 · 측정값은 decisions 30.
+
+- `SteamFixedStep`: 스테이지 씬에서 `Time.captureDeltaTime = 1 / (60 × 배속)`, `targetFrameRate = 60 × 배속`, vSync 끔. 프레임마다 게임 시간이 늘 1/60초라 ×1 · ×1.5 · ×2의 공격 · 쿨타임 · 투사체 계산이 같다. ×2에서는 두 프레임에 한 번만 그린다. 로비와 일시정지(배속 0)에서는 풀린다.
+- 측정: `tools/editor_cmd.sh "run BalanceTestRunner.RunSpeedProbe"`(`BalanceTest/config_speed.json`, 고정 간격 끔 · 켬 × 배속 3가지).
+- 실제 속도: 에디터는 초당 60프레임쯤에 막혀 ×2가 제 속도로 안 난다. 빌드에서 재야 한다. `Tools/Steam/확인용 개발 빌드`(`Builds/SteamBench`, 이름이 NemoBench라 세이브가 본 게임과 따로) → `NemoBench.exe -steambench` → `LocalLow/FlowDot/NemoBench/steam_bench.txt`. i7-10700K · RTX 3080에서 ×1 0.98~1.00, ×1.5 1.44~1.47, ×2 1.96~2.00. 낮은 사양 PC에서는 아직 안 쟀다.
+- 자동 플레이(`SteamRunPrototype`)의 ×4도 이 간격을 지키므로 에디터에서 한 판이 20초 → 80초쯤으로 늘었다.
+
 ## 3단계: 패키지 밸런스 (수치 변화 있음)
 
 - 한 판 15~20웨이브. 1-8에서 꺼낸 웨이브 분모를 판의 총 웨이브 수에 맞춘다.

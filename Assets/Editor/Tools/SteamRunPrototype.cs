@@ -430,6 +430,7 @@ public static class SteamRunPrototype
         returnAt = 0;
         rewardShot = false;
         Log($"{CurrentRun}판 입장: {NormalStageSystem.STAGE_KEY}, 웨이브 {stage.GetActCount()}개, 곡선 분모 {StageWaveEnemySpawn.CurveDenominator}, 속성 {string.Join("/", stage.GetTraitList())}");
+        startGame = Time.time; startReal = Time.realtimeSinceStartup; startFrame = Time.frameCount;
         SetPhase(Phase.Playing);
     }
 
@@ -446,6 +447,12 @@ public static class SteamRunPrototype
             lastActTime = EditorApplication.timeSinceStartup;
             var waves = stage.Waves;
             string type = waves != null && lastAct < waves.Length ? waves[lastAct].GetType().Name : "-";
+            if (lastAct > 0)
+            {
+                float real = Time.realtimeSinceStartup - startReal; int frames = Time.frameCount - startFrame;
+                Log($"  속도: 실제 {real:0.0}초에 게임 {Time.time - startGame:0.0}초(목표 ×{Time.timeScale}), {frames / real:0}프레임/초, 프레임당 게임 {(Time.time - startGame) / frames * 1000:0.0}ms");
+                startGame = Time.time; startReal = Time.realtimeSinceStartup; startFrame = Time.frameCount;
+            }
             Log($"  웨이브 {lastAct + 1} {type} ({EditorApplication.timeSinceStartup - SessionState.GetFloat(KEY_START, 0):F0}s)");
         }
         if (MenuMode && !giftShot && UnityEngine.Object.FindFirstObjectByType<SteamStartGift>() != null)
@@ -530,6 +537,7 @@ public static class SteamRunPrototype
 
     private static bool giftShot, secondRun, blessShot, labShot;
     private static double labShotAt, blessSeen;
+    private static float startGame, startReal; private static int startFrame;
 
     // 두 번째 판 준비: 지도 그림(1.2초) → 연구소 그림 → 시험용으로 "여러 신 믿기" · "신소재 박스"를 켜고 2판 입장(카드 4장 확인)
     private static void AfterFirstRun(SteamLobby lobby)

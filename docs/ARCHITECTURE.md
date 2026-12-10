@@ -24,7 +24,7 @@
 | 스테이지 이벤트 | 기반 `Script/Stage/Event/UI/StageEventObjUI.cs`, 이벤트별 `Stage/Event/UI/List/`, 생성 `Stage/Event/StageEventUI.cs` |
 | 스테이지 배경 | `Script/Stage/Background/StageBackgroundImage.cs` |
 | 로비 탭·팝업 | `Script/UI/TabSwitch.cs`, `Script/UI/PopupAgent.cs`, 하단 탭 프리팹 `Prefab/UI/Lobby/Popup Menu Group.prefab` |
-| 스팀판 로비 · 메타 | `Script/Single/`: `SteamLobby.cs`(지도 · 덱 편성 · 연구소 · 유닛 · 유물 도감, 로비 씬 위에 코드로 그림), `SteamUi.cs`(UI 조립 도우미), `SteamStartGift.cs`(출발 선물), `SteamDeckField.cs`(덱 드래그 배치), `SteamHotkeys.cs`(판 안 단축키), `SteamSettings.cs`(설정 화면, PlayerPrefs), `SteamCampaign.cs`(판 · 해금 · 덱 칸), `SteamMeta.cs`(세이브: 훈장 · 연구소 · 유닛 판 수 · 유물 도감), `SteamMedals.cs`, `SteamLab.cs`, `SteamMode.cs`(스위치) |
+| 스팀판 로비 · 메타 | `Script/Single/`: `SteamLobby.cs`(지도 · 덱 편성 · 연구소 · 유닛 · 유물 도감, 로비 씬 위에 코드로 그림), `SteamUi.cs`(UI 조립 도우미), `SteamStartGift.cs`(출발 선물), `SteamDeckField.cs`(덱 드래그 배치), `SteamHotkeys.cs`(판 안 단축키), `SteamSettings.cs`(설정 화면, PlayerPrefs), `SteamFixedStep.cs`(배속 고정 간격), `SteamCampaign.cs`(판 · 해금 · 덱 칸), `SteamMeta.cs`(세이브: 훈장 · 연구소 · 유닛 판 수 · 유물 도감), `SteamMedals.cs`, `SteamLab.cs`, `SteamMode.cs`(스위치) |
 | 서버(스팀판은 SDK 없음) | `Script/Single/BackEndManager.cs`(이름만 남음: 시간은 PC 시계 KST, 금칙어 필터는 거르지 않음), `Script/Single/OfflinePlayer.cs`(닉네임 · 계정 정보 대체), `Script/Single/OfflineMode.cs`, `Script/BackEnd/` |
 | 결제(스팀판은 없음) | `Script/IAP/IAPManager.cs`(가격 0, 구매 항상 실패), `Script/IAP/OfflineStoreTypes.cs`(`Product` · `ProductType` 대체) |
 | 광고(스팀판은 없음) | `Script/Adjust/AdjustManager.cs`(`ShowAds`가 광고 없이 바로 보상), `Script/DB/Ads/AdsDB.cs` |
