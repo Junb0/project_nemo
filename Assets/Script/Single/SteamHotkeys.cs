@@ -56,6 +56,13 @@ public class SteamHotkeys : MonoBehaviour
 
     public void Speed(int index) { if (pause != null) pause.SetSpeed(SteamSettings.Speeds[index]); }
 
+    /// <summary>스팀 오버레이가 열리면 판을 멈춘다(이미 멈췄으면 그대로).</summary>
+    public static void PauseForOverlay()
+    {
+        var keys = FindFirstObjectByType<SteamHotkeys>();
+        if (keys != null && keys.pause != null && !keys.pause.IsPaused) keys.TogglePause();
+    }
+
     public void TogglePause()
     {
         // 출발 선물 창은 일시정지 창보다 위에 그려지고 어차피 전투 전이라 건너뛴다.

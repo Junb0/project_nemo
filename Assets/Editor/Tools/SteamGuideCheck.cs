@@ -85,6 +85,7 @@ public static class SteamGuideCheck
 
     private static void Finish(string result)
     {
+        Log($"업적 {SteamAchievements.All.Count}개 중 이 세이브로 열리는 것: {string.Join(", ", SteamAchievements.Earned())}");
         Log("결과: " + result);
         SessionState.SetBool(KEY, false);
         SteamText.Language = 0;
