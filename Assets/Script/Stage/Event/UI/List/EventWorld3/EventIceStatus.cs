@@ -39,7 +39,7 @@ public class EventIceStatus : StageEventObjUI
                 pos = pos
             });
 
-            eventResultObj.Init("얼음 조각상", "아름다운 조각상에 큰 영감을 얻습니다.", true, resultList:resultList);
+            eventResultObj.Init(SteamText.T("stage.EventIceStatus.1"), SteamText.T("stage.EventIceStatus.2"), true, resultList:resultList);
         }
         else if (result.id == 1)
         {
@@ -63,7 +63,7 @@ public class EventIceStatus : StageEventObjUI
                     grade = id
                 });
                 }
-                eventResultObj.Init("얼음 조각상", "조각가가 쓰던 도구가 들어있습니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventIceStatus.1"), SteamText.T("stage.EventIceStatus.3"), true, resultList: resultList);
             }
             else
             {
@@ -71,7 +71,7 @@ public class EventIceStatus : StageEventObjUI
                 int id = StageBinder.namoDeckCreate.DeckNamoList[pos].GetId();
 
 
-                eventResultObj.Init("얼음 조각상", "주먹보다 얼음이 단단한 법이죠..", false);
+                eventResultObj.Init(SteamText.T("stage.EventIceStatus.1"), SteamText.T("stage.EventIceStatus.4"), false);
 
             }
         }

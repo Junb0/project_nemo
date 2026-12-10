@@ -44,7 +44,7 @@ public class EventIdolSign : StageEventObjUI
                     plus = true,
                 });
                 
-                eventResultObj.Init("아이돌의 게릴라 콘서트!", "꿈만 같은 시간이었습니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventIdolSign.1"), SteamText.T("stage.EventIdolSign.2"), true, resultList: resultList);
             }
         }
         else if (result.id == 1)
@@ -57,7 +57,7 @@ public class EventIdolSign : StageEventObjUI
                     id = 596
                 });
                  
-                eventResultObj.Init("아이돌의 게릴라 콘서트!", "꿈만 같은 시간이었습니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventIdolSign.1"), SteamText.T("stage.EventIdolSign.2"), true, resultList: resultList);
             }
         }
     }

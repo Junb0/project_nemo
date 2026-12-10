@@ -25,10 +25,10 @@ public class StageResultTrait : MonoBehaviour
 
         if (data == null)
         {
-            text.text = "<color=red>획득 실패</color>";
+            text.text = SteamText.T("stage.StageResultTrait.1");
             return;
         }   
         text.text = "<color=red>" + data.trait.name + "</color>\n";
-        text.text += data.level + "레벨 획득";
+        text.text += data.level + SteamText.T("stage.StageResultTrait.2");
     }
 }

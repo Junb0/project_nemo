@@ -28,22 +28,22 @@ public class StageResultIcon : MonoBehaviour
             {
                 if (NormalStageSystem.GetStageWorld() < 1000)
                 {
-                    worldText.text = "월드 " + NormalStageSystem.GetStageWorld() + " - " + NormalStageSystem.GetStageLevel();
+                    worldText.text = SteamText.T("stage.StageResultIcon.1") + NormalStageSystem.GetStageWorld() + " - " + NormalStageSystem.GetStageLevel();
                 }
                 else if (NormalStageSystem.GetStageWorld() == 1100)
                 {
-                    worldText.text = "길드 레이드";
+                    worldText.text = SteamText.T("stage.StageResultIcon.2");
                 }
                 else
                 {
-                    worldText.text = "이벤트 스테이지";
+                    worldText.text = SteamText.T("stage.StageResultIcon.3");
                 }
             }
             else
             {
                 worldText.text = "";
             }
-            messageText.text = "승리";
+            messageText.text = SteamText.T("stage.StageResultIcon.4");
         }
         else
         {
@@ -56,18 +56,18 @@ public class StageResultIcon : MonoBehaviour
             {
                 if (NormalStageSystem.GetStageWorld() < 1000)
                 {
-                    worldText.text = "월드 " + NormalStageSystem.GetStageWorld() + " - " + NormalStageSystem.GetStageLevel();
+                    worldText.text = SteamText.T("stage.StageResultIcon.1") + NormalStageSystem.GetStageWorld() + " - " + NormalStageSystem.GetStageLevel();
                 }
                 else
                 {
-                    worldText.text = "이벤트 스테이지";
+                    worldText.text = SteamText.T("stage.StageResultIcon.3");
                 }
             }
             else
             {
                 worldText.text = "";
             }
-            messageText.text = "패배";
+            messageText.text = SteamText.T("stage.StageResultIcon.5");
         }
     }
 

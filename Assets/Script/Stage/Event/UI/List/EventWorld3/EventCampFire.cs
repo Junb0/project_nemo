@@ -67,19 +67,19 @@ public class EventCampFire : StageEventObjUI
         }
         if (tubeLevel == 0)
         {
-            descText.text = "모든 네모\n<sprite=0>공격력 +40%\n<sprite=2>체력 +40%";
+            descText.text = SteamText.T("stage.EventCampFire.1");
         }
         else if (tubeLevel == 1)
         {
-            descText.text = "모든 네모\n<sprite=0>공격력 +80%\n<sprite=2>체력 +80%";
+            descText.text = SteamText.T("stage.EventCampFire.2");
         }
         else if (tubeLevel == 2)
         {
-            descText.text = "모든 네모\n<sprite=0>공격력 +120%\n<sprite=2>체력 +120%";
+            descText.text = SteamText.T("stage.EventCampFire.3");
         }
         else if (tubeLevel == 3)
         {
-            descText.text = "모든 네모\n<sprite=0>공격력 +160%\n<sprite=2>체력 +160%";
+            descText.text = SteamText.T("stage.EventCampFire.4");
             UpgradeButton.gameObject.SetActive(false);
         }
 
@@ -215,11 +215,11 @@ public class EventCampFire : StageEventObjUI
                 });
             }
 
-            eventResultObj.Init("캠프파이어!", "따듯한 캠프파이어를 즐겼습니다.", true, resultList: resultList);
+            eventResultObj.Init(SteamText.T("stage.EventCampFire.5"), SteamText.T("stage.EventCampFire.6"), true, resultList: resultList);
         }
         else
         {
-            eventResultObj.Init("캠프파이어!", "화재가 나버렸습니다..", false);
+            eventResultObj.Init(SteamText.T("stage.EventCampFire.5"), SteamText.T("stage.EventCampFire.7"), false);
         }
     }
     /*

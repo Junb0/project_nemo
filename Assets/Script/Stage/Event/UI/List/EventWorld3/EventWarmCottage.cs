@@ -44,7 +44,7 @@ public class EventWarmCottage : StageEventObjUI
                 plus = true
             });
 
-            eventResultObj.Init("따뜻한 오두막", "따뜻하고 아늑합니다.", true, resultList:resultList);
+            eventResultObj.Init(SteamText.T("stage.EventWarmCottage.1"), SteamText.T("stage.EventWarmCottage.2"), true, resultList:resultList);
         }
         else if (result.id == 1)
         {
@@ -75,11 +75,11 @@ public class EventWarmCottage : StageEventObjUI
                     grade = grade
                 });
                 }
-                eventResultObj.Init("따뜻한 오두막", "쓸만한 물건 천지로군요!", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventWarmCottage.1"), SteamText.T("stage.EventWarmCottage.3"), true, resultList: resultList);
             }
             else
             {
-                eventResultObj.Init("따뜻한 오두막", "아무것도 건지지 못했네요..", false);
+                eventResultObj.Init(SteamText.T("stage.EventWarmCottage.1"), SteamText.T("stage.EventWarmCottage.4"), false);
 
             }
         }

@@ -87,7 +87,7 @@ public class EventAsteroidMine : StageEventObjUI
 
         artifactIconButton.SetId(currentArtifactId, EnchantManager.GetEnchantData());
         artifactImageIcon.SetId(currentArtifactId, EnchantManager.GetEnchantData());
-        rerollText.text = $"남은 탐색 횟수: ({rerollCount}/{MaxReroll})";
+        rerollText.text = SteamText.T("stage.EventAsteroidMine.1", rerollCount, MaxReroll);
     }
 
     public override Button GetMainButton()
@@ -102,7 +102,7 @@ public class EventAsteroidMine : StageEventObjUI
         {
             id = currentArtifactId
         });
-        eventResultObj.Init("소행성 채굴장", "아직 쓸만한게 남아있었군요.", true, resultList: resultList);
+        eventResultObj.Init(SteamText.T("stage.EventAsteroidMine.2"), SteamText.T("stage.EventAsteroidMine.3"), true, resultList: resultList);
     }
 
     public void End()

@@ -123,7 +123,7 @@ public class EventMushRoomReward : StageEventObjUI
                 plus = true
             });
 
-            eventResultObj.Init("설산에서 버섯 캐기", "버섯을 맛있게 먹었습니다.", true, resultList: resultList);
+            eventResultObj.Init(SteamText.T("stage.EventMushRoomReward.1"), SteamText.T("stage.EventMushRoomReward.2"), true, resultList: resultList);
         }
     }
     /*

@@ -125,7 +125,7 @@ public class EventMatchGirl : StageEventObjUI
                     {
                         page2Objects[j].SetActive(true);
                     }
-                    eventResultObj.Init("성냥팔이 네모", "당신의 소망을 비춥니다.", true, resultList: resultList);
+                    eventResultObj.Init(SteamText.T("stage.EventMatchGirl.1"), SteamText.T("stage.EventMatchGirl.2"), true, resultList: resultList);
                 });
             }
             AutoSystem.GetAutoIngameSystem().onAutoReturnSubject.Take(1).Subscribe(_ =>
@@ -145,7 +145,7 @@ public class EventMatchGirl : StageEventObjUI
                 blessingIconButtons[i].gameObject.SetActive(false);
                 blessingImageIcons[i].gameObject.SetActive(false);
             }
-            eventResultObj.Init("성냥팔이 네모", "받을 축복을 선택해주세요", true, isAutoNext: false);
+            eventResultObj.Init(SteamText.T("stage.EventMatchGirl.1"), SteamText.T("stage.EventMatchGirl.3"), true, isAutoNext: false);
 
             for (int i = 0; i < page2Objects.Length; i++)
             {
@@ -234,7 +234,7 @@ public class EventMatchGirl : StageEventObjUI
                     {
                         page2Objects[j].SetActive(true);
                     }
-                    eventResultObj.Init("성냥팔이 네모", "강한 화력은 늘 옳습니다.", true, resultList: resultList);
+                    eventResultObj.Init(SteamText.T("stage.EventMatchGirl.1"), SteamText.T("stage.EventMatchGirl.4"), true, resultList: resultList);
                 });
             }
             for(int i=count;i<5;i++)
@@ -243,7 +243,7 @@ public class EventMatchGirl : StageEventObjUI
                 blessingIconButtons[i].gameObject.SetActive(false);
                 blessingImageIcons[i].gameObject.SetActive(false);
             }
-            eventResultObj.Init("성냥팔이 네모", "받을 축복을 선택해주세요", true);
+            eventResultObj.Init(SteamText.T("stage.EventMatchGirl.1"), SteamText.T("stage.EventMatchGirl.3"), true);
 
             for (int i = 0; i < page2Objects.Length; i++)
             {
@@ -253,7 +253,7 @@ public class EventMatchGirl : StageEventObjUI
             }
             else
             {
-                eventResultObj.Init("성냥팔이 네모", "강렬한 불꽃 뒤엔.. 잿더미만 가득합니다.", false);
+                eventResultObj.Init(SteamText.T("stage.EventMatchGirl.1"), SteamText.T("stage.EventMatchGirl.5"), false);
             }
         }
     }

@@ -36,7 +36,7 @@ public class EventShineTree : StageEventObjUI
                 plus = true
             });
 
-            eventResultObj.Init("빛나는 나무", "잘 익은 열매를 조심스레 땄습니다.", true, resultList: resultList);
+            eventResultObj.Init(SteamText.T("stage.EventShineTree.1"), SteamText.T("stage.EventShineTree.2"), true, resultList: resultList);
         }
         else if (result.id == 1)
         {
@@ -51,7 +51,7 @@ public class EventShineTree : StageEventObjUI
                 plus = true
             });
 
-            eventResultObj.Init("빛나는 나무", "빛나는 열매를 조심스레 땄습니다.", true, resultList: resultList);
+            eventResultObj.Init(SteamText.T("stage.EventShineTree.1"), SteamText.T("stage.EventShineTree.3"), true, resultList: resultList);
         }
     }
     /*

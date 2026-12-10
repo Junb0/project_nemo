@@ -180,11 +180,11 @@ public class EventTurtleRace : StageEventObjUI
                         id = artifacts[StageSeedSystem.RandomInt(0, artifacts.Length)].id,
                     });
                 }
-                eventResultObj.Init("거북이 경주", "거북이도 웃고, 당신도 웃습니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventTurtleRace.1"), SteamText.T("stage.EventTurtleRace.2"), true, resultList: resultList);
             }
             else
             {
-                eventResultObj.Init("거북이 경주", "오늘 거북이의 컨디션이 영 아니군요..", false);
+                eventResultObj.Init(SteamText.T("stage.EventTurtleRace.1"), SteamText.T("stage.EventTurtleRace.3"), false);
             }
         }
         else if (result.id == 1)
@@ -202,11 +202,11 @@ public class EventTurtleRace : StageEventObjUI
                         id = blessing[StageSeedSystem.RandomInt(0, blessing.Length)].Id,
                     });
                 }
-                eventResultObj.Init("거북이 경주", "행운의 거북이라는 말이 틀린말이 아니었군요.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventTurtleRace.1"), SteamText.T("stage.EventTurtleRace.4"), true, resultList: resultList);
             }
             else
             {
-                eventResultObj.Init("거북이 경주", "항상 변수는 존재하는 법이죠..", false);
+                eventResultObj.Init(SteamText.T("stage.EventTurtleRace.1"), SteamText.T("stage.EventTurtleRace.5"), false);
             }
         }
         else if (result.id == 2)
@@ -220,11 +220,11 @@ public class EventTurtleRace : StageEventObjUI
                     random = true,
                     level = 3
                 });
-                eventResultObj.Init("거북이 경주", "경험의 힘은 무시할 수 없습니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventTurtleRace.1"), SteamText.T("stage.EventTurtleRace.6"), true, resultList: resultList);
             }
             else
             {
-                eventResultObj.Init("거북이 경주", "원숭이도 나무에서 떨어지죠..", false);
+                eventResultObj.Init(SteamText.T("stage.EventTurtleRace.1"), SteamText.T("stage.EventTurtleRace.7"), false);
             }
         }
     }

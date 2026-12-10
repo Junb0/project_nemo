@@ -70,7 +70,7 @@ public class BlessingObj : MonoBehaviour
             if (blessingIcon != null)
                 blessingIcon.gameObject.SetActive(false);
             if (blessingRarityText != null)
-                blessingRarityText.text = "등급 : ";
+                blessingRarityText.text = SteamText.T("stage.BlessingObj.1");
             return;
         }
 
@@ -82,9 +82,9 @@ public class BlessingObj : MonoBehaviour
         if (blessingRarityText != null)
         {
             string rarityText = "";
-            if (blessing.rarity == BlessingRarity.Common) rarityText = "등급 : 일반";
-            else if (blessing.rarity == BlessingRarity.Epic) rarityText = "등급 : 희귀";
-            else if (blessing.rarity == BlessingRarity.Legendary) rarityText = "등급 : 전설";
+            if (blessing.rarity == BlessingRarity.Common) rarityText = SteamText.T("stage.BlessingObj.2");
+            else if (blessing.rarity == BlessingRarity.Epic) rarityText = SteamText.T("stage.BlessingObj.3");
+            else if (blessing.rarity == BlessingRarity.Legendary) rarityText = SteamText.T("stage.BlessingObj.4");
             blessingRarityText.text = rarityText;
         }
     }

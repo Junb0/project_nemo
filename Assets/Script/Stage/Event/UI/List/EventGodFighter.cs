@@ -54,7 +54,7 @@ public class EventGodFighter : StageEventObjUI
                 level = 1
             });
 
-            eventResultObj.Init("전설의 파이터", "전설의 파이터에게 가르침을 받았습니다.", true, resultList:resultList);
+            eventResultObj.Init(SteamText.T("stage.EventGodFighter.1"), SteamText.T("stage.EventGodFighter.2"), true, resultList:resultList);
         }
     }
     /*

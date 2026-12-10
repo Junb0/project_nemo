@@ -49,11 +49,11 @@ public class EventMagicTower : StageEventObjUI
                         grade = grade
                     });
                 }
-                eventResultObj.Init("마법사의 탑", "이들에겐 폐기품이지만 우리에겐 보물이군요!", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventMagicTower.1"), SteamText.T("stage.EventMagicTower.2"), true, resultList: resultList);
             }
             else
             {
-                eventResultObj.Init("마법사의 탑", "어제 먹은 햄버거 포장지 뿐이군요..", false);
+                eventResultObj.Init(SteamText.T("stage.EventMagicTower.1"), SteamText.T("stage.EventMagicTower.3"), false);
             }
         }
         else if (result.id == 1)
@@ -78,11 +78,11 @@ public class EventMagicTower : StageEventObjUI
                         id = blessing[StageSeedSystem.RandomInt(0, blessing.Length)].Id,
                     });
                 }
-                eventResultObj.Init("마법사의 탑", "서론이 길었으나, 꽤 유의미한 가르침입니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventMagicTower.1"), SteamText.T("stage.EventMagicTower.4"), true, resultList: resultList);
             }
             else
             {
-                eventResultObj.Init("마법사의 탑", "마법을 통한 거북이의 수명 연장에 대해 반나절동안 듣고왔습니다..", false);
+                eventResultObj.Init(SteamText.T("stage.EventMagicTower.1"), SteamText.T("stage.EventMagicTower.5"), false);
             }
         }
     }

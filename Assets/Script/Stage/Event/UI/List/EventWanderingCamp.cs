@@ -43,11 +43,11 @@ public class EventWanderingCamp : StageEventObjUI
                         grade = grade
                     });
                 }
-                eventResultObj.Init("유랑단 캠프", "상인들이 우리 원정대의 투자가치를 고평가합니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventWanderingCamp.1"), SteamText.T("stage.EventWanderingCamp.2"), true, resultList: resultList);
             }
             else
             {
-                eventResultObj.Init("유랑단 캠프", "말이 통하지 않는 자들이군요..", false);
+                eventResultObj.Init(SteamText.T("stage.EventWanderingCamp.1"), SteamText.T("stage.EventWanderingCamp.3"), false);
             }
         }
         else if (result.id == 1)
@@ -90,11 +90,11 @@ public class EventWanderingCamp : StageEventObjUI
                         id = id,
                     });
                 }
-                eventResultObj.Init("유랑단 캠프", "원정대의 의지에 신도들이 축복을 기도합니다", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventWanderingCamp.1"), SteamText.T("stage.EventWanderingCamp.4"), true, resultList: resultList);
             }
             else
             {
-                eventResultObj.Init("유랑단 캠프", "신도들이 원정대를 탐탁치 않아합니다.", false);
+                eventResultObj.Init(SteamText.T("stage.EventWanderingCamp.1"), SteamText.T("stage.EventWanderingCamp.5"), false);
             }
         }
     }

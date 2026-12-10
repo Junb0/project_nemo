@@ -50,11 +50,11 @@ public class EventPigHamster : StageEventObjUI
                     grade = id
                 });
                 }
-                eventResultObj.Init("돼지햄스터의 집", "돼지햄스터는 숨겨둔 보물을 꺼내줍니다.", true, resultList:resultList);
+                eventResultObj.Init(SteamText.T("stage.EventPigHamster.1"), SteamText.T("stage.EventPigHamster.2"), true, resultList:resultList);
             }
             else
             {
-                eventResultObj.Init("돼지햄스터의 집", "돼지햄스터는 이미 배가 부른 모양입니다.", false);
+                eventResultObj.Init(SteamText.T("stage.EventPigHamster.1"), SteamText.T("stage.EventPigHamster.3"), false);
                 
             }
 
@@ -81,11 +81,11 @@ public class EventPigHamster : StageEventObjUI
                     value = 50f,
                     plus = true
                 });
-                eventResultObj.Init("돼지햄스터의 집", "돼지햄스터에게 강함의 비법을 전수받습니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventPigHamster.1"), SteamText.T("stage.EventPigHamster.4"), true, resultList: resultList);
             }
             else
             {
-                eventResultObj.Init("돼지햄스터의 집", "돼지햄스터가 어떻게 말을 한단말인가요?", false);
+                eventResultObj.Init(SteamText.T("stage.EventPigHamster.1"), SteamText.T("stage.EventPigHamster.5"), false);
 
             }
         }

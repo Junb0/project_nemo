@@ -157,7 +157,7 @@ public class EventFineTreasure : StageEventObjUI
             }
         }
             
-        eventResultObj.Init("바캉스 보물 찾기", "보물들을 열심히 찾았습니다!", true, resultList: resultList);
+        eventResultObj.Init(SteamText.T("stage.EventFineTreasure.1"), SteamText.T("stage.EventFineTreasure.2"), true, resultList: resultList);
     }
     /*
     public override void ResultUI()

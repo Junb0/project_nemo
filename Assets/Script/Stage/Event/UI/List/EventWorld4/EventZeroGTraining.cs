@@ -36,7 +36,7 @@ public class EventZeroGTraining : StageEventObjUI
                     layer = StatLayer.FinalMultiply,
                 });
             }
-            eventResultObj.Init("무중력 훈련장", "묵직한 힘을 얻었습니다.(전체 데미지 +20%)", true);
+            eventResultObj.Init(SteamText.T("stage.EventZeroGTraining.1"), SteamText.T("stage.EventZeroGTraining.2"), true);
         }
         else if (result.id == 1)
         {
@@ -50,7 +50,7 @@ public class EventZeroGTraining : StageEventObjUI
                     layer = StatLayer.FinalMultiply,
                 });
             }
-            eventResultObj.Init("무중력 훈련장", "날렵한 신체를 얻었습니다.(전체 공격속도 +15%)", true);
+            eventResultObj.Init(SteamText.T("stage.EventZeroGTraining.1"), SteamText.T("stage.EventZeroGTraining.3"), true);
         }
     }
 

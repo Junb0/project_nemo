@@ -445,6 +445,7 @@ public static class SteamRunPrototype
         {
             lastAct = stage.ActIndex;
             lastActTime = EditorApplication.timeSinceStartup;
+            SetPhase(Phase.Playing); // 시간 초과는 웨이브마다 다시 센다(고정 간격 뒤로 에디터에서는 실제 속도에 가깝다)
             var waves = stage.Waves;
             string type = waves != null && lastAct < waves.Length ? waves[lastAct].GetType().Name : "-";
             if (lastAct > 0)

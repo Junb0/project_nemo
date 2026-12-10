@@ -81,7 +81,7 @@ public class SteamStartGift : MonoBehaviour
             if (c.artifact)
             {
                 var a = artifactDb.ArtifactDic[c.id];
-                name = a.name; desc = string.IsNullOrEmpty(a.effectDesc) ? a.desc : a.effectDesc.Replace("n", "\n"); // 표의 줄바꿈 표기가 n(ArtifactPopupText와 같음)
+                name = a.name; desc = string.IsNullOrEmpty(a.effectDesc) ? a.desc : a.effectDesc;
                 icon = SteamUi.ArtifactSprite(c.id);
             }
             else

@@ -48,11 +48,11 @@ public class EventHeroRoom : StageEventObjUI
                     grade = 4
                 });
 
-                eventResultObj.Init("영웅의 성소", "대영웅의 기운을 받아들입니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventHeroRoom.1"), SteamText.T("stage.EventHeroRoom.2"), true, resultList: resultList);
             }
             else
             {
-                eventResultObj.Init("영웅의 성소", "아무런 성과가 없었습니다.", false);
+                eventResultObj.Init(SteamText.T("stage.EventHeroRoom.1"), SteamText.T("stage.EventHeroRoom.3"), false);
             }
 
         }
@@ -76,7 +76,7 @@ public class EventHeroRoom : StageEventObjUI
                 plus = true
             });
 
-            eventResultObj.Init("영웅의 성소", "대영웅의 기운을 받아들입니다.", true, resultList: resultList);
+            eventResultObj.Init(SteamText.T("stage.EventHeroRoom.1"), SteamText.T("stage.EventHeroRoom.2"), true, resultList: resultList);
         }
     }
     /*

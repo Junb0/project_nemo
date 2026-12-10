@@ -21,7 +21,7 @@ public class StageRevivePopup : MonoBehaviour
         foreach (var img in ReviveButton.GetComponentsInChildren<Image>(true))
             if (img.sprite != null && img.sprite.name == "icon_comercial") img.gameObject.SetActive(false);
         var label = ReviveButton.GetComponentInChildren<TMPro.TMP_Text>(true);
-        if (label != null) label.text = "무료 부활!";
+        if (label != null) label.text = SteamText.T("stage.StageRevivePopup.1");
     }
 
     public void Init()

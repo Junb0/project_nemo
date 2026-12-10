@@ -44,7 +44,7 @@ public class AutoButton : MonoBehaviour
 #else
         if(stageDB.GetLastClearStageData().world == 1 && stageDB.GetLastClearStageData().stage < 3)
         {
-            toastMessage.DoMessage("1-3 스테이지 클리어 후 이용할 수 있습니다.");
+            toastMessage.DoMessage(SteamText.T("stage.AutoButton.1"));
             return;
         }
 #endif

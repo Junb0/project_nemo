@@ -25,14 +25,14 @@ public class StageReloadButton : MonoBehaviour
         {
             reloadButton.transform.GetChild(1).gameObject.SetActive(true);
             reloadButton.transform.GetChild(0).GetComponent<RectTransform>().anchoredPosition = new Vector2(23.1f,0);
-            reloadButton.transform.GetChild(0).GetComponent<TMP_Text>().text = "재설정\n(" + (reloadCount - StageSpecialStat.adsCount) + "/" + (reloadCount - freeReloadCount) + ")";
+            reloadButton.transform.GetChild(0).GetComponent<TMP_Text>().text = SteamText.T("stage.StageReloadButton.1") + (reloadCount - StageSpecialStat.adsCount) + "/" + (reloadCount - freeReloadCount) + ")";
             reloadButton.image.sprite = AddressableLoader.Load<Sprite>("Sprite/Button/Blue");
         }
         else
         {
             reloadButton.transform.GetChild(1).gameObject.SetActive(false);
             reloadButton.transform.GetChild(0).GetComponent<RectTransform>().anchoredPosition = new Vector2(0,0);
-            reloadButton.transform.GetChild(0).GetComponent<TMP_Text>().text = "재설정\n(" + (freeReloadCount - StageSpecialStat.adsCount) + "/" + freeReloadCount + ")";
+            reloadButton.transform.GetChild(0).GetComponent<TMP_Text>().text = SteamText.T("stage.StageReloadButton.1") + (freeReloadCount - StageSpecialStat.adsCount) + "/" + freeReloadCount + ")";
             reloadButton.image.sprite = AddressableLoader.Load<Sprite>("Sprite/Button/Green");
         }
         if (StageSpecialStat.adsCount >= reloadCount)

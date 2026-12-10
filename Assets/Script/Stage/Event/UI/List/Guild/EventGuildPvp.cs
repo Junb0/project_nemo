@@ -37,17 +37,17 @@ public class EventGuildPvp : StageEventObjUI
         PvpDeck pvpDeck = PvpDeckConvert.ConvertToPvpDeck(deck);
         if (pvpDeck == null)
         {
-            descText.text = $"{guildUser.userNickname}(이)가 길드 서포터가 비어있습니다.";
+            descText.text = SteamText.T("stage.EventGuildPvp.1", guildUser.userNickname);
             YesButton.gameObject.SetActive(false);
         }
         else if(pvpDeck.ids == null || pvpDeck.ids.Length == 0)
         {
-            descText.text = $"{guildUser.userNickname}(이)가 길드 서포터가 비어있습니다.";
+            descText.text = SteamText.T("stage.EventGuildPvp.1", guildUser.userNickname);
             YesButton.gameObject.SetActive(false);
         }
         else
         {
-            descText.text = $"{guildUser.userNickname}(이)가 당신의 원정대가 자신을 이긴다면 합류해준다고 합니다. 대련하시겠습니까?(해당 유닛은 체력 + 100%)\n전투력 : {pvpDeck.nemoList[0].battlePoint}";
+            descText.text = SteamText.T("stage.EventGuildPvp.2", guildUser.userNickname, pvpDeck.nemoList[0].battlePoint);
         }
         YesButton.onClick.AddListener(() =>
         {
@@ -178,7 +178,7 @@ public class EventGuildPvp : StageEventObjUI
                 {
                     GuildRade.GuildRadeNemo.Add(nemo[0]);
                 }
-                eventResultObj.Init("길드원 모집", "우수한 길드원을 모집했습니다!", true);
+                eventResultObj.Init(SteamText.T("stage.EventGuildPvp.3"), SteamText.T("stage.EventGuildPvp.4"), true);
             }
             else
             {
@@ -190,7 +190,7 @@ public class EventGuildPvp : StageEventObjUI
                 {
                     page.SetActive(true);
                 }
-                eventResultObj.Init("길드원 모집", $"{guildUser.userNickname}(이)가 당신의 원정대에 합류하지 않았습니다.", false);
+                eventResultObj.Init(SteamText.T("stage.EventGuildPvp.3"), SteamText.T("stage.EventGuildPvp.5", guildUser.userNickname), false);
             }
         }
     }

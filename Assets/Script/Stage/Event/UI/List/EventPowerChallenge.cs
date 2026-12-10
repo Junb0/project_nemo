@@ -97,7 +97,7 @@ public class EventPowerChallenge : StageEventObjUI
                         grade = tier
                     });
                 }
-            eventResultObj.Init("성과 증명", "당신이 쌓은 힘에 걸맞는 보상을 수여합니다.", true, resultList: resultList);
+            eventResultObj.Init(SteamText.T("stage.EventPowerChallenge.1"), SteamText.T("stage.EventPowerChallenge.2"), true, resultList: resultList);
         }
     }
     /*

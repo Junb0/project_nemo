@@ -257,7 +257,11 @@
 
 - 표: `Assets/Resources/SteamText/steam_text.csv`(`key,ko,en,en_status`). 코드는 `SteamText.T("키", 값…)`. 영어가 비면 한국어가 나온다. 영어는 모두 `초벌`이고, 사람이 보면 `en_status`를 바꾼다.
 - 옮긴 화면: 로비 · 덱 · 연구소 · 유닛 · 도감 틀, 설정, 출발 선물, 첫 판 안내. 설정에 언어 칸(한국어 · English (draft))이 있고 기본은 한국어다.
-- 아직 한국어인 것: 유닛 · 유물 · 축복 · 속성 · 이벤트 이름과 설명(게임 표), 전투 화면과 결과 창(프리팹 · 기존 코드), 말하는 네모의 이름표.
+- 2차(게임 표 · 전투 화면): `Assets/Resources/SteamText/db_text.csv`에 유닛 · 적 · 유물 · 축복 · 속성 · 이벤트 · 키워드 · 스킬 이름과 설명, 전투 씬과 프리팹에 박힌 글자가 있다. `tools/steam_text_extract.py`가 원본 표와 프리팹에서 뽑고 이미 쓴 번역은 남긴다. **원본 표의 글자를 고치면 다시 돌린다**(스팀판은 이 표의 한국어를 보여 준다).
+- 끼우는 곳: `SteamTables.Apply`가 DB를 등록할 때와 언어를 바꿀 때 이름 · 설명을 바꿔 넣는다. 부르는 쪽 코드는 그대로다. 프리팹 글자는 그려질 때 원문을 찾아 바꾼다(영어일 때만). 전투 · 이벤트 코드의 문구는 `stage.클래스.번호` 키로 옮겼다.
+- 영어에서는 큰 수를 만 · 억 대신 K · M · B로 쓴다(`FloatUnit`). 유물 설명에서 글자 n을 줄바꿈으로 바꾸던 모바일 처리는 스팀판에서 뺐다(영어 단어가 잘렸다).
+- 화면 확인: `tools/editor_cmd.sh "run SteamEnglishCheck.Start"`(3판) · `StartSpace`(7판)가 영어로 자동 플레이하며 남은 한국어와 넘치는 글자를 `Temp/english/left.txt`에 적는다. 2026-12-10에 3판(끝까지, 웨이브 12에서 패배)과 7판(웨이브 9까지)에서 전투 중 남은 한국어 0.
+- 아직 한국어인 것: 그림에 그려진 글자("자동", "아티" 버튼), 스팀판에서 안 여는 모바일 화면의 코드 문자열(`tools/korean_strings.py`로 셈: 1,034개 → 698개).
 - 검사: `python tools/steam_text_check.py`(없는 키, 빠진 번역, `{0}` 자리, 화면 코드에 남은 한국어).
 
 ### 3-4 스팀 연동 (틀 ✅, Steamworks.NET 패키지는 아직 안 받음)
@@ -340,6 +344,31 @@
 ### 4-5 저작권 표기
 
 초안 `docs/steam/CREDITS.md`. "확인 필요" 항목은 준영 님 확인이 필요하다.
+
+### 4-6 ✅ 출시형 빌드 점검 (2026-12-10)
+
+- 만들기: `tools/editor_cmd.sh "run SteamBuildSettings.BuildRelease"`(`Builds/SteamRelease`, Development 끔). 이 빌드는 진짜 세이브를 쓴다. 점검용은 `BuildReleaseTest`(`Builds/SteamReleaseTest/NemoReleaseTest.exe`, 이름이 달라 세이브도 따로).
+- 점검: `NemoReleaseTest.exe -mute -selftest 1`(새 세이브 → 1판 → 로비 → 설정 변경 → 종료) 다음 `-mute -selftest 2`(재실행 → 진행 · 설정 확인 → 2판 입장). 결과는 `LocalLow/FlowDot/NemoReleaseTest/selftest.txt`. `-mute`는 모든 빌드에서 된다.
+- 결과: 792MB. 첫 화면 3.0초, 로비 6.4초(i7-10700K · RTX 3080). 1판 클리어, 훈장 40, 언어 · 음량 · 배속 · 흔들림 설정이 재실행 뒤에도 남음. 로그 파일이 실행마다 하나씩 생기고 "정상 종료"로 끝남.
+- 로그에 남은 예외 2종은 원본에도 있던 것이다: `DeckPowerChangeUI`(로비에 들어갈 때 1번), `NamoGunner.CreateAttObj`(거너의 총알로 적이 죽으면 타격 이펙트 자리를 못 찾음, 판마다 몇 번). 게임은 이어진다.
+- 배포본에 없어야 할 것: GoldenMaster fixture · 에디터 도구 · 개발용 시뮬레이션은 없음. 들어 있는 것: Zenject 예제 2.9MB, 안 쓰는 DLL(`MCPForUnity.Runtime`, `Unity.Recorder`, `Unity.MemoryProfiler`, `Unity.VisualScripting.*`) 약 1.2MB, `StreamingAssets/meta.mp4` · `meta-logo.png` 0.4MB, `Resources`의 `BillingMode.json` · `IAPProductCatalog.json`. 아직 안 뺐다.
+- 빌드 로그의 에러 44줄은 옛 씬에 남은 빠진 스크립트(`BackEndManager`, `PvpRankSystem` 등) 경고다. 빌드는 성공한다.
+
+#### 용량 목록 (빼지 않고 적기만 함, 원본 자산 합계 638MB)
+
+| 묶음 | 용량 |
+|---|---|
+| 모바일 로비 · 도감 · 튜토리얼 그림(`newmain` 49, `dogam` 20, `title` 13, `namo2.0` 7 …) | 99MB |
+| 글꼴(SDF 5장이 각 17MB) | 97MB |
+| 이벤트 그림(동산 · 어나더 · 봄 · 네모랜드 …) | 94MB |
+| 스토리 컷(`story`) | 94MB |
+| 탑 · 던전 · 어나더 스토리 · 도전 그림(`tower` 49) | 77MB |
+| 전투 · 공용 UI(씀) | 58MB |
+| 상점 · 뽑기 · 멤버십 · 오일맨 그림 | 53MB |
+| 공장 · 길드 · 마을 · 아레나 그림 | 35MB |
+| 그 밖 | 30MB |
+
+이벤트 · 스토리 · 탑 · 상점 · 공장 묶음만 약 353MB다. 대부분 옛 로비 씬(`LobbyScene_Lobby_back_back`)이 물고 있어서, 스팀 로비를 새 씬으로 떼어 내면 한꺼번에 빠진다. 파일별 목록은 빌드할 때마다 `Temp/release_assets.csv`에 남는다.
 
 ## 검증 환경
 

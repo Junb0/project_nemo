@@ -25,21 +25,21 @@ public class EventCreateHwache : StageEventObjUI
     [SerializeField] private TMP_Text yesButtonText;
     [SerializeField] private TMP_Text noButtonText;
 
-    private string[] foodTexts = new string[]
+    private string[] foodTexts => new string[]
     {
-        "파인애플",
-        "네모장미",
-        "정령의 이끼"
+        SteamText.T("stage.EventCreateHwache.1"),
+        SteamText.T("stage.EventCreateHwache.2"),
+        SteamText.T("stage.EventCreateHwache.3")
     };
-    private string[] drinkTexts = new string[]
+    private string[] drinkTexts => new string[]
     {
-        "미친 녹차",
-        "초강력 콜라"
+        SteamText.T("stage.EventCreateHwache.4"),
+        SteamText.T("stage.EventCreateHwache.5")
     };
-    private string[] eatTexts = new string[]
+    private string[] eatTexts => new string[]
     {
-        "가위 바위 보",
-        "다 같이"
+        SteamText.T("stage.EventCreateHwache.6"),
+        SteamText.T("stage.EventCreateHwache.7")
     };
     private int[] foodPower = new int[]
     {
@@ -127,9 +127,9 @@ public class EventCreateHwache : StageEventObjUI
     }
     public void EatUI()
     {
-        descText.text = "<b>"+foodTexts[resultValue.food] + "</b>와/과 <b>" + drinkTexts[resultValue.drink] + "</b>를 넣은 화채가 완성되었습니다! 어떻게 먹을까요?";
-        yesButtonText.text = "모든 네모 " + ((resultValue.drink == 0) ? "<sprite=3>생명력" : "<sprite=1>근력") + " +" + foodPower[resultValue.food]+"%";
-        noButtonText.text = "랜덤 네모 " + ((resultValue.drink == 0) ? "<sprite=3>생명력" : "<sprite=1>근력") + " +" + foodPower[resultValue.food] * 2 + "%";
+        descText.text = "<b>"+foodTexts[resultValue.food] + SteamText.T("stage.EventCreateHwache.8") + drinkTexts[resultValue.drink] + SteamText.T("stage.EventCreateHwache.9");
+        yesButtonText.text = SteamText.T("stage.EventCreateHwache.10") + ((resultValue.drink == 0) ? SteamText.T("stage.EventCreateHwache.11") : SteamText.T("stage.EventCreateHwache.12")) + " +" + foodPower[resultValue.food]+"%";
+        noButtonText.text = SteamText.T("stage.EventCreateHwache.13") + ((resultValue.drink == 0) ? SteamText.T("stage.EventCreateHwache.11") : SteamText.T("stage.EventCreateHwache.12")) + " +" + foodPower[resultValue.food] * 2 + "%";
         EatYesButton.onClick.RemoveAllListeners();
         EatYesButton.onClick.AddListener(() =>
         {
@@ -178,7 +178,7 @@ public class EventCreateHwache : StageEventObjUI
             plus = true
         });
         }
-        eventResultObj.Init("화채 만들기!", "만든 화채를 맛있게 먹었습니다!", true, resultList: resultList);
+        eventResultObj.Init(SteamText.T("stage.EventCreateHwache.14"), SteamText.T("stage.EventCreateHwache.15"), true, resultList: resultList);
     }
     /*
     public override void ResultUI()

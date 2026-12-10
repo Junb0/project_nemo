@@ -162,6 +162,7 @@ namespace BigNumber
             string[] units = { "", "만", "억", "조", "경" };
             int unitIndex = 0;
             float unitValue = 10000.0f;
+            if (SteamMode.Enabled && SteamText.Language != 0) { units = new[] { "", "K", "M", "B", "T" }; unitValue = 1000f; }
 
             while (value >= unitValue && unitIndex < units.Length - 1)
             {

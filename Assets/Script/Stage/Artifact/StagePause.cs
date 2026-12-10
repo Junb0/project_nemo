@@ -24,7 +24,7 @@ public class StagePause : MonoBehaviour
     }
     public void GameEnd()
     {
-        PopupAgent.ShowYesOrNo("종료하시겠습니까?",
+        PopupAgent.ShowYesOrNo(SteamText.T("stage.StagePause.1"),
             () =>
             {
                 if(NormalStageSystem.STAGE_TYPE == StageType.RANKPVP)
@@ -114,7 +114,7 @@ public class StagePause : MonoBehaviour
                 stageTimeManager.SetSpeed(2);
             else
             {
-                toastMessage.DoMessage("VIP 멤버십을 구매하시면 최대 배속을 이용할 수 있습니다.");
+                toastMessage.DoMessage(SteamText.T("stage.StagePause.2"));
                 stageTimeManager.SetSpeed(1);
             }
         }

@@ -33,7 +33,7 @@ public class StageTimerUI : MonoBehaviour
             stageTimerBossUI.FinTimer();
             gameObject.SetActive(false);
         }
-        secText.text = ((int)(timeLimit - time)).ToString() + "초";
+        secText.text = ((int)(timeLimit - time)).ToString() + SteamText.T("stage.StageTimerUI.1");
         timerImage.fillAmount = (timeLimit - time) / timeLimit;
 
 

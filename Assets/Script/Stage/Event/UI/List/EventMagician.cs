@@ -27,12 +27,12 @@ public class EventMagician : StageEventObjUI
             if (result.isSuccess)
             {
                 NemoStageStatGetter.SetArtifactMax(StageSeedSystem.RandomInt(0, NemoStageStatGetter.GetNemoCount()), 1, "Magician Event" + Random.Range(0f, 1f));
-                eventResultObj.Init("불완전한 마법진", "마법진의 지식을 습득하였습니다.(랜덤 유닛 아티팩트 슬롯 + 1)", true);
+                eventResultObj.Init(SteamText.T("stage.EventMagician.1"), SteamText.T("stage.EventMagician.2"), true);
             }
             else
             {
 
-                eventResultObj.Init("불완전한 마법진", "마법진을 밟자 강한 전기충격이 가해집니다.", false);
+                eventResultObj.Init(SteamText.T("stage.EventMagician.1"), SteamText.T("stage.EventMagician.3"), false);
 
             }
         }
@@ -58,7 +58,7 @@ public class EventMagician : StageEventObjUI
                     value = 50f,
                     plus = true,
                 });
-                eventResultObj.Init("불완전한 마법진", "마법진을 지우며 통찰력을 키웠습니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventMagician.1"), SteamText.T("stage.EventMagician.4"), true, resultList: resultList);
             }
             else
             {
@@ -71,7 +71,7 @@ public class EventMagician : StageEventObjUI
                     value = 0.05f,
                     plus = false
                 });
-                eventResultObj.Init("불완전한 마법진", "마법진이 폭발했습니다!", false, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventMagician.1"), SteamText.T("stage.EventMagician.5"), false, resultList: resultList);
 
             }
         }

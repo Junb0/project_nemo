@@ -37,7 +37,7 @@ public class EventDriftingCargoShip : StageEventObjUI
                     grade = grade
                 });
             }
-            eventResultObj.Init("표류하는 화물선", "나름의 수확이 있었습니다.", true, resultList: resultList);
+            eventResultObj.Init(SteamText.T("stage.EventDriftingCargoShip.1"), SteamText.T("stage.EventDriftingCargoShip.2"), true, resultList: resultList);
         }
     }
 

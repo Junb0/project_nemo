@@ -30,7 +30,7 @@ public class EventPlanColdWar : StageEventObjUI
                 id = 152
             });
 
-            eventResultObj.Init("방한대책 강구", "청력과 보온을 맞바꿨습니다.", true, resultList:resultList);
+            eventResultObj.Init(SteamText.T("stage.EventPlanColdWar.1"), SteamText.T("stage.EventPlanColdWar.2"), true, resultList:resultList);
         }
         else if (result.id == 1)
         {
@@ -42,7 +42,7 @@ public class EventPlanColdWar : StageEventObjUI
                 id = 151
             });
 
-                eventResultObj.Init("방한대책 강구", "손가락이 안락합니다.", false, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventPlanColdWar.1"), SteamText.T("stage.EventPlanColdWar.3"), false, resultList: resultList);
 
             }
         }

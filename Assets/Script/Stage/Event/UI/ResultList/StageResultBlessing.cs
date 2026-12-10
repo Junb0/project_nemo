@@ -31,6 +31,6 @@ public class StageResultBlessing : MonoBehaviour
         else text.text = "<color=white>"; 
         
         text.text += blessing.name + "</color>\n";
-        text.text += "획득";
+        text.text += SteamText.T("stage.StageResultArtifact.1");
     }
 }

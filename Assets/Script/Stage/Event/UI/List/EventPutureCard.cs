@@ -38,7 +38,7 @@ public class EventPutureCard : StageEventObjUI
                 plus = true
             });
 
-            eventResultObj.Init("점성술사", "태양의 카드를 집었습니다.", true, resultList: resultList);
+            eventResultObj.Init(SteamText.T("stage.EventPutureCard.1"), SteamText.T("stage.EventPutureCard.2"), true, resultList: resultList);
         }
         else if (result.id == 1)
         {
@@ -52,7 +52,7 @@ public class EventPutureCard : StageEventObjUI
                 plus = true
             });
 
-            eventResultObj.Init("점성술사", "달의 카드를 집었습니다.", true, resultList: resultList);
+            eventResultObj.Init(SteamText.T("stage.EventPutureCard.1"), SteamText.T("stage.EventPutureCard.3"), true, resultList: resultList);
         }
         else if (result.id == 2)
         {
@@ -70,7 +70,7 @@ public class EventPutureCard : StageEventObjUI
             {
                 id = blessing[StageSeedSystem.RandomInt(0, blessing.Length)].Id,
             });
-            eventResultObj.Init("점성술사", "축복의 카드를 집었습니다.", true , resultList: resultList);
+            eventResultObj.Init(SteamText.T("stage.EventPutureCard.1"), SteamText.T("stage.EventPutureCard.4"), true , resultList: resultList);
         }
     }
     /*

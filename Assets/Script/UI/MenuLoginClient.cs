@@ -78,11 +78,11 @@ public class MenuLoginClient : MonoBehaviour
 
         Application.targetFrameRate = 60;
 
-        loadingText.text = "초기화 중";
+        loadingText.text = SteamText.T("stage.MenuLoginClient.1");
 
         loginButton.gameObject.SetActive(false);
         questionButton.SetActive(false);
-        loadingText.text = "네모왕국에 오신걸 환영합니다.";
+        loadingText.text = SteamText.T("stage.MenuLoginClient.2");
 
         // 스팀판은 오프라인: 버전·서버 확인, 로그인, 닉네임 생성 없이 로컬 세이브로 바로 시작한다(docs/steam/PLAN.md 1-2).
         StartOffline();
@@ -93,11 +93,11 @@ public class MenuLoginClient : MonoBehaviour
         _isLogin = true;
         uuidText.text = "";
         loadingImage.SetActive(true);
-        loadingText.text = "고대병기가 주변의 정보를 수집하는중...";
+        loadingText.text = SteamText.T("stage.MenuLoginClient.3");
 
         playerDataManager.OnLoadFailed.Take(1).Subscribe(_ =>
         {
-            ShowErrorMessage("세이브 파일을 읽지 못했습니다.\n" + PlayerDataManager.SavePath, () =>
+            ShowErrorMessage(SteamText.T("stage.MenuLoginClient.4") + PlayerDataManager.SavePath, () =>
             {
                 Application.Quit();
             });
@@ -126,9 +126,9 @@ public class MenuLoginClient : MonoBehaviour
             bgmManager.Initialize();
             sfxManager.Initialize();
 
-            loadingText.text = "마법사가 궁수와 대련하는중...";
+            loadingText.text = SteamText.T("stage.MenuLoginClient.5");
             backEndTimer.StartRunning();
-            loadingText.text = "파이터의 왕국 입성!";
+            loadingText.text = SteamText.T("stage.MenuLoginClient.6");
             var asyncOperation = SceneManager.LoadSceneAsync(targetScene, LoadSceneMode.Additive);
 
             asyncOperation.completed += (operation) =>

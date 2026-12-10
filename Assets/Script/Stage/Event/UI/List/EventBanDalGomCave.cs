@@ -84,7 +84,7 @@ public class EventBanDalGomCave : StageEventObjUI
                     id = -1,
                     grade = 3
                 });
-            eventResultObj.Init("반달곰의 동굴", "반달곰들이 숨겨둔 보물을 발견하였습니다.", true, resultList:resultList);
+            eventResultObj.Init(SteamText.T("stage.EventBanDalGomCave.1"), SteamText.T("stage.EventBanDalGomCave.2"), true, resultList:resultList);
         }
     }
     /*

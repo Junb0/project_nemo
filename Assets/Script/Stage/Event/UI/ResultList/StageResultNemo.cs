@@ -42,7 +42,7 @@ public class StageResultNemo : MonoBehaviour
         string text = "";
         if (data.isAll)
         {
-            text = "원정대 ";
+            text = SteamText.T("stage.StageResultNemo.1");
         }
         else
         {
@@ -53,19 +53,19 @@ public class StageResultNemo : MonoBehaviour
 
         if (data.type == StatType.Damage)
         {
-            text += "<sprite=0>공격력 ";
+            text += SteamText.T("stage.StageResultNemo.2");
         }
         else if (data.type == StatType.FinalDamage)
         {
-            text += "<sprite=1>근력 ";
+            text += SteamText.T("stage.StageResultNemo.3");
         }
         else if (data.type == StatType.Hp)
         {
-            text += "<sprite=2>체력 ";
+            text += SteamText.T("stage.StageResultNemo.4");
         }
         else if (data.type == StatType.FinalHp)
         {
-            text += "<sprite=3>생명력 ";
+            text += SteamText.T("stage.StageResultNemo.5");
         }
 
         if (data.type == StatType.FinalDamage || data.type == StatType.FinalHp)

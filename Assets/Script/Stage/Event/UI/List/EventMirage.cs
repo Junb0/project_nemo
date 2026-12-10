@@ -48,7 +48,7 @@ public class EventMirage: StageEventObjUI
                     plus = true,
                 });
 
-                eventResultObj.Init("신기루?", "사막의 오아시스라는 표현이 딱이군요.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventMirage.1"), SteamText.T("stage.EventMirage.2"), true, resultList: resultList);
             }
             else
             {
@@ -66,14 +66,14 @@ public class EventMirage: StageEventObjUI
                     plus = false,
                     pos = pos
                 });
-                eventResultObj.Init("신기루?", "분명 봤다니까요?! 아니 정말로요!", false, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventMirage.1"), SteamText.T("stage.EventMirage.3"), false, resultList: resultList);
             }
         }
         else if (result.id == 1)
         {
             if (result.isSuccess)
             {
-                eventResultObj.Init("신기루?", "기대를 하지 않으면 실망도 없는 법 입니다.", true);
+                eventResultObj.Init(SteamText.T("stage.EventMirage.1"), SteamText.T("stage.EventMirage.4"), true);
             }
         }
     }

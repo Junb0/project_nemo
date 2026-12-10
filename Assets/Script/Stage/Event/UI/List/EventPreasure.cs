@@ -58,14 +58,14 @@ public class EventPreasure : StageEventObjUI
                         level = 1
                     });
                 }
-                string desc = "보물이 빛이 나더니, 전설 아티팩트를 획득했습니다.";
-                if (bless&&!artifact) desc = "보물이 빛이 나더니, 속성을 획득했습니다.";
-                else if(bless&&artifact) desc = "보물이 빛이 나더니, 전설 아티팩트와 속성을 획득했습니다.";
-                eventResultObj.Init("보물의 힘", desc, true, resultList: resultList);
+                string desc = SteamText.T("stage.EventPreasure.1");
+                if (bless&&!artifact) desc = SteamText.T("stage.EventPreasure.2");
+                else if(bless&&artifact) desc = SteamText.T("stage.EventPreasure.3");
+                eventResultObj.Init(SteamText.T("stage.EventPreasure.4"), desc, true, resultList: resultList);
             }
             else
             {
-                eventResultObj.Init("보물의 힘", "보물은 빛날 듯 하더니, 꺼졌습니다.", false);
+                eventResultObj.Init(SteamText.T("stage.EventPreasure.4"), SteamText.T("stage.EventPreasure.5"), false);
 
             }
         }

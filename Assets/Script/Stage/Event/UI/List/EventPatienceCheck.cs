@@ -61,7 +61,7 @@ public class EventPatienceCheck : StageEventObjUI
                     id = artifactId[1]
                 });
                 StageSpecialStat.eventPatienceCount = 2;
-                eventResultObj.Init("인내의 감독관", "선물을 받아들입니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventPatienceCheck.1"), SteamText.T("stage.EventPatienceCheck.2"), true, resultList: resultList);
             }
         }
 

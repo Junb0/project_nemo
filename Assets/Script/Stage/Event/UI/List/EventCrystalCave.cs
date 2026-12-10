@@ -35,11 +35,11 @@ public class EventCrystalCave : StageEventObjUI
                     value = 150,
                     plus = true
                 });
-                eventResultObj.Init("수정 동굴", "모든 결정을 모으자 강력한 힘이 감돕니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventCrystalCave.1"), SteamText.T("stage.EventCrystalCave.2"), true, resultList: resultList);
             }
             else
             {
-                eventResultObj.Init("수정 동굴", "모든 결정을 모으자 먼지가 되어 사라졌습니다..", false);
+                eventResultObj.Init(SteamText.T("stage.EventCrystalCave.1"), SteamText.T("stage.EventCrystalCave.3"), false);
 
             }
         }
@@ -58,7 +58,7 @@ public class EventCrystalCave : StageEventObjUI
                     plus = true,
                     pos = pos
                 });
-                eventResultObj.Init("수정 동굴", "결정의 힘을 습득하였습니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventCrystalCave.1"), SteamText.T("stage.EventCrystalCave.4"), true, resultList: resultList);
         }
     }
     /*

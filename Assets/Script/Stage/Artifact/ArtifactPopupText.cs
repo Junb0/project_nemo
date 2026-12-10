@@ -99,7 +99,7 @@ public class ArtifactPopupText : MonoBehaviour
     public string SetDescription(string description)
     {
         KeywordInfoDB keywordInfoDB = DatabaseCenter.Get<KeywordInfoDB>();
-        description = description.Replace("n", "\n");
+        if (!SteamMode.Enabled) description = description.Replace("n", "\n");
         description = Regex.Replace(description, @"\[(\d+),([^\]]+)\]", match =>
         {
             KeywordInfoDB.Keyword key = keywordInfoDB.GetKeyword(int.Parse(match.Groups[1].Value));
@@ -133,8 +133,8 @@ public class ArtifactPopupText : MonoBehaviour
 
     public void SoldOut()
     {
-        artifactDescription.text = "판매완료";
-        artifactName.text = "판매완료";
+        artifactDescription.text = SteamText.T("stage.ArtifactPopupText.1");
+        artifactName.text = SteamText.T("stage.ArtifactPopupText.1");
     }
 
     private void SetSprite(int artifactGrade, EnchantType enchantType)

@@ -58,7 +58,7 @@ public class EventSummerGift : StageEventObjUI
         {
             arr[i] = DatabaseCenter.Get<ArtifactInfoDB>().GetArtifactsToGrade(i);
         }
-        reloadText.text = $"남은 재설정 횟수: ({reloadCount}/5)";
+        reloadText.text = SteamText.T("stage.EventOilManGift.1", reloadCount);
         for (int i = 0; i < 3; i++)
         {
             int tier = 1;
@@ -85,7 +85,7 @@ public class EventSummerGift : StageEventObjUI
                 if (reloadCount > 0)
                 {
                     reloadCount--;
-                    reloadText.text = $"남은 재설정 횟수: ({reloadCount}/5)";
+                    reloadText.text = SteamText.T("stage.EventOilManGift.1", reloadCount);
                     int tier = 1;
                     int r = StageSeedSystem.RandomInt(0, 100);
                     {
@@ -134,7 +134,7 @@ public class EventSummerGift : StageEventObjUI
             id = artifactIds[2]
         });
             
-        eventResultObj.Init("여름 맞이 선물 증정", "여름 선물을 잔뜩 받았습니다!", true, resultList: resultList);
+        eventResultObj.Init(SteamText.T("stage.EventSummerGift.1"), SteamText.T("stage.EventSummerGift.2"), true, resultList: resultList);
     }
     /*
     public override void ResultUI()

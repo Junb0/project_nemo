@@ -118,7 +118,7 @@ public class StageRewardArtifact : MonoBehaviour, IStageReward, IStageRewardButt
 
         
 
-        explainText.text = "아티팩트를 선택해 주세요";
+        explainText.text = SteamText.T("stage.StageRewardArtifact.1");
 
         reloadButton.Init(stageRewardUI, "start_reload_artifact");
         SetArtifact(id);
@@ -186,7 +186,7 @@ public class StageRewardArtifact : MonoBehaviour, IStageReward, IStageRewardButt
         }
         selectPos = id;
 
-        explainText.text = "아티팩트를 착용할 네모를 선택해 주세요";
+        explainText.text = SteamText.T("stage.StageRewardArtifact.2");
 
         StageSelectUnitUI.Instance.SelectUnitArtifact(artifactId[selectPos].id);
         StageSelectUnitUI.Instance.OnClickSubject.Subscribe(_ =>

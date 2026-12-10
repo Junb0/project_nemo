@@ -41,7 +41,7 @@ public class StageSkillTextPopup : MonoBehaviour
         Sprite sprite = AddressableLoader.GetSprite(string.Format("Skill/{0}/{1}", nemoId, skillIndex));
         skillNameText.text = skillName;
         effectText.text = text;
-        skillCoolText.text = (cooltext=="99999"?"-":cooltext) + "초";
+        skillCoolText.text = (cooltext=="99999"?"-":cooltext) + SteamText.T("stage.StageTimerUI.1");
         skillIcon.sprite = sprite;
     }
 

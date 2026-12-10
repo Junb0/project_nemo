@@ -61,7 +61,7 @@ public class EventBlazingStarSystem : StageEventObjUI
             {
                 id = GetRandomFireArtifactId()
             });
-            eventResultObj.Init("이글이글 항성계", "환상적으로 따뜻하군요.", true, resultList: resultList);
+            eventResultObj.Init(SteamText.T("stage.EventBlazingStarSystem.1"), SteamText.T("stage.EventBlazingStarSystem.2"), true, resultList: resultList);
         }
         else if (result.id == 1)
         {
@@ -76,11 +76,11 @@ public class EventBlazingStarSystem : StageEventObjUI
                 {
                     id = GetRandomFireArtifactId()
                 });
-                eventResultObj.Init("이글이글 항성계", "쌍불입니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventBlazingStarSystem.1"), SteamText.T("stage.EventBlazingStarSystem.3"), true, resultList: resultList);
             }
             else
             {
-                eventResultObj.Init("이글이글 항성계", "너무 뜨거워 물러났습니다..", false);
+                eventResultObj.Init(SteamText.T("stage.EventBlazingStarSystem.1"), SteamText.T("stage.EventBlazingStarSystem.4"), false);
             }
         }
     }

@@ -45,7 +45,7 @@ public class EventRoseGarden : StageEventObjUI
                 plus = true
             });
 
-            eventResultObj.Init("장미 화원", "달콤한 향기가 네모들을 감쌉니다.", true, resultList:resultList);
+            eventResultObj.Init(SteamText.T("stage.EventRoseGarden.1"), SteamText.T("stage.EventRoseGarden.2"), true, resultList:resultList);
         }
         else if (result.id == 1)
         {
@@ -68,7 +68,7 @@ public class EventRoseGarden : StageEventObjUI
                     value = 100,
                     plus = true
                 });
-                eventResultObj.Init("장미 화원", "가장 아름다운 꽃을 획득하였습니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventRoseGarden.1"), SteamText.T("stage.EventRoseGarden.3"), true, resultList: resultList);
             }
             else
             {
@@ -85,7 +85,7 @@ public class EventRoseGarden : StageEventObjUI
                     plus = false,
                     pos = pos
                 });
-                eventResultObj.Init("장미 화원", "꽃을 꺾으려 하자 끔찍한 비명소리가 들립니다..", false, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventRoseGarden.1"), SteamText.T("stage.EventRoseGarden.4"), false, resultList: resultList);
 
             }
         }
