@@ -13,6 +13,17 @@ public static class SteamMedals
     public static float RunBattleBonus;   // 축복 107: +0.3씩
     private static float runPending;      // 아직 지급 안 한 소수점
     public static int RunEarned { get; private set; }
+    /// <summary>이 판에서 실제로 지급한 훈장. 저장 뒤에 벌고 끈 판을 이어 하면 RunEarned가 따라잡을 때까지 더 주지 않는다.</summary>
+    public static int Paid { get; private set; }
+    public static float Pending => runPending;
+
+    public static void LoadRun(float bonus, float pending, int earned, int paid)
+    {
+        RunBattleBonus = bonus;
+        runPending = pending;
+        RunEarned = earned;
+        Paid = paid;
+    }
 
     private static float LabBonus => SteamLab.Value(OutGameValueDatabase.OutGameValueType.AddGold) / 100f;
 
@@ -21,13 +32,14 @@ public static class SteamMedals
         RunBattleBonus = 0;
         runPending = 0;
         RunEarned = 0;
+        Paid = 0;
     }
 
     /// <summary>판을 시작할 때 부른다(SteamCampaign.OnStageStart). 웨이브 통과 · 보스 처치 · 판 클리어를 세어 지급한다.</summary>
     public static void Track(NormalStageSystem stage, int runNo)
     {
         BeginRun();
-        int credited = 0;
+        int credited = stage.ActIndex; // 이어 하는 판이면 이미 준 웨이브 다음부터
         stage.OnStartWaveFrontSubject.Subscribe(_ =>
         {
             int passed = System.Math.Min(stage.ActIndex, stage.GetActCount());
@@ -48,17 +60,21 @@ public static class SteamMedals
     }
 
     /// <summary>유물 도감 10종마다(SteamMeta.RecordArtifact). 판 밖 보상이라 훈장 배율(107)은 안 붙고 연구소 +10%만 붙는다.</summary>
-    public static void GrantCodex(int amount) => Grant(amount, battle: false);
+    public static void GrantCodex(int amount) => Grant(amount, battle: false, permanent: true);
 
     public static void GrantGoldBlessing(int tier) => Grant(GOLD_BLESSING[tier], battle: false);
 
-    private static void Grant(int amount, bool battle)
+    private static void Grant(int amount, bool battle, bool permanent = false)
     {
+        if (SteamResume.Restoring) return;
         float value = amount * (1 + LabBonus + (battle ? RunBattleBonus : 0)) + runPending;
         int whole = (int)value;
         runPending = value - whole;
         if (whole <= 0) return;
         RunEarned += whole;
-        DatabaseCenter.Get<SteamMetaDB>().AddMedals(whole);
+        int pay = System.Math.Max(0, permanent ? whole : RunEarned - Paid);
+        Paid += pay;
+        DatabaseCenter.Get<SteamMetaDB>().AddMedals(pay);
+        SteamResume.OnMedalPaid(whole, Paid, permanent);
     }
 }

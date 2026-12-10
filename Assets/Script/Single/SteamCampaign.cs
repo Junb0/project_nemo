@@ -105,7 +105,7 @@ public static class SteamCampaign
     {
         int no = SteamDevRun.CurrentRunNo;
         if (no <= 0) return;
-        if (SteamMode.Enabled) { SteamMedals.Track(stage, no); SteamMetrics.BeginRun(stage, no); SteamMission.BeginRun(stage, battle); }
+        if (SteamMode.Enabled) { SteamResume.BeginRun(); SteamMedals.Track(stage, no); SteamMetrics.BeginRun(stage, no); SteamMission.BeginRun(stage, battle); }
         stage.OnEndStageSubject.Take(1).Subscribe(_ =>
         {
             bool cleared = stage.ActIndex >= stage.GetActCount();
@@ -122,6 +122,7 @@ public static class SteamCampaign
             if (campaign) db.Record(no, cleared, Math.Min(stage.ActIndex, stage.GetActCount()));
             if (!SteamMode.Enabled) return;
             SteamMission.EndRun(stage, no, cleared);
+            SteamResume.Clear();
             SteamMetrics.EndRun(cleared ? "clear" : "wipe");
             if (!first) return;
             foreach (int id in Get(no).unlockUnits) SteamMetrics.Unlock("unit", id);

@@ -47,7 +47,7 @@ public static class SteamMission
     {
         dailySeed = 0;
         if (Current != Mode.Daily) return;
-        dailySeed = Today;
+        dailySeed = SteamResume.Pending ? SteamResume.Saved.initSeed : Today; // 날이 바뀐 뒤 이어 해도 그날 판
         StageSeedSystem.SetSeed(dailySeed, 0);
     }
 
@@ -134,6 +134,11 @@ public static class SteamMission
     private static int bossKills, deckDeaths;
     private static bool revived, manySummons;
     public static float FightSec => fightSec;
+
+    /// <summary>이어하기(SteamResume)가 저장하는 판 진행 숫자.</summary>
+    public class Counters { public float fightSec; public int bossKills, deckDeaths; public bool revived, manySummons; }
+    public static Counters SaveRun() => new Counters { fightSec = fightSec, bossKills = bossKills, deckDeaths = deckDeaths, revived = revived, manySummons = manySummons };
+    public static void LoadRun(Counters c) { fightSec = c.fightSec; bossKills = c.bossKills; deckDeaths = c.deckDeaths; revived = c.revived; manySummons = c.manySummons; }
     public static int BossKills => bossKills;
 
     /// <summary>판 시작(SteamCampaign.OnStageStart).</summary>

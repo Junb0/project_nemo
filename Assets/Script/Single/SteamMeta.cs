@@ -126,6 +126,7 @@ public class SteamMetaDB : Database
     }
     public int EventSuccess => saveData.eventSuccess;
     public void AddEventSuccess() => saveData.eventSuccess++;
+    public void SetEventSuccess(int count) => saveData.eventSuccess = count; // 이어하기: 저장 뒤의 이벤트는 다시 한다
 
     public int BestGrade { get { int best = 0; foreach (int g in saveData.runGrades.Values) best = Math.Max(best, g); return best; } }
     public int RunGrade(int run) => saveData.runGrades.TryGetValue(run, out int g) ? g : 0;

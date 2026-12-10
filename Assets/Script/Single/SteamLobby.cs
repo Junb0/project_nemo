@@ -108,9 +108,58 @@ public class SteamLobby : MonoBehaviour
         RefreshTop();
     }
 
+    // ---------- 이어하기 ----------
+    private RectTransform resumeBox;
+    public bool ResumeShown => resumeBox != null;
+
+    /// <summary>하던 판이 있으면 로비 위에 띄운다. 이어 하거나 포기해야 닫힌다.</summary>
+    private void ShowResume()
+    {
+        if (resumeBox != null) DestroyImmediate(resumeBox.gameObject);
+        resumeBox = null;
+        var s = SteamResume.Saved;
+        if (s == null) return;
+        resumeBox = SteamUi.Fill(root, "Resume");
+        SteamUi.Image(resumeBox, new Color(0, 0, 0, 0.8f));
+        var box = SteamUi.Box(resumeBox, "Box", 510, 250, 900, 560);
+        SteamUi.Image(box, SteamUi.Panel);
+        SteamUi.Text(SteamUi.Box(box, "Title", 0, 36, 900, 70), T("resume.title"), 48);
+        var run = SteamCampaign.Get(s.runNo);
+        var mode = (SteamMission.Mode)s.mode;
+        string name = mode == SteamMission.Mode.Endless ? T("mode.endless") : mode == SteamMission.Mode.BossRush ? T("mode.boss_rush") : mode == SteamMission.Mode.Daily ? T("mode.daily", s.runNo) : T("deck.title", s.runNo, run.RegionName);
+        if (s.grade > 0) name += " · " + T("lobby.grade", s.grade);
+        SteamUi.Text(SteamUi.Box(box, "Run", 30, 120, 840, 56), name, 38, color: new Color(1f, 0.88f, 0.45f)).Fit();
+        SteamUi.Text(SteamUi.Box(box, "Wave", 30, 178, 840, 50), T("resume.wave", s.act + 1), 32);
+        float x = (900 - s.deck.Count * 130 + 20) / 2f;
+        for (int i = 0; i < s.deck.Count; i++) SteamUi.UnitIcon(box, s.deck[i].id, x + i * 130, 245, 110);
+        bool sure = false;
+        Button give = null;
+        give = SteamUi.Button(box, T("resume.give_up"), 60, 410, 370, 100, () =>
+        {
+            if (sure) { GiveUpResume(); return; }
+            sure = true; // 지워지면 되돌릴 수 없어서 한 번 더 묻는다
+            give.GetComponentInChildren<TMP_Text>().text = T("resume.give_up_sure");
+        }, size: 34);
+        SteamUi.Button(box, T("resume.go"), 470, 410, 370, 100, Resume, green: true, size: 44);
+    }
+
+    public void Resume()
+    {
+        var run = SteamCampaign.Get(SteamResume.Saved.runNo);
+        SteamResume.Prepare();
+        Load(run);
+    }
+
+    public void GiveUpResume()
+    {
+        SteamResume.Clear();
+        ShowMap();
+    }
+
     // ---------- 지역 지도 ----------
     public void ShowMap()
     {
+        ShowResume();
         Open("map");
         var db = DatabaseCenter.Get<SteamCampaignDB>();
         var meta = DatabaseCenter.Get<SteamMetaDB>();
@@ -318,6 +367,11 @@ public class SteamLobby : MonoBehaviour
         if (run == null || deckPick.Count == 0) return;
         var deckDb = DatabaseCenter.Get<UserDeckDB>();
         deckDb.ApplyDeck(deckDb.GetCurrentStageDeckType(), deckPick);
+        Load(run);
+    }
+
+    private void Load(SteamCampaign.Run run)
+    {
         SteamDevRun.Selected = SteamCampaign.FileName(run.no);
         var loading = FindFirstObjectByType<SceneLoadingSystem>();
         if (loading == null) { Debug.LogError("[SteamLobby] 씬 전환 담당이 없습니다."); return; }

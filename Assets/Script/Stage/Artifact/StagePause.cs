@@ -43,6 +43,7 @@ public class StagePause : MonoBehaviour
                 Timer.StopAll();
                 StageProgressDB stageProgressDB = DatabaseCenter.Get<StageProgressDB>();
                 stageProgressDB.Reset();
+                SteamResume.Clear();
                 SceneManager.UnloadSceneAsync(3);
                 SceneManager.LoadScene(2, LoadSceneMode.Additive);
             },

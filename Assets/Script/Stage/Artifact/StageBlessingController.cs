@@ -113,6 +113,7 @@ public class StageBlessingController : MonoBehaviour
         if (AbsoluteBlessing != -1) id = AbsoluteBlessing;
         if (stageBlessing.ContainsKey(id))
         {
+            if (!SteamResume.Record(SteamResume.Act.Blessing, id)) return;
             stageBlessing[id].DoBlessing();
             SelectBlendingList.Add(id);
             OnChangeBlessing.OnNext(SelectBlendingList);
