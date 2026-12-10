@@ -125,7 +125,7 @@ public static class SteamRunPrototype
         string r = StartQueue(1);
         SessionState.SetBool(KEY_MENU, true);
         SessionState.SetInt(KEY_TOUR, 0);
-        secondRun = false; blessShot = false; labShot = false; labShotAt = 0; blessSeen = 0;
+        secondRun = false; blessShot = false; labShot = false; labShotAt = 0; blessSeen = 0; ctlStep = 0; ctlAt = 0;
         return r;
     }
     private static bool MenuMode => SessionState.GetBool(KEY_MENU, false);
@@ -145,7 +145,7 @@ public static class SteamRunPrototype
     }
 
     // 로비 둘러보기: 단계마다 1초 기다렸다 찍는다.
-    private static readonly string[] TOUR = { "map", "lab", "units", "codex", "deck", "enter" };
+    private static readonly string[] TOUR = { "map", "lab", "units", "codex", "deck", "drag1", "drag2", "drag3", "settings", "enter" };
     private static void MenuLobby()
     {
         var lobby = SteamLobby.Instance;
@@ -164,7 +164,10 @@ public static class SteamRunPrototype
                 case "units": lobby.ShowUnits(); break;
                 case "codex": lobby.ShowCodex(); break;
                 case "deck": lobby.ShowDeck(CurrentRun); break;
+                case "drag1": case "drag2": case "drag3": DragCheck(lobby, cur[4]); break;
+                case "settings": SteamSettings.Open(); break;
                 case "enter":
+                    SteamSettings.Close();
                     Log($"  로비 {CurrentRun}판 입장(덱 {string.Join(",", DeckNow())})");
                     lobby.Enter();
                     SetPhase(Phase.WaitStage);
@@ -175,6 +178,79 @@ public static class SteamRunPrototype
         SessionState.SetInt(KEY_TOUR, step + 1);
         SessionState.SetFloat(KEY_SETTLE, (float)EditorApplication.timeSinceStartup + 1.2f);
     }
+    // 드래그 배치: 실제 포인터 이벤트(끌기 시작 · 끌기 · 놓기)를 화면 좌표로 보내 본다.
+    private static void DragCheck(SteamLobby lobby, char step)
+    {
+        string Deck() => string.Join(" ", lobby.DeckPick.Select(d => $"{d.Key}({d.Value.x},{d.Value.y})"));
+        SteamDragUnit[] Units(bool onField) => lobby.GetComponentsInChildren<SteamDragUnit>().Where(u => (u.transform.parent == u.field) == onField).ToArray();
+        void Drop(SteamDragUnit u, Vector2 at) // at: 배치판 왼쪽 위 기준 비율
+        {
+            var c = new Vector3[4];
+            u.field.GetWorldCorners(c);
+            var e = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = u.transform.position };
+            UnityEngine.EventSystems.ExecuteEvents.Execute(u.gameObject, e, UnityEngine.EventSystems.ExecuteEvents.beginDragHandler);
+            e.position = new Vector2(Mathf.LerpUnclamped(c[0].x, c[2].x, at.x), Mathf.LerpUnclamped(c[1].y, c[0].y, at.y));
+            UnityEngine.EventSystems.ExecuteEvents.Execute(u.gameObject, e, UnityEngine.EventSystems.ExecuteEvents.dragHandler);
+            UnityEngine.EventSystems.ExecuteEvents.Execute(u.gameObject, e, UnityEngine.EventSystems.ExecuteEvents.endDragHandler);
+        }
+        if (step == '1')
+        {
+            Log("  드래그 전: " + Deck());
+            Drop(Units(true)[0], new Vector2(0.9f, 0.1f));
+            Log("  첫 유닛을 앞쪽 위(0.9, 0.1)로: " + Deck());
+        }
+        else if (step == '2')
+        {
+            Drop(Units(true)[1], new Vector2(1.4f, 0.5f));
+            Log("  둘째 유닛을 판 밖으로: " + Deck());
+        }
+        else
+        {
+            Drop(Units(false).First(u => !lobby.DeckPick.ContainsKey(int.Parse(u.name.Split(' ')[1]))), new Vector2(0.1f, 0.9f));
+            Log("  목록에서 뒤쪽 아래(0.1, 0.9)로: " + Deck());
+        }
+    }
+
+    // 판 안 단축키가 부르는 함수를 차례로 불러 본다(첫 판, 출발 선물 뒤). 키 입력 자체는 에디터에서 흉내 낼 수 없다.
+    private static int ctlStep;
+    private static double ctlAt;
+    private static bool ControlsCheck()
+    {
+        var keys = UnityEngine.Object.FindFirstObjectByType<SteamHotkeys>();
+        double now = EditorApplication.timeSinceStartup;
+        if (keys == null || now < ctlAt) return true;
+        ctlAt = now + 0.7;
+        switch (ctlStep)
+        {
+            case 0:
+                if (!giftShot || UnityEngine.Object.FindFirstObjectByType<SteamStartGift>(FindObjectsInactive.Include) != null) return false;
+                if (AutoSystem.IsAuto()) AutoSystem.GetAutoIngameSystem().OnOffAuto();
+                Time.timeScale = 1f;
+                Log("  배치: " + string.Join(" ", StageBinder.namoDeckCreate.DeckNamoList.Select(n => { var v = UnityEngine.Object.FindFirstObjectByType<CameraFocus>().GetComponent<Camera>().WorldToViewportPoint(n.transform.position); return $"({v.x:0.00},{1 - v.y:0.00})"; })) + " (화면 왼쪽 위 기준)");
+                break;
+            case 1:
+                int before = StageSpecialStat.adsCount;
+                if (!keys.Reroll()) { if (now - SessionState.GetFloat(KEY_START, 0) < 60) return true; Log("  R: 보상 창이 안 떠서 확인 못 함"); break; }
+                Log($"  R: 새로고침 횟수 {before} → {StageSpecialStat.adsCount}");
+                break;
+            case 2: keys.Speed(0); Log("  1: timeScale " + Time.timeScale); break;
+            case 3: keys.Speed(1); Log("  2: timeScale " + Time.timeScale); break;
+            case 4: keys.Speed(2); Log("  3: timeScale " + Time.timeScale); break;
+            case 5: keys.TogglePause(); Log("  Space: timeScale " + Time.timeScale); break;
+            case 6: Shot("pause.png"); break;
+            case 7: keys.TogglePause(); Log("  Space 다시: timeScale " + Time.timeScale); break;
+            case 8: keys.TogglePause(); break;
+            case 9: UnityEngine.Object.FindObjectsByType<PopupManagement>(FindObjectsSortMode.None).First(m => !m.IsNothingPopup()).ClosePopup(); break;
+            case 10: Log("  일시정지 창을 Esc로 닫은 뒤: timeScale " + Time.timeScale); break;
+            default:
+                if (!AutoSystem.IsAuto()) AutoSystem.GetAutoIngameSystem().OnOffAuto();
+                ctlStep = -1;
+                return false;
+        }
+        ctlStep++;
+        return true;
+    }
+
     private static System.Collections.Generic.IEnumerable<int> DeckNow()
     {
         var db = DatabaseCenter.Get<UserDeckDB>();
@@ -345,7 +421,7 @@ public static class SteamRunPrototype
         Application.logMessageReceived -= OnLog;
         Application.logMessageReceived += OnLog;
         stage.OnEndStageSubject.Subscribe(_ => ended = true);
-        if (!AutoSystem.IsAuto()) auto.OnOffAuto();
+        if (!AutoSystem.IsAuto()) AutoSystem.GetAutoIngameSystem().OnOffAuto();
         SessionState.SetFloat(KEY_START, (float)EditorApplication.timeSinceStartup);
         shotWave = -1;
         shotCount = 0;
@@ -360,7 +436,8 @@ public static class SteamRunPrototype
     private static void Playing()
     {
         if (!EditorApplication.isPlaying) { EndRun($"| {CurrentRun} | 플레이가 중간에 멈춤 | - | - | - |"); return; }
-        Time.timeScale = SessionState.GetBool(KEY_SHOTS, false) ? 1f : TIME_SCALE;
+        bool controls = MenuMode && !secondRun && ctlStep >= 0 && ControlsCheck();
+        if (!controls) Time.timeScale = SessionState.GetBool(KEY_SHOTS, false) ? 1f : TIME_SCALE;
         var stage = StageBinder.normalStageSystem;
         if (stage == null) return;
         if (stage.ActIndex != lastAct)

@@ -286,6 +286,16 @@ public class UserDeckDB : WritableDatabase
         PlaceDeck(deckType, deckData, nemos);
     }
 
+    /// <summary>정한 유닛 · 자리로 덱을 놓는다(스팀 로비 드래그 배치).</summary>
+    public void ApplyDeck(DeckType deckType, Dictionary<int, Vector2Int> positions)
+    {
+        DeckData deckData = saveData.deckDataDictionary[deckType];
+        deckData.nemoPosition.Clear();
+        foreach (var p in positions) deckData.nemoPosition.Add(p.Key, p.Value);
+        OnDeckDataChange.OnNext((deckType, 0));
+        SaveDataManager.Instance.Save();
+    }
+
     private void PlaceDeck(DeckType deckType, DeckData deckData, List<int> ownedNemos)
     {
 

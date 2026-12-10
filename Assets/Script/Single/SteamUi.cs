@@ -129,6 +129,14 @@ public static class SteamUi
 
     public static Sprite ArtifactSprite(int id) => AddressableLoader.GetSprite("Artifact/Sprite" + id);
 
+    /// <summary>유닛 그림. 원본 그림에 빈 곳이 넓어 상자보다 크게 그린다.</summary>
+    public static Image UnitIcon(Transform parent, int unitId, float x, float y, float size)
+    {
+        const float zoom = 2.6f;
+        var info = DatabaseCenter.Get<NemoInfoDatabase>().GetNemoInfo(unitId);
+        return Icon(parent, AddressableLoader.GetSprite(info.image), x - size * (zoom - 1) / 2, y - size * (zoom - 1) / 2, size * zoom);
+    }
+
     public static void Clear(Transform t)
     {
         for (int i = t.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(t.GetChild(i).gameObject);

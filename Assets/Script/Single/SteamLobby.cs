@@ -20,7 +20,9 @@ public class SteamLobby : MonoBehaviour
     private RectTransform root, content;
     private TextMeshProUGUI medalText, gradeText;
     private int deckRun;
-    private readonly List<int> deckPick = new List<int>();
+    private readonly Dictionary<int, Vector2Int> deckPick = new Dictionary<int, Vector2Int>(); // 유닛 id → 자리(덱 세이브 좌표)
+    private List<int> deckUnlocked = new List<int>();
+    public IReadOnlyDictionary<int, Vector2Int> DeckPick => deckPick;
     public string CurrentPanel { get; private set; } = "";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -70,12 +72,13 @@ public class SteamLobby : MonoBehaviour
         SteamUi.Text(title, "네모 원정대", 52, TextAlignmentOptions.Left);
         var medal = SteamUi.Box(bar, "Medals", 470, 15, 380, 80);
         medalText = SteamUi.Text(medal, "", 38, TextAlignmentOptions.Left, new Color(1f, 0.88f, 0.45f));
-        var grade = SteamUi.Box(bar, "Grade", 850, 15, 330, 80);
+        var grade = SteamUi.Box(bar, "Grade", 800, 15, 300, 80);
         gradeText = SteamUi.Text(grade, "", 30, TextAlignmentOptions.Left, new Color(0.75f, 0.85f, 1f));
-        SteamUi.Button(bar, "지도", 1190, 18, 160, 74, ShowMap);
-        SteamUi.Button(bar, "연구소", 1360, 18, 170, 74, ShowLab);
-        SteamUi.Button(bar, "유닛", 1540, 18, 160, 74, ShowUnits);
-        SteamUi.Button(bar, "유물 도감", 1710, 18, 190, 74, ShowCodex, size: 30);
+        SteamUi.Button(bar, "지도", 1110, 18, 140, 74, ShowMap);
+        SteamUi.Button(bar, "연구소", 1260, 18, 150, 74, ShowLab);
+        SteamUi.Button(bar, "유닛", 1420, 18, 140, 74, ShowUnits);
+        SteamUi.Button(bar, "유물 도감", 1570, 18, 180, 74, ShowCodex, size: 30);
+        SteamUi.Button(bar, "설정", 1760, 18, 140, 74, SteamSettings.Open);
     }
 
     private void RefreshTop()
@@ -131,66 +134,116 @@ public class SteamLobby : MonoBehaviour
     }
 
     // ---------- 덱 편성 ----------
+    // 왼쪽 배치판: 끌어서 자리를 옮기고 판 밖에 놓으면 뺀다. 오른쪽 목록: 누르면 넣고 빼고, 배치판으로 끌면 그 자리에 넣는다.
     public void ShowDeck(int runNo)
     {
         Open("deck");
         deckRun = runNo;
         var run = SteamCampaign.Get(runNo);
-        var unlocked = SteamCampaign.UnlockedUnits(DatabaseCenter.Get<SteamCampaignDB>());
+        deckUnlocked = SteamCampaign.UnlockedUnits(DatabaseCenter.Get<SteamCampaignDB>());
         deckPick.Clear();
         var deckDb = DatabaseCenter.Get<UserDeckDB>();
-        foreach (int id in deckDb.GetDeckData(deckDb.GetCurrentStageDeckType()).nemoPosition.Keys)
-            if (id != 0 && unlocked.Contains(id) && deckPick.Count < run.deckSlots) deckPick.Add(id);
-        foreach (int id in unlocked) if (deckPick.Count < run.deckSlots && !deckPick.Contains(id)) deckPick.Add(id);
-        DrawDeck(run, unlocked);
+        foreach (var d in deckDb.GetDeckData(deckDb.GetCurrentStageDeckType()).nemoPosition)
+            if (d.Key != 0 && deckUnlocked.Contains(d.Key) && deckPick.Count < run.deckSlots) deckPick[d.Key] = d.Value;
+        AutoPickDeck();
+        DrawDeck();
     }
 
-    private void DrawDeck(SteamCampaign.Run run, List<int> unlocked)
+    private void DrawDeck()
     {
+        var run = SteamCampaign.Get(deckRun);
         SteamUi.Clear(content);
-        var head = SteamUi.Box(content, "Head", 0, 20, 1920, 70);
-        SteamUi.Text(head, $"{run.no}판 · {run.region} — 덱 편성 {deckPick.Count} / {run.deckSlots}명", 40);
-        int cols = 8; float cw = 210, ch = 260, gap = 14;
-        float x0 = (1920 - (cols * cw + (cols - 1) * gap)) / 2f;
-        for (int i = 0; i < unlocked.Count; i++)
+        SteamUi.Text(SteamUi.Box(content, "Head", 0, 12, 1920, 60), $"{run.no}판 · {run.region} — 덱 편성 {deckPick.Count} / {run.deckSlots}명", 40);
+
+        const float size = 690, icon = 100;
+        var field = SteamUi.Box(content, "Field", 50, 90, size, size);
+        SteamUi.Image(field, SteamUi.Panel);
+        // 전장 카메라와 같은 쪽으로 눕힌 배경
+        var bg = SteamUi.Icon(field, AddressableLoader.Load<Sprite>("StageBackground/" + run.themeKey), 0, 0, size);
+        bg.preserveAspect = false;
+        bg.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+        bg.rectTransform.anchoredPosition = new Vector2(size / 2, -size / 2);
+        bg.transform.localRotation = Quaternion.Euler(0, 0, -SteamLandscape.ROLL);
+        SteamUi.Image(SteamUi.Box(field, "Front", size * 0.7f, 0, 3, size), new Color(1, 1, 1, 0.35f)).raycastTarget = false;
+        SteamUi.Text(SteamUi.Box(field, "Back label", 0, 6, size * 0.7f, 36), "뒤", 26, color: new Color(1, 1, 1, 0.8f));
+        SteamUi.Text(SteamUi.Box(field, "Front label", size * 0.7f, 6, size * 0.3f, 36), "앞 · 적 쪽 >", 26, color: new Color(1, 1, 1, 0.8f));
+        SteamUi.Text(SteamUi.Box(content, "Tip", 50, 90 + size + 4, size, 36), "끌어서 자리 옮기기 · 판 밖에 놓으면 빼기", 24, color: new Color(0.8f, 0.85f, 0.95f));
+
+        foreach (var d in deckPick)
         {
-            int id = unlocked[i];
-            bool on = deckPick.Contains(id);
-            var cell = UnitCell(content, id, x0 + (i % cols) * (cw + gap), 110 + (i / cols) * (ch + gap), cw, ch, on);
-            var b = cell.gameObject.AddComponent<Button>();
-            b.targetGraphic = cell.GetComponent<Image>();
-            b.onClick.AddListener(() =>
+            int id = d.Key;
+            var v = SteamDeckField.ToView(d.Value) * size;
+            var info = DatabaseCenter.Get<NemoInfoDatabase>().GetNemoInfo(id);
+            var unit = SteamUi.Box(field, "Field unit " + id, v.x - icon / 2, v.y - icon / 2, icon, icon);
+            SteamUi.Image(unit, new Color(0, 0, 0, 0.28f)); // 잡는 자리
+            var pic = SteamUi.UnitIcon(unit, id, 14, 2, icon - 28);
+            SteamUi.Text(SteamUi.Box(unit, "Name", -30, icon - 30, icon + 60, 30), info.name, 22);
+            MakeDraggable(unit.gameObject, field, pic.sprite, null, p =>
             {
-                if (deckPick.Contains(id)) deckPick.Remove(id);
-                else if (deckPick.Count < run.deckSlots) deckPick.Add(id);
-                DrawDeck(run, unlocked);
+                if (p == null) deckPick.Remove(id);
+                else MoveTo(id, SteamDeckField.ToSave(p.Value));
+                DrawDeck();
             });
         }
-        SteamUi.Button(content, "뒤로", 560, 830, 360, 110, ShowMap);
-        var enter = SteamUi.Button(content, "입장", 1000, 830, 360, 110, Enter, green: true, size: 44);
+
+        int cols = 8; float cw = 134, ch = 142, gap = 6, x0 = 790;
+        for (int i = 0; i < deckUnlocked.Count; i++)
+        {
+            int id = deckUnlocked[i];
+            bool on = deckPick.ContainsKey(id);
+            var info = DatabaseCenter.Get<NemoInfoDatabase>().GetNemoInfo(id);
+            var cell = SteamUi.Box(content, "Unit " + id, x0 + (i % cols) * (cw + gap), 90 + (i / cols) * (ch + gap), cw, ch);
+            SteamUi.Image(cell, Color.white, on ? SteamUi.Green : SteamUi.Blue);
+            var sprite = SteamUi.UnitIcon(cell, id, (cw - 60) / 2, 10, 60).sprite;
+            SteamUi.Text(SteamUi.Box(cell, "Name", 2, 74, cw - 4, 32), info.name, 22);
+            SteamUi.Text(SteamUi.Box(cell, "Mastery", 2, 106, cw - 4, 28), "숙련 " + SteamMeta.Mastery(id), 19, color: new Color(1f, 0.95f, 0.75f));
+            MakeDraggable(cell.gameObject, field, sprite, () => ToggleUnit(id), p =>
+            {
+                if (p == null) return;
+                if (!deckPick.ContainsKey(id) && deckPick.Count >= run.deckSlots) return;
+                MoveTo(id, SteamDeckField.ToSave(p.Value));
+                DrawDeck();
+            });
+        }
+        SteamUi.Button(content, "뒤로", 960, 850, 340, 100, ShowMap);
+        var enter = SteamUi.Button(content, "입장", 1340, 850, 340, 100, Enter, green: true, size: 44);
         enter.interactable = deckPick.Count > 0;
     }
 
-    private RectTransform UnitCell(Transform parent, int id, float x, float y, float w, float h, bool selected, bool locked = false, string lockText = null)
+    private void MakeDraggable(GameObject go, RectTransform field, Sprite sprite, System.Action onClick, System.Action<Vector2?> onDrop)
     {
-        var cell = SteamUi.Box(parent, "Unit " + id, x, y, w, h);
-        SteamUi.Image(cell, locked ? SteamUi.Locked : Color.white, locked ? null : (selected ? SteamUi.Green : SteamUi.Blue));
-        var info = DatabaseCenter.Get<NemoInfoDatabase>().GetNemoInfo(id);
-        var icon = SteamUi.Icon(cell, locked ? null : AddressableLoader.GetSprite(info.image), (w - 130) / 2, 14, 130);
-        var nm = SteamUi.Box(cell, "Name", 4, 148, w - 8, 44); SteamUi.Text(nm, locked ? "???" : info.name, 30);
-        int runs = DatabaseCenter.Get<SteamMetaDB>().GetUnitRuns(id);
-        int m = SteamMeta.Mastery(id);
-        string sub = locked ? lockText : m >= 3 ? $"숙련 3 (최대)" : $"숙련 {m} · {runs}/{SteamMeta.MASTERY_RUNS[m]}판";
-        var st = SteamUi.Box(cell, "Mastery", 4, 196, w - 8, 56); SteamUi.Text(st, sub, 24, color: new Color(1f, 0.95f, 0.75f));
-        return cell;
+        var drag = go.AddComponent<SteamDragUnit>();
+        drag.field = field; drag.layer = root; drag.sprite = sprite; drag.onClick = onClick; drag.onDrop = onDrop;
+    }
+
+    private void ToggleUnit(int id)
+    {
+        if (!deckPick.Remove(id) && deckPick.Count < SteamCampaign.Get(deckRun).deckSlots) deckPick[id] = SteamDeckField.DefaultSpot(deckPick, id);
+        DrawDeck();
+    }
+
+    /// <summary>다른 유닛과 겹치는 자리면 그 유닛과 자리를 바꾸고(새로 넣는 유닛이면 무시), 아니면 옮긴다.</summary>
+    public bool MoveTo(int id, Vector2Int p)
+    {
+        foreach (var d in deckPick)
+        {
+            if (d.Key == id || Vector2.Distance(d.Value, p) >= SteamDeckField.SPACING) continue;
+            if (!deckPick.TryGetValue(id, out var from)) return false;
+            p = d.Value;
+            deckPick[d.Key] = from;
+            deckPick[id] = p;
+            return true;
+        }
+        deckPick[id] = p;
+        return true;
     }
 
     public void AutoPickDeck()
     {
         var run = SteamCampaign.Get(deckRun);
         if (run == null) return;
-        var unlocked = SteamCampaign.UnlockedUnits(DatabaseCenter.Get<SteamCampaignDB>());
-        foreach (int id in unlocked) if (deckPick.Count < run.deckSlots && !deckPick.Contains(id)) deckPick.Add(id);
+        foreach (int id in deckUnlocked)
+            if (deckPick.Count < run.deckSlots && !deckPick.ContainsKey(id)) deckPick[id] = SteamDeckField.DefaultSpot(deckPick, id);
     }
 
     public void Enter()
@@ -198,7 +251,7 @@ public class SteamLobby : MonoBehaviour
         var run = SteamCampaign.Get(deckRun);
         if (run == null || deckPick.Count == 0) return;
         var deckDb = DatabaseCenter.Get<UserDeckDB>();
-        deckDb.ApplyDeck(deckDb.GetCurrentStageDeckType(), new List<int>(deckPick));
+        deckDb.ApplyDeck(deckDb.GetCurrentStageDeckType(), deckPick);
         SteamDevRun.Selected = SteamCampaign.FileName(run.no);
         var quick = FindFirstObjectByType<QuickWorldButton>(FindObjectsInactive.Include);
         if (quick == null) { Debug.LogError("[SteamLobby] 빠른 입장 버튼이 없습니다."); return; }
@@ -282,7 +335,7 @@ public class SteamLobby : MonoBehaviour
         var cell = SteamUi.Box(parent, "Unit " + id, x, y, w, h);
         SteamUi.Image(cell, locked ? SteamUi.Locked : Color.white, locked ? null : SteamUi.Blue);
         var info = DatabaseCenter.Get<NemoInfoDatabase>().GetNemoInfo(id);
-        SteamUi.Icon(cell, locked ? null : AddressableLoader.GetSprite(info.image), (w - 90) / 2, 10, 90);
+        if (locked) SteamUi.Icon(cell, null, (w - 80) / 2, 14, 80); else SteamUi.UnitIcon(cell, id, (w - 80) / 2, 14, 80);
         SteamUi.Text(SteamUi.Box(cell, "Name", 2, 102, w - 4, 40), locked ? "???" : info.name, 24);
         int m = SteamMeta.Mastery(id), runs = DatabaseCenter.Get<SteamMetaDB>().GetUnitRuns(id);
         string sub = locked ? lockText : m >= 3 ? "숙련 3" : $"숙련 {m} ({runs}/{SteamMeta.MASTERY_RUNS[m]})";
