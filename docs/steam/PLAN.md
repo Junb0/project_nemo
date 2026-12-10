@@ -353,8 +353,9 @@
 - 로그에 남은 예외 2종은 원본에도 있던 것이다: `DeckPowerChangeUI`(로비에 들어갈 때 1번), `NamoGunner.CreateAttObj`(거너의 총알로 적이 죽으면 타격 이펙트 자리를 못 찾음, 판마다 몇 번). 게임은 이어진다.
 - 배포본에 없어야 할 것: GoldenMaster fixture · 에디터 도구 · 개발용 시뮬레이션은 없음. 들어 있는 것: Zenject 예제 2.9MB, 안 쓰는 DLL(`MCPForUnity.Runtime`, `Unity.Recorder`, `Unity.MemoryProfiler`, `Unity.VisualScripting.*`) 약 1.2MB, `StreamingAssets/meta.mp4` · `meta-logo.png` 0.4MB, `Resources`의 `BillingMode.json` · `IAPProductCatalog.json`. 아직 안 뺐다.
 - 빌드 로그의 에러 44줄은 옛 씬에 남은 빠진 스크립트(`BackEndManager`, `PvpRankSystem` 등) 경고다. 빌드는 성공한다.
+- 위의 예외 2종과 "아직 안 뺐다"는 파일은 4-7에서 정리했다.
 
-#### 용량 목록 (빼지 않고 적기만 함, 원본 자산 합계 638MB)
+#### 용량 목록 (4-7에서 빼기 전, 원본 자산 합계 638MB)
 
 | 묶음 | 용량 |
 |---|---|
@@ -369,6 +370,15 @@
 | 그 밖 | 30MB |
 
 이벤트 · 스토리 · 탑 · 상점 · 공장 묶음만 약 353MB다. 대부분 옛 로비 씬(`LobbyScene_Lobby_back_back`)이 물고 있어서, 스팀 로비를 새 씬으로 떼어 내면 한꺼번에 빠진다. 파일별 목록은 빌드할 때마다 `Temp/release_assets.csv`에 남는다.
+
+### 4-7 ✅ 스팀 로비 씬 분리 · 군살 빼기 (2026-12-10)
+
+- **씬**: `Assets/Scenes/SteamLobby.unity`(카메라 · EventSystem뿐, 화면은 `SteamLobby`가 코드로 짠다). 씬은 번호로 부르므로 빌드할 때만 2번 자리를 모바일 로비 → 스팀 로비로 바꾼다(`SteamBuildSettings.BuildScenes`). **에디터의 씬 목록은 그대로**라 자동 검증 두 가지와 `SteamRunPrototype`은 계속 모바일 로비를 쓴다. 그래서 스팀 로비 씬은 빌드에서만 뜨고, 확인은 `BuildReleaseTest`로 한다.
+- **판 입장**: `SteamLobby.Enter`가 모바일 단추 · 정보 창을 거치지 않고 같은 값(판 종류 · 판 키 · 흐름 정보)을 바로 넣고 씬을 바꾼다. 에디터에서도 같은 길이다.
+- **게임 종료**: 설정 창에 "게임 종료"를 넣었다(로비에서만 보임). 전에는 모바일의 종료 확인 창이 스팀 로비 뒤에 가려져 게임 안에서 끌 방법이 없었다.
+- **이어하기 없음**: 모바일의 "하던 스테이지 이어하기" 창도 스팀 로비 뒤에 가려져 쓸 수 없었다. 새 씬에는 없다. 판 중간 저장이 필요하면 판 번호까지 저장하는 새 기능으로 만든다.
+- **뺀 것**: Zenject 예제 · 시험(`OptionalExtras/Editor/`로 옮김), `meta.mp4` · `meta-logo.png`(`Assets/Editor/Unused/`로 옮김), 개발 도구 DLL(`SkipDevAssemblies`가 출시 빌드에서만 거름).
+- **용량**: 출시용 빌드 792MB → **348MB**, 원본 자산 합계 638MB → 180MB. 남은 것 중 큰 것은 글꼴 96MB, 타이틀 그림 13MB다. 점검(`selftest` 1 · 2회차)은 통과했고 로그의 예외는 0건이다. Zenject 예제의 `Glow.mat`은 `RewardUI` 프리팹이 쓰고 있어 같이 들어간다(지우지 않는다).
 
 ## 검증 환경
 

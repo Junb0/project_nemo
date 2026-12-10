@@ -53,6 +53,34 @@ public static class SteamBuildSettings
         return msg;
     }
 
+    private const string MOBILE_LOBBY = "Assets/Scenes/LobbyScene_Lobby_back_back.unity", STEAM_LOBBY = "Assets/Scenes/SteamLobby.unity";
+
+    // 씬은 번호로 부르므로(2 = 로비) 같은 자리에서 모바일 로비만 스팀 로비로 바꾼다. 에디터의 씬 목록은 자동 검증이 쓰므로 그대로 둔다.
+    private static string[] BuildScenes()
+    {
+        var list = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
+        int i = System.Array.IndexOf(list, MOBILE_LOBBY);
+        if (i != 2 || !System.IO.File.Exists(STEAM_LOBBY)) throw new UnityEditor.Build.BuildFailedException("로비 씬이 2번이 아니거나 스팀 로비 씬이 없습니다.");
+        list[i] = STEAM_LOBBY;
+        return list;
+    }
+
+    /// <summary>스팀 로비 씬을 만든다(카메라 · EventSystem뿐, 화면은 SteamLobby가 코드로 짠다). 처음 한 번만 쓴다.</summary>
+    public static string MakeLobbyScene()
+    {
+        var scene = UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene, UnityEditor.SceneManagement.NewSceneMode.Additive);
+        var cam = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)) { tag = "MainCamera" };
+        var c = cam.GetComponent<Camera>();
+        c.clearFlags = CameraClearFlags.SolidColor;
+        c.backgroundColor = Color.black;
+        c.orthographic = true;
+        var es = new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem), typeof(UnityEngine.EventSystems.StandaloneInputModule));
+        foreach (var go in new[] { cam, es }) UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, scene);
+        bool ok = UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene, STEAM_LOBBY);
+        UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true);
+        return ok ? "만듦: " + STEAM_LOBBY : "error: 저장 실패";
+    }
+
     /// <summary>확인용 개발 빌드(Builds/SteamBench). 이름을 잠깐 NemoBench로 바꿔 세이브 · PlayerPrefs가 이 PC의 본 게임 것과 섞이지 않는다.</summary>
     [MenuItem("Tools/Steam/확인용 개발 빌드")]
     public static string BuildBench()
@@ -65,7 +93,7 @@ public static class SteamBuildSettings
             if (!string.IsNullOrEmpty(content.Error)) return "error: Addressables " + content.Error;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+                scenes = BuildScenes(),
                 locationPathName = "Builds/SteamBench/NemoBench.exe",
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.Development,
@@ -97,7 +125,7 @@ public static class SteamBuildSettings
             if (!string.IsNullOrEmpty(content.Error)) return "error: Addressables " + content.Error;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+                scenes = BuildScenes(),
                 locationPathName = path,
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.CleanBuildCache,
@@ -116,6 +144,16 @@ public static class SteamBuildSettings
             PlayerSettings.productName = name;
             AssetDatabase.SaveAssets();
         }
+    }
+
+    // 게임 코드가 부르지 않는 개발 도구 DLL은 출시 빌드에서 뺀다.
+    private class SkipDevAssemblies : UnityEditor.Build.IFilterBuildAssemblies
+    {
+        private static readonly string[] Skip = { "MCPForUnity", "Unity.Recorder", "Unity.MemoryProfiler", "Unity.VisualScripting" };
+        public int callbackOrder => 0;
+        public string[] OnFilterAssemblies(BuildOptions options, string[] assemblies) =>
+            (options & BuildOptions.Development) != 0 ? assemblies
+                : assemblies.Where(a => !Skip.Any(s => System.IO.Path.GetFileName(a).StartsWith(s))).ToArray();
     }
 
     // 개발 빌드는 스팀 밖에서 바로 켜도 붙도록 steam_appid.txt를 실행 파일 옆에 둔다. 출시 빌드에는 넣지 않는다(스팀이 번호를 준다).

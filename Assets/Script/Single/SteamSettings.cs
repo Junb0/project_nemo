@@ -68,6 +68,12 @@ public class SteamSettings : MonoBehaviour
         Opened = null;
     }
 
+    private static void Quit()
+    {
+        PlayerPrefs.Save();
+        Application.Quit();
+    }
+
     private void Update() { if (Input.GetKeyDown(KeyCode.Escape)) Close(); }
     private void OnDestroy() { if (Opened == this) Opened = null; }
 
@@ -104,7 +110,9 @@ public class SteamSettings : MonoBehaviour
         Row(root, ref y, T("settings.shake"), new[] { T("common.off"), T("common.on") }, Shake ? 1 : 0, i => Shake = i == 1);
 
         SteamUi.Text(SteamUi.Box(root, "Keys", 0, y + 6, 1920, 40), T("settings.keys"), 26, color: new Color(0.8f, 0.85f, 0.95f));
-        SteamUi.Button(root, T("common.close"), 780, 960, 360, 96, Close, green: true, size: 40);
+        bool inLobby = SteamLobby.Instance != null && SteamLobby.Instance.IsShown;
+        SteamUi.Button(root, T("common.close"), inLobby ? 580 : 780, 960, 360, 96, Close, green: true, size: 40);
+        if (inLobby) SteamUi.Button(root, T("settings.quit"), 980, 960, 360, 96, Quit, size: 40); // 세이브는 AppPauseCheck.OnApplicationQuit이 쓴다
     }
 
     private static void Volume(Transform root, ref float y, string label, float value, System.Action<float> set) =>

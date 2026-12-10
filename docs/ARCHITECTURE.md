@@ -37,7 +37,7 @@
 
 ## 1. 씬과 시작 흐름
 
-빌드 씬은 네 개뿐이다: 0 `LoginScene`, 1 `System`, 2 `LobbyScene_Lobby_back_back`(로비), 3 `StageTest`(모든 전투 모드 공용).
+빌드 씬은 네 개뿐이다: 0 `LoginScene`, 1 `System`, 2 로비, 3 `StageTest`(모든 전투 모드 공용). 2번은 에디터에서 `LobbyScene_Lobby_back_back`(모바일 로비, 자동 검증용), 빌드에서 `SteamLobby`다(`SteamBuildSettings.BuildScenes`가 바꿔 넣음).
 
 1. `LoginScene` → `MenuLoginClient.StartOffline`이 로컬 세이브를 읽는다(로그인 없음).
 2. `System` 씬을 Additive 로드. `SystemSceneInstaller`(Zenject)가 전역 시스템을 바인딩: `SaveDataManager`, `PlayerDataManager`, `BackEndManager`, `DatabaseLoader`, `IAPManager`, 각종 이벤트·상점·출석·멤버십 시스템 등.

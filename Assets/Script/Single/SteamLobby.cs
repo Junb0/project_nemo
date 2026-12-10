@@ -8,12 +8,13 @@ using UnityEngine.UI;
 using static SteamText;
 using UniRx;
 
-// 스팀판 로비(docs/steam/PLAN.md 2-10). 스팀 모드에서 모바일 로비 위를 덮는 1920×1080 메타 화면.
+// 스팀판 로비(docs/steam/PLAN.md 2-10 · 4-7). 1920×1080 메타 화면. 빌드는 스팀 전용 씬(SteamLobby.unity)에서, 에디터는 자동 검증이 쓰는 모바일 로비 위를 덮어 뜬다.
 // 지역 지도(5지역 9판) → 판 선택 → 덱 편성(칸 3 · 4 · 5, 잠긴 유닛 숨김) → 입장. 연구소(기존 연구소 화면 복제), 유닛 목록(해금 · 숙련), 유물 도감, 훈장 잔액.
-// 입장은 모바일 로비의 빠른 입장 버튼(QuickWorldButton → DisplayStageInformation.OnPlayStage)을 그대로 거친다.
+// 입장은 모바일 로비 물건을 쓰지 않고 바로 판 정보를 넣고 씬을 바꾼다(Enter).
 public class SteamLobby : MonoBehaviour
 {
-    public const string LOBBY_SCENE = "LobbyScene_Lobby_back_back";
+    public const string LOBBY_SCENE = "LobbyScene_Lobby_back_back"; // 모바일 로비(에디터 전용)
+    public const string STEAM_SCENE = "SteamLobby";                 // 빌드의 2번 씬(SteamBuildSettings.BuildScenes)
     private const string STAGE_SCENE = "StageTest";
 
     public static SteamLobby Instance { get; private set; }
@@ -35,7 +36,7 @@ public class SteamLobby : MonoBehaviour
 
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (!SteamMode.Enabled || scene.name != LOBBY_SCENE || Instance != null) return;
+        if (!SteamMode.Enabled || (scene.name != LOBBY_SCENE && scene.name != STEAM_SCENE) || Instance != null) return;
         var canvas = SteamUi.Canvas("SteamLobby", 200);
         SceneManager.MoveGameObjectToScene(canvas.gameObject, scene);
         canvas.gameObject.AddComponent<SteamLobby>();
@@ -47,6 +48,7 @@ public class SteamLobby : MonoBehaviour
     private IEnumerator Start()
     {
         yield return null; // 로비 DB · 글꼴이 준비된 다음
+        if (gameObject.scene.name == STEAM_SCENE) EventBroadcaster.Broadcast(new PlayBGM(1)); // 모바일 로비에서는 LobbySystem이 튼다
         root = SteamUi.Fill(transform, "Root");
         SteamUi.Image(root, SteamUi.Dim);
         BuildTopBar();
@@ -317,14 +319,20 @@ public class SteamLobby : MonoBehaviour
         var deckDb = DatabaseCenter.Get<UserDeckDB>();
         deckDb.ApplyDeck(deckDb.GetCurrentStageDeckType(), deckPick);
         SteamDevRun.Selected = SteamCampaign.FileName(run.no);
-        var quick = FindFirstObjectByType<QuickWorldButton>(FindObjectsInactive.Include);
-        if (quick == null) { Debug.LogError("[SteamLobby] 빠른 입장 버튼이 없습니다."); return; }
+        var loading = FindFirstObjectByType<SceneLoadingSystem>();
+        if (loading == null) { Debug.LogError("[SteamLobby] 씬 전환 담당이 없습니다."); return; }
         root.gameObject.SetActive(false);
-        quick.SetStage(run.enterWorld, 1);
-        quick.OnClick();
-        var info = FindFirstObjectByType<DisplayStageInformation>();
-        if (info == null) { Debug.LogError("[SteamLobby] 스테이지 정보 창이 안 열렸습니다."); root.gameObject.SetActive(true); return; }
-        info.OnPlayStage();
+        // 모바일의 QuickWorldButton.OnClick → DisplayStageInformation.OnPlayStage가 넣던 값과 같다(노멀 모드, 입장 비용 없음).
+        string key = run.enterWorld + "-1";
+        NormalStageSystem.STAGE_TYPE = StageType.STAGE;
+        NormalStageSystem.STAGE_KEY = key;
+        NormalStageSystem.stageInfo.isHardMode = false;
+        StageFlowController.SetStageKey(key, run.enterWorld, 1, key, new StageFlowData
+        {
+            stageInfoDatabase = DatabaseCenter.Get<StageInfoDatabase>(),
+            targetStageDB = DatabaseCenter.Get<StageDB>(),
+        });
+        loading.StartLoad(gameObject.scene.buildIndex, 3);
     }
 
     // ---------- 연구소 ----------
