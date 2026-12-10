@@ -18,8 +18,14 @@ public class SteamSettings : MonoBehaviour
     public static float Master
     {
         get => PlayerPrefs.GetFloat(MASTER, 1f);
-        set { PlayerPrefs.SetFloat(MASTER, value); AudioListener.volume = value; }
+        set { PlayerPrefs.SetFloat(MASTER, value); AudioListener.volume = Muted ? 0 : value; }
     }
+
+    /// <summary>`-mute`로 켜면 저장된 음량과 상관없이 소리를 내지 않는다(출시형 빌드 점검용, 저장값은 그대로).</summary>
+    public static readonly bool Muted = System.Environment.GetCommandLineArgs().Contains("-mute");
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void MuteOnStart() { if (Muted) AudioListener.volume = 0; }
 
     public static float DefaultSpeed
     {
@@ -43,7 +49,7 @@ public class SteamSettings : MonoBehaviour
     private static void ApplyOnStart()
     {
         if (!SteamMode.Enabled) return;
-        AudioListener.volume = Master;
+        AudioListener.volume = Muted ? 0 : Master;
         CartoonFX.CFXR_Effect.GlobalDisableCameraShake = !Shake;
     }
 

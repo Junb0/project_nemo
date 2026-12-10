@@ -79,6 +79,45 @@ public static class SteamBuildSettings
         }
     }
 
+    /// <summary>출시용 빌드(Builds/SteamRelease, Development 끔). 들어간 파일 목록은 Temp/release_assets.csv. 실행하면 이 PC의 진짜 세이브를 쓴다.</summary>
+    [MenuItem("Tools/Steam/출시용 빌드")]
+    public static string BuildRelease() => Release(PlayerSettings.productName, "Builds/SteamRelease/NemoExpedition.exe", null);
+
+    /// <summary>출시용과 설정이 같고 자동 점검(SteamSelfTest)만 더한 빌드. 세이브가 섞이지 않게 이름이 NemoReleaseTest다.</summary>
+    public static string BuildReleaseTest() => Release("NemoReleaseTest", "Builds/SteamReleaseTest/NemoReleaseTest.exe", new[] { "STEAM_SELFTEST" });
+
+    private static string Release(string product, string path, string[] defines)
+    {
+        string name = PlayerSettings.productName;
+        try
+        {
+            PlayerSettings.productName = product;
+            UnityEditor.AddressableAssets.Settings.ProjectConfigData.GenerateBuildLayout = true; // Library/com.unity.addressables/buildlayout.json
+            UnityEditor.AddressableAssets.Settings.AddressableAssetSettings.BuildPlayerContent(out var content);
+            if (!string.IsNullOrEmpty(content.Error)) return "error: Addressables " + content.Error;
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+                locationPathName = path,
+                target = BuildTarget.StandaloneWindows64,
+                options = BuildOptions.CleanBuildCache,
+                extraScriptingDefines = defines,
+            });
+            var lines = report.packedAssets.SelectMany(p => p.contents.Select(c => (p.shortPath, c.sourceAssetPath, c.type.Name, c.packedSize)))
+                .GroupBy(x => (x.shortPath, x.sourceAssetPath, x.Name)).Select(g => (g.Key, size: g.Sum(x => (long)x.packedSize))).OrderByDescending(x => x.size)
+                .Select(x => $"{x.size},{x.Key.Name},{x.Key.shortPath},\"{x.Key.sourceAssetPath}\"");
+            System.IO.File.WriteAllLines("Temp/release_assets.csv", new[] { "bytes,type,file,asset" }.Concat(lines));
+            string dir = System.IO.Path.GetDirectoryName(path);
+            foreach (var d in System.IO.Directory.GetDirectories(dir, "*DoNotShip")) System.IO.Directory.Delete(d, true); // 크래시 분석용, 배포하지 않는 폴더
+            return $"빌드 {report.summary.result}, 에러 {report.summary.totalErrors}, {report.summary.totalSize / 1048576}MB, {report.summary.totalTime.TotalSeconds:0}초";
+        }
+        finally
+        {
+            PlayerSettings.productName = name;
+            AssetDatabase.SaveAssets();
+        }
+    }
+
     // 개발 빌드는 스팀 밖에서 바로 켜도 붙도록 steam_appid.txt를 실행 파일 옆에 둔다. 출시 빌드에는 넣지 않는다(스팀이 번호를 준다).
     private class CopyAppId : UnityEditor.Build.IPostprocessBuildWithReport
     {
