@@ -117,8 +117,9 @@ public class StageEnemySpawner
         else
         {
 
-            nemoStatData.hp = nemoStatData.hpFactor * enemyStatDatabase.GetEnemyStat(NormalStageSystem.GetStageWorld(), NormalStageSystem.GetStageLevel()).hp * FinalHP;
-            nemoStatData.damage = nemoStatData.attFactor * enemyStatDatabase.GetEnemyStat(NormalStageSystem.GetStageWorld(), NormalStageSystem.GetStageLevel()).attack * FinalDamage;
+            EnemyStat enemyStat = SteamCampaign.CurrentEnemyStat() ?? enemyStatDatabase.GetEnemyStat(NormalStageSystem.GetStageWorld(), NormalStageSystem.GetStageLevel());
+            nemoStatData.hp = nemoStatData.hpFactor * enemyStat.hp * FinalHP;
+            nemoStatData.damage = nemoStatData.attFactor * enemyStat.attack * FinalDamage;
 
         }
         nemoStatData.size *= FinalSize;

@@ -21,6 +21,11 @@ public class SteamDevBench : MonoBehaviour
         DontDestroyOnLoad(new GameObject("SteamDevBench", typeof(SteamDevBench)));
     }
 
+    // 확인용 실행은 소리 없이
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void Mute() { if (Environment.GetCommandLineArgs().Contains("-steambench")) AudioListener.volume = 0; }
+    private void LateUpdate() => AudioListener.volume = 0;
+
     private static void Log(string s) => File.AppendAllText(Path_, s + "\n");
 
     private IEnumerator Start()

@@ -18,6 +18,7 @@ public static class SteamCampaign
         public int[] finalBosses;
         public int[] unlockUnits;   // 클리어하면 해금
         public int deckSlots;       // 이 판에서 쓰는 덱 칸
+        public float enemyHp, enemyAttack; // 적 기본 스탯(stage_enemy_stat.csv 대신). 웨이브 곡선 · 유닛 계수는 그대로 곱한다. docs/steam/PLAN.md 3-1
     }
 
     public static readonly int[] StartUnits = { 1001, 1002, 1003, 1004, 1006, 1024 }; // 파이터, 궁수, 마법사, 반달곰, 치유사, 거너
@@ -36,6 +37,17 @@ public static class SteamCampaign
     };
 
     public static Run Get(int no) => no >= 1 && no <= Runs.Length ? Runs[no - 1] : null;
+
+    private static readonly EnemyStat enemyStat = new EnemyStat();
+    /// <summary>캠페인 판이면 그 판의 적 기본 스탯, 아니면 null(모바일 표를 쓴다). StageEnemySpawner.</summary>
+    public static EnemyStat CurrentEnemyStat()
+    {
+        var run = SteamMode.Enabled ? Get(SteamDevRun.CurrentRunNo) : null;
+        if (run == null || run.enemyHp <= 0) return null;
+        enemyStat.hp = run.enemyHp;
+        enemyStat.attack = run.enemyAttack;
+        return enemyStat;
+    }
 
     public static string FileName(int no) => "steam_run_" + no;
 

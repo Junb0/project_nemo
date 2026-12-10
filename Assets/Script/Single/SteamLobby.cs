@@ -246,6 +246,13 @@ public class SteamLobby : MonoBehaviour
             if (deckPick.Count < run.deckSlots && !deckPick.ContainsKey(id)) deckPick[id] = SteamDeckField.DefaultSpot(deckPick, id);
     }
 
+    /// <summary>자동 측정용: 덱을 정해진 유닛으로 바꾼다(자리는 기본 자리).</summary>
+    public void SetDeckForTest(IEnumerable<int> ids)
+    {
+        deckPick.Clear();
+        foreach (int id in ids) deckPick[id] = SteamDeckField.DefaultSpot(deckPick, id);
+    }
+
     public void Enter()
     {
         var run = SteamCampaign.Get(deckRun);

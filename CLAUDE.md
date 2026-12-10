@@ -16,6 +16,8 @@
 - 빠른 확인은 EditMode 테스트(`Assets/Editor/Tests/`, Test Runner 또는 MCP `run_tests`)로 한다. 플레이 없이 1초 안에 끝난다: 세이브 스키마, 유물 등록 표, 배경 키, 세이브 왕복(fixture × `GoldenMaster/save_types.json`). 수치는 여전히 Golden Master 자동 검증으로 확인한다.
 - 플랫폼 분기(`#if UNITY_ANDROID`/`UNITY_IOS`) 코드를 바꾸면 에디터 컴파일로는 확인되지 않는다. `PlayerBuildInterface.CompilePlayerScripts`로 안드로이드 스크립트를 따로 컴파일해 본다. iOS는 `TestLimitPackage.cs`의 기존 에러 때문에 지금 컴파일되지 않는다.
 
+- **테스트는 늘 소리 없이 돌린다.** 에디터 자동 검증 · 자동 플레이는 `TestMute`가 Game 뷰 음소거를 켜고(끝나도 켜 둠), 확인용 빌드는 `-steambench` · `-steamsim`이 음량을 0으로 둔다. 새 테스트 도구도 소리를 끈 채 시작하게 만들고, 다른 방법으로 플레이하기 전에는 `tools/editor_cmd.sh "run TestMute.Mute"`를 먼저 부른다.
+
 ## 토큰을 아끼는 작업법
 
 - **먼저 지도를 본다.** 파일을 뒤지기 전에 `docs/ARCHITECTURE.md` 0장 표(어디에 무엇이 있나)와 `docs/DB_CATALOG.md`(DB별 테이블·세이브 키·의존·사용 횟수)에서 위치를 찾고, 그 파일만 연다. 콘텐츠 추가는 `docs/refactor/CONTENT_GUIDE.md`의 해당 장만 읽는다.

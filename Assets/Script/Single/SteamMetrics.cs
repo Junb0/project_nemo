@@ -34,6 +34,9 @@ public class SteamMetrics : MonoBehaviour
             build = Application.version;
             // 에디터에서 돌린 기록은 폴더를 나눠 테스터 기록과 섞이지 않게 한다.
             string dir = Path.Combine(Application.persistentDataPath, "metrics");
+#if DEVELOPMENT_BUILD && !UNITY_EDITOR
+            if (SteamDevSim.MetricsDir != null) dir = SteamDevSim.MetricsDir;
+#endif
             if (Application.isEditor) { dir = Path.Combine(dir, "editor"); build += "-editor"; }
             Directory.CreateDirectory(dir);
             FilePath = Path.Combine(dir, $"{DateTime.Now:yyyyMMdd_HHmmss}_{sessionId}.jsonl");

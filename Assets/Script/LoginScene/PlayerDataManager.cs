@@ -15,7 +15,11 @@ public class PlayerDataManager : IDisposable, ISaveDataSaver, ILauncherLoader
 {
     public const string SAVE_FILE_NAME = "save.json";
 
+#if DEVELOPMENT_BUILD && !UNITY_EDITOR
+    public static string SavePath => SteamDevSim.SavePath ?? Path.Combine(Application.persistentDataPath, SAVE_FILE_NAME);
+#else
     public static string SavePath => Path.Combine(Application.persistentDataPath, SAVE_FILE_NAME);
+#endif
     private static string BackupPath => SavePath + ".bak";
     private static string TempPath => SavePath + ".tmp";
 
