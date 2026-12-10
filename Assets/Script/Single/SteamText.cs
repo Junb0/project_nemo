@@ -21,7 +21,7 @@ public static class SteamText
     public static int Language
     {
         get => language >= 0 ? language : language = Mathf.Max(0, System.Array.IndexOf(Languages, PlayerPrefs.GetString(KEY_LANGUAGE, Languages[0])));
-        set { language = value; PlayerPrefs.SetString(KEY_LANGUAGE, Languages[value]); SteamTables.ApplyAll(); }
+        set { language = value; PlayerPrefs.SetString(KEY_LANGUAGE, Languages[value]); SteamTables.ApplyAll(); SteamSprites.Apply(); }
     }
 
     public static string T(string key)
