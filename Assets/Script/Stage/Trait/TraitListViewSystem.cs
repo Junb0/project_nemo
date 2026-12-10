@@ -28,6 +28,7 @@ public class TraitListViewSystem : MonoBehaviour
             Show(stageTrait);
         });
         Show(stageTraitController.StageTraits);
+        if (SteamMode.Enabled) SteamBattleLayout.EnlargePauseTraits(transform, traitSlots, traitDesc);
     }
     public void Show(Dictionary<int, StageTrait> stageTrait)
     {
@@ -86,7 +87,9 @@ public class TraitListViewSystem : MonoBehaviour
             {
                 traitDesc[i].color = Color.white;
             }
-            traitDesc[i].text = stageTraits[index].trait.levelDescription[i].Item2;;
+            if (SteamMode.Enabled) traitDesc[i].color = new Color(0.12f, 0.14f, 0.2f, stageTraits[index].level <= i ? 0.72f : 1f); // 밝은 칸이라 어두운 글자
+            traitDesc[i].text = stageTraits[index].trait.levelDescription[i].Item2;
+            if (SteamMode.Enabled) traitDesc[i].text = traitDesc[i].text.Replace("./", ". ");
         }
     }
 

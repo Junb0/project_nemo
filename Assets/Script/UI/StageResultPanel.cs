@@ -102,6 +102,7 @@ public class StageResultPanel : MonoBehaviour
             StopCoroutine(sequenceHandler);
         }
         sequenceHandler = StartCoroutine(CoroutineShowSequence());
+        if (SteamResult.ShouldShow) SteamResult.Show(this, resultFormat); // 스팀판: 이 창은 숨기고 판 번호 · 지역 · 훈장을 보여 준다
     }
 
     public void SetFormat(ResultFormat format)

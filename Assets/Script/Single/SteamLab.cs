@@ -61,7 +61,7 @@ public static class SteamLab
             case OutGameValueType.BlessingCountUp: return SteamText.T("lab.blessing", value);
             case OutGameValueType.ShopRefreshCount: return SteamText.T("lab.reroll", value);
             case OutGameValueType.DockBoxRarityUp: return SteamText.T("lab.gift", value);
-            default: return null;
+            default: return SteamText.Has("lab.stat." + type) ? SteamText.T("lab.stat." + type, value) : null;
         }
     }
 }

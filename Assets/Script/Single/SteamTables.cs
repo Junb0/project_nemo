@@ -23,6 +23,9 @@ public static class SteamTables
             case NemoInfoDatabase d:
                 foreach (int id in d.NemoInfoDataDic.Keys.ToList()) { var v = d.NemoInfoDataDic[id]; Set($"unit.{id}.name", s => v.name = s); d.NemoInfoDataDic[id] = v; }
                 break;
+            case LabTreeInfoDatabase d:
+                foreach (int id in d.GetLapTreeIds()) Set($"lab.node.{id}", s => d.GetLabTreeInfo(id).name = s);
+                break;
             case NemoNameDatabase d:
                 foreach (int id in d.NamoNameDic.Keys.ToList()) { Set($"unit.{id}.name", s => d.NamoNameDic[id] = s); Set($"enemy.{id}.name", s => d.NamoNameDic[id] = s); }
                 break;
@@ -92,14 +95,52 @@ public static class SteamTables
         string s = t.text;
         if (string.IsNullOrEmpty(s)) return;
         foreach (char c in s) if (c >= '가' && c <= '힣') { labels.Add(t); return; }
+        if (HasBrokenWord(t)) labels.Add(t);
     }
 
     private static void ReplaceLabels()
     {
-        if (labels.Count == 0) return;
-        var now = labels.ToArray();
-        labels.Clear();
-        foreach (var t in now)
-            if (t != null && SteamText.FromKorean(t.text) is string en) { t.text = en; t.ForceMeshUpdate(); }
+        // 바꾼 글자가 다시 OnText로 들어와 낱말이 잘렸는지 본다(두 번이면 끝난다)
+        for (int pass = 0; pass < 2 && labels.Count > 0; pass++)
+        {
+            var now = labels.ToArray();
+            labels.Clear();
+            foreach (var t in now)
+            {
+                if (t == null) continue;
+                if (SteamText.FromKorean(t.text) is string en) { t.text = en; t.ForceMeshUpdate(); }
+                else if (HasBrokenWord(t)) ShrinkToWords(t);
+            }
+        }
+    }
+
+    // 영어 낱말이 칸보다 길어 중간에서 줄이 바뀌었나("Rewar/ds").
+    private static bool HasBrokenWord(TMP_Text t)
+    {
+        var info = t.textInfo;
+        if (info == null || info.lineCount < 2) return false;
+        for (int i = 1; i < info.lineCount; i++)
+        {
+            int a = info.lineInfo[i - 1].lastCharacterIndex, b = info.lineInfo[i].firstCharacterIndex;
+            if (b == a + 1 && b < info.characterCount && IsLatin(info.characterInfo[a].character) && IsLatin(info.characterInfo[b].character)) return true;
+        }
+        return false;
+    }
+
+    private static bool IsLatin(char c) => (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+
+    // 가장 긴 낱말이 한 줄에 들어갈 때까지 글자를 줄인다(원래 크기의 절반까지).
+    private static void ShrinkToWords(TMP_Text t)
+    {
+        if (t.enableAutoSizing)
+        {
+            float min = t.fontSizeMax * 0.4f;
+            if (t.fontSizeMin <= min) return;
+            t.fontSizeMin = min;
+            t.ForceMeshUpdate();
+            return;
+        }
+        float full = t.fontSize;
+        while (HasBrokenWord(t) && t.fontSize > full * 0.5f) { t.fontSize *= 0.93f; t.ForceMeshUpdate(); }
     }
 }

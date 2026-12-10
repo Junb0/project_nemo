@@ -132,6 +132,10 @@ public class SteamSelfTest : MonoBehaviour
                 {
                     var keys = FindFirstObjectByType<SteamHotkeys>();
                     keys.TogglePause(); yield return new WaitForSecondsRealtime(1); yield return Snap("pause"); keys.TogglePause();
+                    // 부활 창은 지지 않으면 안 뜨므로 그림만 따로 띄운다
+                    var agent = FindFirstObjectByType<PopupAgent>();
+                    var popup = agent.PushPopup("Stage/StageRevivePopup").GetComponent<StageRevivePopup>();
+                    popup.Init(); yield return new WaitForSecondsRealtime(1); yield return Snap("revive"); agent.ClosePopup();
                 }
             }
             var revive = FindFirstObjectByType<StageRevivePopup>();

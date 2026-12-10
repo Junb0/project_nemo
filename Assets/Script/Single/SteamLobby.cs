@@ -19,7 +19,7 @@ public class SteamLobby : MonoBehaviour
 
     public static SteamLobby Instance { get; private set; }
 
-    private RectTransform root, content;
+    private RectTransform root, frame, content; // root = 화면 전체(바탕), frame = 가운데 1920×1080
     private TextMeshProUGUI medalText, gradeText;
     private int deckRun;
     private readonly Dictionary<int, Vector2Int> deckPick = new Dictionary<int, Vector2Int>(); // 유닛 id → 자리(덱 세이브 좌표)
@@ -51,8 +51,9 @@ public class SteamLobby : MonoBehaviour
         if (gameObject.scene.name == STEAM_SCENE) EventBroadcaster.Broadcast(new PlayBGM(1)); // 모바일 로비에서는 LobbySystem이 튼다
         root = SteamUi.Fill(transform, "Root");
         SteamUi.Image(root, SteamUi.Dim);
+        frame = SteamUi.Frame(root);
         BuildTopBar();
-        content = SteamUi.Rect(root, "Content", Vector2.zero, Vector2.one, new Vector2(0, 0), new Vector2(0, -110));
+        content = SteamUi.Rect(frame, "Content", Vector2.zero, Vector2.one, new Vector2(0, 0), new Vector2(0, -110));
         ShowMap();
     }
 
@@ -69,8 +70,8 @@ public class SteamLobby : MonoBehaviour
     // ---------- 위 막대 ----------
     private void BuildTopBar()
     {
-        var bar = SteamUi.Box(root, "TopBar", 0, 0, 1920, 110);
-        SteamUi.Image(bar, SteamUi.Panel);
+        var bar = SteamUi.Box(frame, "TopBar", 0, 0, 1920, 110);
+        SteamUi.Image(SteamUi.Rect(bar, "Back", Vector2.zero, Vector2.one, new Vector2(-2000, 0), new Vector2(2000, 2000)), SteamUi.Panel); // 화면 위 · 좌우 끝까지
         var title = SteamUi.Box(bar, "Title", 40, 15, 420, 80);
         SteamUi.Text(title, T("common.title"), 52, TextAlignmentOptions.Left).Fit();
         var medal = SteamUi.Box(bar, "Medals", 470, 15, 380, 80);
@@ -88,7 +89,7 @@ public class SteamLobby : MonoBehaviour
     public void Rebuild()
     {
         if (root == null) return;
-        DestroyImmediate(root.Find("TopBar").gameObject);
+        DestroyImmediate(frame.Find("TopBar").gameObject);
         BuildTopBar();
         ShowMap();
     }
@@ -121,13 +122,10 @@ public class SteamLobby : MonoBehaviour
         if (s == null) return;
         resumeBox = SteamUi.Fill(root, "Resume");
         SteamUi.Image(resumeBox, new Color(0, 0, 0, 0.8f));
-        var box = SteamUi.Box(resumeBox, "Box", 510, 250, 900, 560);
+        var box = SteamUi.Box(SteamUi.Frame(resumeBox), "Box", 510, 250, 900, 560);
         SteamUi.Image(box, SteamUi.Panel);
         SteamUi.Text(SteamUi.Box(box, "Title", 0, 36, 900, 70), T("resume.title"), 48);
-        var run = SteamCampaign.Get(s.runNo);
-        var mode = (SteamMission.Mode)s.mode;
-        string name = mode == SteamMission.Mode.Endless ? T("mode.endless") : mode == SteamMission.Mode.BossRush ? T("mode.boss_rush") : mode == SteamMission.Mode.Daily ? T("mode.daily", s.runNo) : T("deck.title", s.runNo, run.RegionName);
-        if (s.grade > 0) name += " · " + T("lobby.grade", s.grade);
+        string name = RunTitle((SteamMission.Mode)s.mode, s.runNo, s.grade);
         SteamUi.Text(SteamUi.Box(box, "Run", 30, 120, 840, 56), name, 38, color: new Color(1f, 0.88f, 0.45f)).Fit();
         SteamUi.Text(SteamUi.Box(box, "Wave", 30, 178, 840, 50), T("resume.wave", s.act + 1), 32);
         float x = (900 - s.deck.Count * 130 + 20) / 2f;
@@ -141,6 +139,13 @@ public class SteamLobby : MonoBehaviour
             give.GetComponentInChildren<TMP_Text>().text = T("resume.give_up_sure");
         }, size: 34);
         SteamUi.Button(box, T("resume.go"), 470, 410, 370, 100, Resume, green: true, size: 44);
+    }
+
+    /// <summary>"3판 · 사막 · 원정 등급 2"처럼 판 이름(이어하기 창 · 판 결과 창).</summary>
+    public static string RunTitle(SteamMission.Mode mode, int runNo, int grade)
+    {
+        string name = mode == SteamMission.Mode.Endless ? T("mode.endless") : mode == SteamMission.Mode.BossRush ? T("mode.boss_rush") : mode == SteamMission.Mode.Daily ? T("mode.daily", runNo) : T("deck.title", runNo, SteamCampaign.Get(runNo).RegionName);
+        return grade > 0 ? name + " · " + T("lobby.grade", grade) : name;
     }
 
     public void Resume()
@@ -415,7 +420,7 @@ public class SteamLobby : MonoBehaviour
             int cost = max ? 0 : node.GetLabTreeLevelData(lv + 1).labTreeCost;
             var cell = SteamUi.Box(content, "Node " + id, x0 + (k % cols) * (cw + gap), 80 + (k / cols) * (ch + gap), cw, ch);
             SteamUi.Image(cell, missing.Length > 0 ? SteamUi.Locked : SteamUi.Panel);
-            SteamUi.Text(SteamUi.Box(cell, "Name", 16, 10, cw - 32, 50), node.name, 34, TextAlignmentOptions.Left);
+            SteamUi.Text(SteamUi.Box(cell, "Name", 16, 10, cw - 140, 50), node.name, 34, TextAlignmentOptions.Left).Fit();
             SteamUi.Text(SteamUi.Box(cell, "Level", 16, 10, cw - 32, 50), max ? "MAX" : $"{lv} / {node.labTreeMaxLevel}", 30, TextAlignmentOptions.Right, new Color(1f, 0.88f, 0.45f));
             string now = lv > 0 ? text.GetOutGameValueText(node.outGameValueType, node.GetLabTreeLevelData(lv).labTreeStatValue) : T("lab.locked");
             string next = max ? "" : " → " + text.GetOutGameValueText(node.outGameValueType, node.GetLabTreeLevelData(lv + 1).labTreeStatValue);

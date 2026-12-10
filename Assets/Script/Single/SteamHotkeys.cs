@@ -85,6 +85,8 @@ public class SteamHotkeys : MonoBehaviour
         if (!on) { if (pausedHint != null) Destroy(pausedHint); pausedHint = null; return; }
         if (pausedHint != null) return;
         pausedHint = SteamUi.Canvas("SteamPausedHint", 400).gameObject;
-        SteamUi.Button(pausedHint.transform, SteamText.T("common.settings"), 40, 820, 220, 84, SteamSettings.Open); // 일시정지 창 아래 막대(사운드 · 계속하기 · 퇴각) 바로 위
+        var b = (RectTransform)SteamUi.Button(pausedHint.transform, SteamText.T("common.settings"), 0, 0, 220, 84, SteamSettings.Open).transform;
+        b.anchorMin = b.anchorMax = b.pivot = Vector2.zero;
+        b.anchoredPosition = new Vector2(40, 176); // 일시정지 창 아래 막대(사운드 · 계속하기 · 퇴각) 바로 위
     }
 }

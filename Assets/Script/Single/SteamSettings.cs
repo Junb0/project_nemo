@@ -80,8 +80,8 @@ public class SteamSettings : MonoBehaviour
     private void Draw()
     {
         SteamUi.Clear(transform);
-        var root = SteamUi.Fill(transform, "Root");
-        SteamUi.Image(root, SteamUi.Dim);
+        SteamUi.Image(SteamUi.Fill(transform, "Back"), SteamUi.Dim);
+        var root = SteamUi.Frame(transform);
         SteamUi.Text(SteamUi.Box(root, "Title", 0, 40, 1920, 90), T("common.settings"), 60);
 
         var option = DatabaseCenter.Get<OptionDatabase>();

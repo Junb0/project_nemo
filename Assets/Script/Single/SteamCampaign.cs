@@ -100,6 +100,10 @@ public static class SteamCampaign
         return kept;
     }
 
+    /// <summary>방금 끝난 판. 판 결과 창(SteamResult)이 읽는다.</summary>
+    public class End { public int runNo, grade, wave, waves; public SteamMission.Mode mode; public bool cleared; public int[] newUnits; }
+    public static End LastEnd { get; private set; }
+
     /// <summary>판을 시작할 때(NormalStageSystem) 부른다. 개발용 판이면 끝날 때 결과를 세이브에 남긴다.</summary>
     public static void OnStageStart(NormalStageSystem stage, StageBattleWaveSystem battle)
     {
@@ -111,6 +115,7 @@ public static class SteamCampaign
             bool cleared = stage.ActIndex >= stage.GetActCount();
             var db = DatabaseCenter.Get<SteamCampaignDB>();
             bool campaign = SteamMission.Current == SteamMission.Mode.Campaign;
+            var before = UnlockedUnits(db);
             if (SteamMode.Enabled)
             {
                 // 숙련: 덱에 넣고 끝낸 판(클리어든 실패든) 수. 2판 → 숙련 2, 5판 → 숙련 3(설계 "유닛 숙련").
@@ -122,6 +127,7 @@ public static class SteamCampaign
             if (campaign) db.Record(no, cleared, Math.Min(stage.ActIndex, stage.GetActCount()));
             if (!SteamMode.Enabled) return;
             SteamMission.EndRun(stage, no, cleared);
+            LastEnd = new End { runNo = no, grade = SteamMission.Grade, mode = SteamMission.Current, cleared = cleared, wave = Math.Min(stage.ActIndex, stage.GetActCount()), waves = stage.GetActCount(), newUnits = UnlockedUnits(db).Except(before).ToArray() };
             SteamResume.Clear();
             SteamMetrics.EndRun(cleared ? "clear" : "wipe");
             if (!first) return;

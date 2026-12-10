@@ -55,8 +55,8 @@ public class SteamStartGift : MonoBehaviour
         }
 
         SteamMetrics.OfferReward("start_gift", choices.Select(c => c.id).ToArray(), choices.Select(c => c.artifact ? "artifact" : "blessing").ToArray());
-        var root = SteamUi.Fill(transform, "Dim");
-        SteamUi.Image(root, new Color(0, 0, 0, 0.75f));
+        SteamUi.Image(SteamUi.Fill(transform, "Dim"), new Color(0, 0, 0, 0.75f));
+        var root = SteamUi.Frame(transform);
         var title = SteamUi.Box(root, "Title", 0, 120, 1920, 90);
         SteamUi.Text(title, T("gift.title"), 64);
         var sub = SteamUi.Box(root, "Sub", 0, 205, 1920, 50);

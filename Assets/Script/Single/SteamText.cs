@@ -47,7 +47,13 @@ public static class SteamText
         if (fromKorean == null)
         {
             fromKorean = new Dictionary<string, string>();
-            foreach (var row in table.Values) if (row[1].Length > 0) fromKorean[row[0].Trim()] = row[1];
+            foreach (var row in table.Values) 
+            {
+                if (row[1].Length == 0) continue;
+                fromKorean[row[0].Trim()] = row[1];
+                // 움직이는 글자(TextAnimator)는 그려질 때 <shake> 같은 표시가 빠진 채로 온다
+                fromKorean[System.Text.RegularExpressions.Regex.Replace(row[0], "</?(rainb|shake)>", "").Trim()] = row[1];
+            }
         }
         return fromKorean.TryGetValue(ko.Replace("\r", "").Trim(), out string en) ? en : null;
     }

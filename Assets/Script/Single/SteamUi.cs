@@ -29,7 +29,7 @@ public static class SteamUi
     public static Sprite Blue => blue != null ? blue : (blue = AddressableLoader.Load<Sprite>("Sprite/Button/Blue"));
     public static Sprite Green => green != null ? green : (green = AddressableLoader.Load<Sprite>("Sprite/Button/Green"));
 
-    /// <summary>1920×1080 기준 화면 위 캔버스.</summary>
+    /// <summary>1920×1080 이상인 화면 위 캔버스. 16:10이면 위아래, 21:9면 좌우가 남는다(Frame에 놓으면 잘리지 않는다).</summary>
     public static Canvas Canvas(string name, int order)
     {
         var go = new GameObject(name, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -39,10 +39,17 @@ public static class SteamUi
         var scaler = go.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
-        scaler.matchWidthOrHeight = 0.5f;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
         if (UnityEngine.Object.FindFirstObjectByType<EventSystem>() == null)
             new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
         return canvas;
+    }
+
+    /// <summary>화면 가운데 1920×1080 칸. Box로 놓는 물건은 이 안에 둔다. 바탕색은 Fill(화면 전체)에 깐다.</summary>
+    public static RectTransform Frame(Transform parent)
+    {
+        var half = new Vector2(0.5f, 0.5f);
+        return Rect(parent, "Frame", half, half, new Vector2(-960, -540), new Vector2(960, 540));
     }
 
     public static RectTransform Rect(Transform parent, string name, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
