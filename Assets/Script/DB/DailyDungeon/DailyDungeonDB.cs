@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UniRx;
 using System.Linq;
-using LitJson;
-using BackEnd;
 using CodeStage.AntiCheat.ObscuredTypes;
 
 [DatabaseDependency(typeof(StageInfoDatabase))]
@@ -95,7 +93,7 @@ public class DailyDungeonDB : WritableDatabase, IDatabaseLoad
         Param logParam = new Param();
         logParam.Add("type", type.ToString());
         logParam.Add("stage", GetLastClearStage(type));
-        Backend.GameLog.InsertLogV2("dungeon_clear", logParam);
+        OfflineGameLog.InsertLogV2("dungeon_clear", logParam);
         SaveDataManager.Instance.SaveImmediately();
     }
 

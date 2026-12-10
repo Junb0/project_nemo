@@ -43,11 +43,11 @@ public class EventDimensionGate : StageEventObjUI
                 {
                     id = blessing[StageSeedSystem.RandomInt(0, blessing.Length)].Id,
                 });
-                eventResultObj.Init("뒤엉킨 차원의 문", "문 너머의 차원을 엿보았습니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventDimensionGate.1"), SteamText.T("stage.EventDimensionGate.2"), true, resultList: resultList);
             }
             else
             {
-                eventResultObj.Init("뒤엉킨 차원의 문", "여기가 어디죠?", false);
+                eventResultObj.Init(SteamText.T("stage.EventDimensionGate.1"), SteamText.T("stage.EventDimensionGate.3"), false);
 
             }
         }

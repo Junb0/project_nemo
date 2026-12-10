@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using BackEnd;
 using UniRx;
 using UnityEngine;
 using Zenject;
@@ -173,7 +172,7 @@ public class ShopItemSystem
         }
         purchaseLogParam.Add("reward", rewardLog.TrimEnd(','));
 
-        Backend.GameLog.InsertLogV2("shop_purchase", purchaseLogParam);
+        OfflineGameLog.InsertLogV2("shop_purchase", purchaseLogParam);
 
         return viewReward;
     }

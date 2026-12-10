@@ -35,6 +35,10 @@ public static class GoldenMasterAutoRun
     private const string KEY_ROUND_TRIP = "GoldenMaster.Auto.RoundTrip";
     private const string KEY_RESULT_DUMP = "GoldenMaster.Auto.ResultDump";
     private const string KEY_PREV_DECK = "GoldenMaster.Auto.PrevDeck";
+    private const string KEY_STEAM = "GoldenMaster.Auto.Steam";
+
+    // 스팀 모드 검증이면 baseline_steam/과 비교하고, 기준값 파일이 없으면 이번 덤프를 기준값으로 놓는다(docs/steam/PLAN.md 2-9).
+    private static bool SteamRun => SessionState.GetBool(KEY_STEAM, false);
 
     private enum Phase { Idle, StartFixture, WaitLobby, WaitStage, WaitExit }
 
@@ -42,7 +46,7 @@ public static class GoldenMasterAutoRun
         Path.Combine(Directory.GetParent(Application.dataPath).FullName, "GoldenMaster", "fixtures");
 
     private static string BaselineDirectory =>
-        Path.Combine(Directory.GetParent(Application.dataPath).FullName, "GoldenMaster", "baseline");
+        Path.Combine(Directory.GetParent(Application.dataPath).FullName, "GoldenMaster", SteamRun ? "baseline_steam" : "baseline");
 
     private static Phase CurrentPhase
     {
@@ -56,7 +60,15 @@ public static class GoldenMasterAutoRun
     }
 
     [MenuItem("Tools/Golden Master/5. 전체 자동 검증 (세 fixture)")]
-    private static void Run()
+    private static void Run() => Start(false);
+
+    [MenuItem("Tools/Golden Master/6. 스팀 모드 자동 검증 (세 fixture)")]
+    private static void RunSteam() => Start(true);
+
+    [MenuItem("Tools/Golden Master/6. 스팀 모드 자동 검증 (세 fixture)", true)]
+    private static bool RunSteamValidate() => CurrentPhase == Phase.Idle;
+
+    private static void Start(bool steam)
     {
         if (EditorApplication.isPlaying)
         {
@@ -65,6 +77,9 @@ public static class GoldenMasterAutoRun
         }
         SessionState.SetInt(KEY_INDEX, 0);
         SessionState.SetString(KEY_LOG, "");
+        SessionState.SetBool(KEY_STEAM, steam);
+        SessionState.SetBool(SteamMode.EDITOR_OFF_KEY, !steam);
+        SteamDevRun.Set(null); // 개발용 판(Tools > Dev > 1판 프로토타입)이 켜져 있으면 1-1 덤프가 바뀐다
         // 전투 덤프는 '현재 스테이지 덱'(PlayerPrefs)으로 들어간다. 기준값은 Stage_2로 떴으니 검증 동안 고정하고 끝나면 되돌린다.
         SessionState.SetInt(KEY_PREV_DECK, PlayerPrefs.GetInt(UserDeckDB.CURRENT_STAGE_DECK_TYPE_KEY, (int)UserDeckDB.DeckType.Stage_1));
         PlayerPrefs.SetInt(UserDeckDB.CURRENT_STAGE_DECK_TYPE_KEY, (int)UserDeckDB.DeckType.Stage_2);
@@ -199,6 +214,12 @@ public static class GoldenMasterAutoRun
     private static string CompareWithBaseline(string baselineName, string dumpPath, string label)
     {
         string baseline = Path.Combine(BaselineDirectory, baselineName);
+        if (!File.Exists(baseline) && SteamRun && File.Exists(dumpPath))
+        {
+            Directory.CreateDirectory(BaselineDirectory);
+            File.Copy(dumpPath, baseline);
+            return $"{Path.GetFileNameWithoutExtension(baselineName)} {label}: 스팀 기준값 새로 뜸, 차이 0개 ({Path.GetFileName(dumpPath)})";
+        }
         if (!File.Exists(baseline)) return $"{Path.GetFileNameWithoutExtension(baselineName)} {label}: 기준값 없음, 차이 ?개 ({Path.GetFileName(dumpPath)})";
         int diffCount = GoldenMasterMenu.CompareFiles(baseline, dumpPath, out int valueCount, out string report);
         string line = $"{Path.GetFileNameWithoutExtension(baselineName)} {label}: 값 {valueCount}개, 차이 {diffCount}개 ({Path.GetFileName(dumpPath)})";
@@ -215,10 +236,11 @@ public static class GoldenMasterAutoRun
         GoldenMasterFixture.FixturePath = "";
         RestoreDeck();
         CurrentPhase = Phase.Idle;
+        SessionState.EraseBool(SteamMode.EDITOR_OFF_KEY);
 
         string log = SessionState.GetString(KEY_LOG, "");
         bool clean = log.Split('\n').Where(l => l.Contains("차이 ")).All(l => l.Contains("차이 0개"));
-        string reportPath = WriteReport((clean ? "결과: 모두 차이 0\n" : "결과: 차이 있음\n") + log);
+        string reportPath = WriteReport((clean ? "결과: 모두 차이 0" : "결과: 차이 있음") + (SteamRun ? " (스팀 모드, baseline_steam)" : "") + "\n" + log);
         if (clean) Debug.Log($"[GoldenMaster] 자동 검증 완료, 모두 차이 0. 보고서: {reportPath}\n{log}");
         else Debug.LogError($"[GoldenMaster] 자동 검증 완료, 차이 있음. 보고서: {reportPath}\n{log}");
     }
@@ -228,6 +250,7 @@ public static class GoldenMasterAutoRun
         CurrentPhase = Phase.Idle;
         GoldenMasterFixture.FixturePath = "";
         RestoreDeck();
+        SessionState.EraseBool(SteamMode.EDITOR_OFF_KEY);
         if (EditorApplication.isPlaying) EditorApplication.ExitPlaymode();
 
         string reportPath = WriteReport("결과: 중단\n사유: " + reason + "\n" + SessionState.GetString(KEY_LOG, ""));

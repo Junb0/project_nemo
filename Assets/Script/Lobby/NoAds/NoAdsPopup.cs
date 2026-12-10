@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
-using UnityEngine.Purchasing;
 using Zenject;
 public class NoAdsPopup : MonoBehaviour
 {

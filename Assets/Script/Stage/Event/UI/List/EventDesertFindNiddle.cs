@@ -36,7 +36,7 @@ public class EventDesertFindNiddle: StageEventObjUI
                     value = 20f,
                     plus = true,
                 });
-                eventResultObj.Init("사막에서 바늘찾기", "휴식은 언제나 중요하죠.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventDesertFindNiddle.1"), SteamText.T("stage.EventDesertFindNiddle.2"), true, resultList: resultList);
             }
         }
         else if (result.id == 1)
@@ -60,11 +60,11 @@ public class EventDesertFindNiddle: StageEventObjUI
                         id = artifacts[StageSeedSystem.RandomInt(0, artifacts.Length)].id,
                     });
                 }
-                eventResultObj.Init("사막에서 바늘찾기", "이거 진짜에요?", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventDesertFindNiddle.1"), SteamText.T("stage.EventDesertFindNiddle.3"), true, resultList: resultList);
             }
             else
             {
-                eventResultObj.Init("사막에서 바늘찾기", "더위에 지친 네모들이 불만을 토로합니다..", false);
+                eventResultObj.Init(SteamText.T("stage.EventDesertFindNiddle.1"), SteamText.T("stage.EventDesertFindNiddle.4"), false);
             }
         }
     }

@@ -1,9 +1,8 @@
+using LitJson;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UniRx;
-using LitJson;
-using BackEnd;
 
 public enum GoodsType
 {

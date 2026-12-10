@@ -3,7 +3,6 @@ using UnityEngine.UI;
 using Zenject;
 using System.Collections.Generic;
 using TMPro;
-using BackEnd;
 using UniRx;
 
 public class QuizUnitStatUI : MonoBehaviour

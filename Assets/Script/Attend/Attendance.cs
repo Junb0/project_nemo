@@ -1,8 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using BackEnd;
-using LitJson;
 using System;
 using UniRx;
 using Zenject;
@@ -81,7 +79,7 @@ public class Attendance
             Param param = new Param();
             param.Add("attendance_check", saveData.attendanceCheck);
 
-            Backend.GameLog.InsertLogV2("attendance_"+this.Id, param);
+            OfflineGameLog.InsertLogV2("attendance_"+this.Id, param);
         }
 
 
@@ -90,7 +88,7 @@ public class Attendance
         try
         {
             DateTime userInDate;
-            if(DateTime.TryParse(BackEnd.Backend.UserInDate.ToString().Split('T')[0], out userInDate))
+            if(DateTime.TryParse(OfflinePlayer.UserInDate.ToString().Split('T')[0], out userInDate))
             {
                 TimeSpan timeSinceLastLogin = BackEndManager.Instance.GetCurrentServerTime() - userInDate;
                 if(timeSinceLastLogin.TotalDays < saveData.attendanceCheck)
@@ -99,7 +97,7 @@ public class Attendance
                     np.Add("attendance_check", saveData.attendanceCheck);
                     np.Add("Distance", saveData.attendanceCheck - timeSinceLastLogin.TotalDays);
 
-                    Backend.GameLog.InsertLogV2("over_attendance", np);
+                    OfflineGameLog.InsertLogV2("over_attendance", np);
                 }
             }
         }

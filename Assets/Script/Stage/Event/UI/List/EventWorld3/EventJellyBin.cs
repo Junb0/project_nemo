@@ -109,7 +109,7 @@ public class EventJellyBin : StageEventObjUI
                         plus = true
                     });
                 }
-                eventResultObj.Init("네모 젤리 보따리", "정말 다양한 맛이 있는 것 같습니다", true, resultList:resultList);
+                eventResultObj.Init(SteamText.T("stage.EventJellyBin.1"), SteamText.T("stage.EventJellyBin.2"), true, resultList:resultList);
             }
 
         }

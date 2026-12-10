@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UniRx;
 using Zenject;
-using BackEnd;
 
 public class EventRankPopup : MonoBehaviour
 {
@@ -112,7 +111,7 @@ public class EventRankPopup : MonoBehaviour
         long score = rankData.score;
         int stage = (int)(score / 10000000000);
         
-        playerFriendDB.GetPlayerDataAsync(Backend.UserInDate, (data) =>
+        playerFriendDB.GetPlayerDataAsync(OfflinePlayer.UserInDate, (data) =>
         {
             myRankUI.InitEventRank(data, rankData.rank, (int)score);
         });

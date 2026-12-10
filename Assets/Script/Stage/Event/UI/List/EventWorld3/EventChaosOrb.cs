@@ -112,7 +112,7 @@ public class EventChaosOrb : StageEventObjUI
                         id = id
                     });
                 }
-                eventResultObj.Init("혼돈의 구체", "당신의 여정에 새로운 힘이 깃들었습니다.", true, resultList:resultList);
+                eventResultObj.Init(SteamText.T("stage.EventChaosOrb.1"), SteamText.T("stage.EventChaosOrb.2"), true, resultList:resultList);
             }
 
         }

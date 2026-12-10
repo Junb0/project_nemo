@@ -6,7 +6,6 @@ using System.Linq;
 using UniRx;
 using Zenject;
 using UnityEngine.UI;
-using BackEnd;
 
 public class NemoGradeSelectPopup : MonoBehaviour
 {
@@ -116,6 +115,6 @@ public class NemoGradeSelectPopup : MonoBehaviour
         {
             param.Add("item" + i, items[i].id);
         }
-        Backend.GameLog.InsertLogV2("NemoGradeSelect", param);
+        OfflineGameLog.InsertLogV2("NemoGradeSelect", param);
     }
 }

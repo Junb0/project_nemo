@@ -7,7 +7,6 @@ using UniRx;
 using UnityEngine.SceneManagement;
 using Unity.Mathematics;
 using System.Linq;
-using BackEnd.Quobject.SocketIoClientDotNet.Client;
 
 // Namo의 버프·디버프 상태, 데미지·공격 오브젝트·소환·오라 체인, 소환 목록. Namo는 partial 클래스로 나뉘어 있다(본체·필드는 Namo.cs).
 public abstract partial class Namo

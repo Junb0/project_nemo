@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 using System.Linq;
-using BackEnd;
 
 public class NemoLandAttendanceSystem
 {
@@ -100,7 +99,7 @@ public class NemoLandAttendanceSystem
             param.Add("day_" + day.ToString(), true);
         }
 
-        Backend.GameLog.InsertLogV2("NLAtt", param);
+        OfflineGameLog.InsertLogV2("NLAtt", param);
     }
 
     public bool IsClaimable(int day)

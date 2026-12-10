@@ -41,7 +41,7 @@ public class EventQuietWell : StageEventObjUI
                 pos = nemoPos
             });
 
-            eventResultObj.Init("조용한 우물", "물을 마시자 활력이 샘솟습니다.", true, resultList: resultList);
+            eventResultObj.Init(SteamText.T("stage.EventQuietWell.1"), SteamText.T("stage.EventQuietWell.2"), true, resultList: resultList);
         }
         else if (result.id == 1)
         {
@@ -70,7 +70,7 @@ public class EventQuietWell : StageEventObjUI
                         grade = grade
                     });
                 }
-                eventResultObj.Init("조용한 우물", "우물의 밑바닥에서 보물을 발견했습니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventQuietWell.1"), SteamText.T("stage.EventQuietWell.3"), true, resultList: resultList);
             }
             else
             {
@@ -87,7 +87,7 @@ public class EventQuietWell : StageEventObjUI
                     plus = false,
                     pos = pos
                 });
-                eventResultObj.Init("조용한 우물", "우물을 탐험하던 도중 감기에 걸렸습니다..", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventQuietWell.1"), SteamText.T("stage.EventQuietWell.4"), true, resultList: resultList);
             }
         }
     }

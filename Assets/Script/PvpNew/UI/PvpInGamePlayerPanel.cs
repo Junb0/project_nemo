@@ -4,7 +4,6 @@ using Zenject;
 using System.Collections.Generic;
 using TMPro;
 using System.Collections;
-using BackEnd;
 
 public class PvpInGamePlayerPanel : MonoBehaviour
 {
@@ -60,7 +59,7 @@ public class PvpInGamePlayerPanel : MonoBehaviour
         UserDeckDB userDeckDB = DatabaseCenter.Get<UserDeckDB>();
         PvpTierDatabase pvpTierDatabase = DatabaseCenter.Get<PvpTierDatabase>();
 
-        nickname = Backend.UserNickName;
+        nickname = OfflinePlayer.NickName;
         battlePower = userDeckDB.GetDeckPower(UserDeckDB.DeckType.Pvp_Offense);
         nicknameText.text = nickname;
         playerBattlePowerText.text = battlePower.ToString();

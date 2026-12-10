@@ -1,7 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
 using BigNumber;
-using BackEnd;
 
 [DatabaseDependency(typeof(UserEquipmentDB))]
 public class EquipmentSmeltingInfoDatabse : Database
@@ -98,7 +97,7 @@ public class EquipmentSmeltingInfoDatabse : Database
 
         Param param = new Param();
         param.Add("smeltingLevel", equipmentData.smeltingLevel);
-        Backend.GameLog.InsertLogV2("equipment_smelting", param);
+        OfflineGameLog.InsertLogV2("equipment_smelting", param);
     }
 
     public float GetSmeltingEffect(int smeltingLevel)
@@ -152,12 +151,12 @@ public class EquipmentSmeltingInfoDatabse : Database
             param.Add($"reward_{i}_value", reward.value);
         }
 
-        Backend.GameLog.InsertLogV2("equipment_try_grind", param);
+        OfflineGameLog.InsertLogV2("equipment_try_grind", param);
 
         ItemsDB itemsDB = DatabaseCenter.Get<ItemsDB>();
         itemsDB.AddItem(rewardSmeltingStone.id, rewardSmeltingStone.value);
 
-        Backend.GameLog.InsertLogV2("equipment_grind", param);
+        OfflineGameLog.InsertLogV2("equipment_grind", param);
 
         return rewards;
     }

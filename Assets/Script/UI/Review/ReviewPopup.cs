@@ -4,7 +4,6 @@ using TMPro;
 using System.Collections.Generic;
 using UniRx;
 using System.Text.RegularExpressions;
-using BackEnd;
 using Zenject;
 using System;
 public class ReviewPopup : MonoBehaviour

@@ -2,8 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UniRx;
-using BackEnd;
-using LitJson;
 using CodeStage.AntiCheat.ObscuredTypes;
 
 public class PlayerLevelDB : WritableDatabase, IDatabaseLoad
@@ -61,7 +59,7 @@ public class PlayerLevelDB : WritableDatabase, IDatabaseLoad
         }
         if (level > beforeLevel)
         {
-            AnalyticsLog.Event("player_level_up", new Firebase.Analytics.Parameter("level", (long)level));
+            AnalyticsLog.Event("player_level_up", new AnalyticsLog.Parameter("level", (long)level));
             AnalyticsLog.UserProperty("player_level", level.ToString());
         }
         OnPlayerLevelUp.OnNext(level);

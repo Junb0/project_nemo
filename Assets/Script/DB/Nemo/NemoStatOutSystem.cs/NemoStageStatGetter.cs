@@ -6,7 +6,6 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI.Extensions.Tweens;
 using UniRx;
-using BackEnd.Quobject.SocketIoClientDotNet.Client;
 // using BackEnd.Quobject.SocketIoClientDotNet.Client;
 
 public enum StatType
@@ -107,6 +106,32 @@ public class NemoStageStatGetter
         OnChangeArtifactList[pos].OnNext(nemoArtifactList[pos]);
         return GetArtifactMax(pos);
     }
+    // ---------- 스팀판 이어하기(SteamResume) ----------
+    /// <summary>판 안에서 쌓인 수치. 유물 목록 · 버프는 유물을 다시 넣어 되살리므로 여기 없다.</summary>
+    public class RunStats
+    {
+        public NemoInfoDatabase.NemoStatData stat;
+        public List<modifierStat>[] modifiers;
+        public Dictionary<string, int>[] artifactMax;
+    }
+    public static RunStats SaveRun() => new RunStats
+    {
+        stat = nemoStatData,
+        modifiers = statModifiers.Select(l => l == null ? new List<modifierStat>() : l.ToList()).ToArray(),
+        artifactMax = artifactMaxModifiers.Select(l => l == null ? new Dictionary<string, int>() : l.ToDictionary(m => m.source, m => m.value)).ToArray(),
+    };
+    public static void LoadArtifactMax(RunStats s)
+    {
+        for (int i = 0; i < artifactMaxModifiers.Length; i++)
+            artifactMaxModifiers[i] = s.artifactMax[i].Select(m => new ArtifactMaxModifier { source = m.Key, value = m.Value }).ToList();
+    }
+    public static void LoadRun(RunStats s)
+    {
+        nemoStatData = s.stat;
+        for (int i = 0; i < statModifiers.Length; i++) statModifiers[i] = s.modifiers[i].ToList();
+        LoadArtifactMax(s);
+        foreach (var change in OnChangeStat.Values) change.OnNext(nemoStatData); // 화면 숫자
+    }
     public static List<modifierStat> GetUnitStatModifiers(int pos)
     {
         if (statModifiers == null || pos < 0 || pos >= statModifiers.Length)
@@ -187,12 +212,16 @@ public class NemoStageStatGetter
             Debug.LogError("NemoStageStatGetter.AddArtifact: pos is out of range");
             return;
         }
+        if (!SteamResume.Record(SteamResume.Act.Artifact, id, pos, (int)enchantType)) return;
         nemoArtifactList[pos].Add(new ArtifactIngameData { id = id, enchantType = enchantType });
-        EventBroadcaster.Broadcast(new FlowDot.Events.MissionEvent(MissionType.Stage_artifact_get, 1));
-        EventBroadcaster.Broadcast(new FlowDot.Events.MissionEvent(MissionType.Artifact_collect, 1, id));
-
         ArtifactInfoDB artifactInfoDB = DatabaseCenter.Get<ArtifactInfoDB>();
-        MissionCheck(pos);
+        if (!SteamResume.Restoring) // 스팀판 이어하기로 다시 넣을 때는 세지 않는다
+        {
+            SteamMeta.RecordArtifact(id); // 스팀판 유물 도감
+            EventBroadcaster.Broadcast(new FlowDot.Events.MissionEvent(MissionType.Stage_artifact_get, 1));
+            EventBroadcaster.Broadcast(new FlowDot.Events.MissionEvent(MissionType.Artifact_collect, 1, id));
+            MissionCheck(pos);
+        }
         float multiplier = 1;
         if(enchantType == EnchantType.Luxury)
         {

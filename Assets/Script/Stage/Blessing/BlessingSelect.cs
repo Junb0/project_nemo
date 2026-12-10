@@ -106,7 +106,7 @@ public class BlessingSelect : MonoBehaviour
     }
     public void DisplayReload()
     {
-        buttonReload.text = "재설정 : " + StageBinder.normalStageSystem.stageReload.GetBlessingReloadCount().ToString();
+        buttonReload.text = SteamText.T("stage.BlessingSelect.1") + StageBinder.normalStageSystem.stageReload.GetBlessingReloadCount().ToString();
     }
 
     public void BuyBlessing(int id)

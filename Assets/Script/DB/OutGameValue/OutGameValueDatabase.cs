@@ -187,6 +187,13 @@ public class OutGameValueDatabase : Database
 
     public void AddValue(OutGameValueType valueType, int hash, OutGameValueData data)
     {
+        // 스팀판: 마을 · 보물 · 도감 · 정원 · 멤버십 등 라이브 아웃게임 출처는 받지 않는다. 스팀 연구소만 AddSteamValue로 넣는다(docs/steam/PLAN.md 2-9).
+        if (SteamMode.Enabled) return;
+        AddSteamValue(valueType, hash, data);
+    }
+
+    public void AddSteamValue(OutGameValueType valueType, int hash, OutGameValueData data)
+    {
         Debug.Log("ADD TYPE: " + valueType + " DATA: " + data.value1 + " " + data.value2 + " " + data.value3);
         if(outGameValueDataDic.ContainsKey(valueType))
         {

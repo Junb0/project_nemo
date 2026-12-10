@@ -79,7 +79,7 @@ public class EventMagicPhone : StageEventObjUI
             NemoOtherStat.AddStat(pos, NamoStat.StatType.k_Poison, 1);
             NemoOtherStat.AddStat(pos, NamoStat.StatType.k_Shield, 1);
 
-            eventResultObj.Init("마법의 휴대폰", "휴대폰의 이야기를 들은 네모는 무언가 중얼거리기 시작합니다..(독+1, 쉴드+1)", true);
+            eventResultObj.Init(SteamText.T("stage.EventMagicPhone.1"), SteamText.T("stage.EventMagicPhone.2"), true);
         }
         else if (result.id == 1)
         {
@@ -102,11 +102,11 @@ public class EventMagicPhone : StageEventObjUI
                     value = 50,
                     plus = true
                 });
-                eventResultObj.Init("마법의 휴대폰", "그다지 중요한 이야기는 아니었네요", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventMagicPhone.1"), SteamText.T("stage.EventMagicPhone.3"), true, resultList: resultList);
             }
             else
             {
-                eventResultObj.Init("마법의 휴대폰", "휴대폰에서는 아무 소리도 들리지 않습니다.", false);
+                eventResultObj.Init(SteamText.T("stage.EventMagicPhone.1"), SteamText.T("stage.EventMagicPhone.4"), false);
 
             }
         }

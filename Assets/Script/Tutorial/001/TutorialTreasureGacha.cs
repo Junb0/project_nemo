@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UniRx;
 using UnityEngine.UI;
-using BackEnd;
 using System.Linq;
 using Zenject;
 
@@ -39,6 +38,8 @@ public class TutorialTreasureGacha : TutorialSequnceBase
 
     public void Start()
     {
+        // 스팀판: 이 튜토리얼이 안내하는 기능(가챠 · 장비 · 보물 · 마을 · 공장 · 정원 · 승계)은 숨겼다(F2PCut).
+        if (F2PCut.Enabled) return;
         if(isActiveTutorial)
         {
             TutorialDB tutorialDB = DatabaseCenter.Get<TutorialDB>();
@@ -51,7 +52,7 @@ public class TutorialTreasureGacha : TutorialSequnceBase
             {
                 if(!tutorialDB.IsClearedTutorial(id))
                 {
-                    nickName = Backend.UserNickName;
+                    nickName = OfflinePlayer.NickName;
                     StartTutoirial(1);
                     base.StartTutorialMode();
                 }

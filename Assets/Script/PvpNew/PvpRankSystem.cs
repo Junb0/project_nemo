@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UniRx;
 using Zenject;
-using BackEnd;
 using System;
 
 
@@ -38,38 +37,8 @@ public class PvpRankSystem
     }
     public void UpdateStageRank()
     {
-        if (lastUpdateTime != DateTime.MinValue && DateTime.Now - lastUpdateTime < TimeSpan.FromMinutes(1))
-        {
-            OnRankDataLoad.OnNext(Unit.Default);
-            return;
-        }
-        Debug.Log("로딩");
-        lastUpdateTime = DateTime.Now;
-        rankData = new List<RankDB.RankData>();
-
-        var bro = Backend.Leaderboard.User.GetLeaderboard(key, 50, 0);
-        if (bro.IsSuccess())
-        {
-            var rankList = bro.Rows();
-            for (int i = 0; i < rankList.Count; i++)
-            {
-                rankData.Add(new RankDB.RankData(
-                    i + 1,
-                    rankList[i]["nickname"].ToString(),
-                    long.Parse(rankList[i]["score"].ToString()),
-                    rankList[i]["gamerInDate"].ToString()
-                ));
-            }
-            userCount = int.Parse(bro.GetFlattenJSON()["totalCount"].ToString());
-            Debug.Log("유저수 : " + userCount);
-            OnRankDataLoad.OnNext(Unit.Default);
-            NewPvpDB newPvpDB = DatabaseCenter.Get<NewPvpDB>();
-            newPvpDB.CheckHighTier(GetMyTierData().id);
-        }
-        else
-        {
-            Debug.LogError("Failed to load leaderboard: " + bro.GetMessage());
-        }
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
     public int GetMyRankPercent()
     {
@@ -111,38 +80,8 @@ public class PvpRankSystem
     }
     public PvpTierData GetOtherUserTierData(string userId)
     {
-        if(pvpTierDataDic.ContainsKey(userId))
-        {
-            return pvpTierDataDic[userId];
-        }
-        PvpTierDatabase tierDatabase = DatabaseCenter.Get<PvpTierDatabase>();
-        var bro = Backend.Leaderboard.User.GetOtherUserLeaderboardPlace(key, userId);
-         if (!bro.IsSuccess())
-        {
-            Debug.LogError("Failed to get other user's leaderboard place: " + bro.GetMessage());
-            return null;
-        }
-        if (bro.IsSuccess())
-        {
-            var rankList = bro.Rows();
-            if (rankList.Count > 0)
-            {
-                int score = int.Parse(rankList[0]["score"].ToString());
-                int rank = int.Parse(rankList[0]["rank"].ToString());
-
-                int tier = 0;
-                foreach (var tierData in tierDatabase.pvpTierDataDic.Values)
-                {
-                    if (tierData.requiredScore <= score && (tierData.requiredPersent == 0 || tierData.requiredPersent >=  GetMyRankPercent(rank)))
-                    {
-                        tier = tierData.id;
-                    }
-                }
-                pvpTierDataDic.Add(userId, tierDatabase.pvpTierDataDic[tier]);
-                return tierDatabase.pvpTierDataDic[tier];
-            }
-        }
-        return null;
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return default;
     }
     public int SetResult(bool win)
     {
@@ -230,83 +169,13 @@ public class PvpRankSystem
     }
     public void RegistRank(int score)
     {
-
-        Param param = new Param();
-
-        param.Add("score", score);
-
-        string rowIndate = string.Empty;
-        Backend.GameLog.InsertLogV2("PvpRank", param);
-
-        var bro = Backend.GameData.Get(rankTableName, new Where());
-        if (bro.IsSuccess())
-        {
-            if (bro.FlattenRows().Count > 0)
-            {
-                rowIndate = bro.FlattenRows()[0]["inDate"].ToString();
-            }
-            else
-            {
-                var bro2 = Backend.GameData.Insert(rankTableName, param);
-                if (bro2.IsSuccess())
-                {
-                    rowIndate = bro2.GetInDate();
-                }
-                else
-                {
-                    return;
-                }
-            }
-        }
-        else
-        {
-            return;
-        }
-        OnRankDataSave.OnNext(Unit.Default);
-
-        Backend.Leaderboard.User.UpdateMyDataAndRefreshLeaderboard(key, rankTableName, rowIndate, param);
-
-        Observable.Timer(TimeSpan.FromSeconds(1)).Subscribe(_ =>
-        {
-            LoadMyRank();
-        });
-
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
     public RankDB.RankData LoadMyRank()
     {
-        var bro = Backend.Leaderboard.User.GetMyLeaderboard(key);
-        if (bro.IsSuccess())
-        {
-            myRankData = new RankDB.RankData(
-                int.Parse(bro.Rows()[0]["rank"].ToString()),
-                bro.Rows()[0]["nickname"].ToString(),
-                long.Parse(bro.Rows()[0]["score"].ToString()),
-                bro.Rows()[0]["gamerInDate"].ToString()
-            );
-            NewPvpDB newPvpDB = DatabaseCenter.Get<NewPvpDB>();
-            newPvpDB.CheckHighTier(GetMyTierData().id);
-            return myRankData;
-        }
-        else
-        {
-            
-            Param param = new Param();
-            
-            param.Add("score", 0);
-            var bro2 = Backend.GameData.Insert(rankTableName, param);
-            Debug.Log(bro2.ToString() + "등록");
-
-            UserDataDB userDataDB = DatabaseCenter.Get<UserDataDB>();
-            userDataDB.SaveDefenceDeck();
-
-
-            myRankData = new RankDB.RankData(0, "", 0, "");
-            NewPvpDB newPvpDB = DatabaseCenter.Get<NewPvpDB>();
-            if(newPvpDB.PvpTime())
-            RegistRank(0);
-            return myRankData;
-        }
-
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return new RankDB.RankData(0, "", 0, "");
     }
     public RankDB.RankData GetMyRankData()
     {

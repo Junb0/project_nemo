@@ -7,7 +7,6 @@ using UnityEngine.SceneManagement;
 using System.Numerics;
 using Zenject;
 using UniRx;
-using BackEnd;
 public class DungeonPopup : MonoBehaviour
 {
     [SerializeField] private TMP_Text dungeonLevel;
@@ -267,7 +266,7 @@ public class DungeonPopup : MonoBehaviour
                     
                     Param param = new Param();
                     param.Add("stageKey", tempKey);
-                    Backend.GameLog.InsertLogV2("DungeonSkip", param);
+                    OfflineGameLog.InsertLogV2("DungeonSkip", param);
                 },
                 () =>
                 {

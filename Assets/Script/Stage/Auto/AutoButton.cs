@@ -42,9 +42,10 @@ public class AutoButton : MonoBehaviour
 #if UNITY_EDITOR
         //없음
 #else
-        if(stageDB.GetLastClearStageData().world == 1 && stageDB.GetLastClearStageData().stage < 3)
+        // 스팀판에는 "1-3 스테이지"가 없다. 처음부터 쓸 수 있다.
+        if(!SteamMode.Enabled && stageDB.GetLastClearStageData().world == 1 && stageDB.GetLastClearStageData().stage < 3)
         {
-            toastMessage.DoMessage("1-3 스테이지 클리어 후 이용할 수 있습니다.");
+            toastMessage.DoMessage(SteamText.T("stage.AutoButton.1"));
             return;
         }
 #endif

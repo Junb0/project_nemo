@@ -4,7 +4,6 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using Zenject;
-using BackEnd;
 using UniRx;
 using System.Numerics;
 

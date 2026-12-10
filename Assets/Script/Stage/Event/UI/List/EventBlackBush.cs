@@ -5,7 +5,6 @@ using UnityEngine.UI;
 using UniRx;
 using TMPro;
 using Unity.VisualScripting;
-using WebSocket4Net.Command;
 
 public class EventBlackBush : StageEventObjUI
 {
@@ -55,7 +54,7 @@ public class EventBlackBush : StageEventObjUI
                         grade = grade
                     });
                 }
-                eventResultObj.Init("검은 수풀", "수풀 속 아티팩트를 발견하였습니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventBlackBush.1"), SteamText.T("stage.EventBlackBush.2"), true, resultList: resultList);
             }
             else
             {
@@ -63,7 +62,7 @@ public class EventBlackBush : StageEventObjUI
                 int id = StageBinder.namoDeckCreate.DeckNamoList[pos].GetId();
 
 
-                eventResultObj.Init("검은 수풀", "함정이었습니다!", false);
+                eventResultObj.Init(SteamText.T("stage.EventBlackBush.1"), SteamText.T("stage.EventBlackBush.3"), false);
 
             }
 

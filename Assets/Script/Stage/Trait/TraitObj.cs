@@ -16,7 +16,7 @@ public class TraitObj : MonoBehaviour
         int level = stageTrait.level;
         if (level == 0)
         {
-            text.text = "효과 없음";
+            text.text = SteamText.T("stage.TraitObj.1");
         }
         else
         {

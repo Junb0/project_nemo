@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using BackEnd;
 using UnityEngine.UI;
 using Unity.VisualScripting;
 using Zenject;
@@ -95,26 +94,7 @@ public class SettingGuild : MonoBehaviour
         else return true;
     }
     public void OnSave()
-    {
-        if (!CheckFilter()) return;
-        GuildDB guildDB = DatabaseCenter.Get<GuildDB>();
-
-        string temp = guildDB.myGuildData.guildDesc;
-        guildDB.myGuildData.guildDesc = guildDesc.text;
-        if(!guildDB.UpdateGuildDesc())
-        {
-            popupAgent.ShowMessage("길드 점검 중입니다(4~5시)");
-            guildDB.myGuildData.guildDesc = temp;
-            return;
-        }
-
-        guildDB.myGuildData.guildNotice = guildNotice.text;
-        guildDB.myGuildData.guildCutLevel = int.Parse(guildCutLevel.text);
-        guildDB.UpdateGuildNotice();
-        guildDB.UpdateGuildCutLevel();
-        UpdateAutoJoin(); SendQueue.Enqueue(Backend.Guild.SetRegistrationValueV3, guildAutoJoin.isOn, _ => { Debug.Log(_.GetStatusCode()); });
-        popupAgent.ShowMessage("저장되었습니다.");
-    }
+    { }
     public void UpdateAutoJoin()
     {
         GuildDB guildDB = DatabaseCenter.Get<GuildDB>();

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UniRx;
 using UnityEngine;
-using BackEnd;
 
 [System.Serializable]
 public class VillageBuildSaveData
@@ -127,7 +126,7 @@ public class VillageDB : Database
         Param param = new Param();
         param.Add("building_id", id);
         param.Add("building_level", buildData.level);
-        Backend.GameLog.InsertLogV2("village_build_start", param);
+        OfflineGameLog.InsertLogV2("village_build_start", param);
 
         SaveDataManager.Instance.SaveImmediately();
     }
@@ -177,7 +176,7 @@ public class VillageDB : Database
                 Param param = new Param();
                 param.Add("building_id", id);
                 param.Add("building_level", buildData.level);
-                Backend.GameLog.InsertLogV2("village_build_complete", param);
+                OfflineGameLog.InsertLogV2("village_build_complete", param);
 
                 SaveDataManager.Instance.SaveImmediately();
 

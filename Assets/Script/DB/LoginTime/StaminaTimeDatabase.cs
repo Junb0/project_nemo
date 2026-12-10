@@ -1,8 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using BackEnd;
-using LitJson;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using UniRx;

@@ -4,7 +4,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UniRx;
-using BackEnd;
 public class UserInfoPanel : MonoBehaviour
 {
     [SerializeField] private UserBattlePower userBattlePower;
@@ -35,7 +34,7 @@ public class UserInfoPanel : MonoBehaviour
         userDailyDungeon.Init(friendData);
         friendPvpButton.Init(friendData.playerIndate);
         friendOnOff.Init(friendData.playerIndate);
-        if (friendData.playerIndate == Backend.PlayerInDate)
+        if (friendData.playerIndate == OfflinePlayer.PlayerInDate)
         {
             settingsButton.SetActive(true);
             friendPvpButton.gameObject.SetActive(false);

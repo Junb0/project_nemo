@@ -79,7 +79,7 @@ public class EventWanderingSwordMan : StageEventObjUI
             {
                 id = blessing[StageSeedSystem.RandomInt(0, blessing.Length)].Id,
             });
-            eventResultObj.Init("떠돌이 검객", "축복의 시련을 통과한 이들에게 축복을..", true, resultList: resultList);
+            eventResultObj.Init(SteamText.T("stage.EventWanderingSwordMan.1"), SteamText.T("stage.EventWanderingSwordMan.2"), true, resultList: resultList);
         }
         else
         {
@@ -90,7 +90,7 @@ public class EventWanderingSwordMan : StageEventObjUI
                 random = true,
                 level = 1
             });
-            eventResultObj.Init("떠돌이 검객", "속성의 시련을 통과한 이들에게 축복을..", true, resultList: resultList);
+            eventResultObj.Init(SteamText.T("stage.EventWanderingSwordMan.1"), SteamText.T("stage.EventWanderingSwordMan.3"), true, resultList: resultList);
         }
     }
     /*

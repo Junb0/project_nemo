@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using BackEnd;
 using UniRx;
 using Zenject;
 
@@ -108,6 +107,6 @@ public class Nemo3StarGachaButton : GachaButton
         {
             param.Add("item" + i, gachaResult[i]);
         }
-        Backend.GameLog.InsertLogV2("NemoThreeGacha", param);
+        OfflineGameLog.InsertLogV2("NemoThreeGacha", param);
     }
 }

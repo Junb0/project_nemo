@@ -207,7 +207,7 @@ public class QuickWorldButton : MonoBehaviour
         string infoString = string.Format("{0}-{1}", targetWorld, targetStage);
         StageInfoDatabase.StageInfo stageInfo = nowStageInfoDatabase.GetStageInfo(infoString);
     
-        reqStamina = stageInfo.stageCostStamina;
+        reqStamina = F2PCut.EntryCost(F2PCut.STAMINA_ITEM_ID, stageInfo.stageCostStamina);
         staminaText.text = "x" + reqStamina.ToString();
         // worldText.text = string.Format("World {0}-{1}", targetWorld, targetStage);
         worldText.text = string.Format("월드 {0}", targetWorld);

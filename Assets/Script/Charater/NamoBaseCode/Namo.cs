@@ -7,7 +7,6 @@ using UniRx;
 using UnityEngine.SceneManagement;
 using Unity.Mathematics;
 using System.Linq;
-using BackEnd.Quobject.SocketIoClientDotNet.Client;
 // using BackEnd.Quobject.SocketIoClientDotNet.Client;
 
 public interface IComponent
@@ -437,6 +436,9 @@ public abstract partial class Namo : MonoBehaviour, IComponent
         hpbarOutline = transform.GetChild(3);
         debuf = transform.GetChild(4);
         HpBarSet();
+        // 스팀판 가로 전장: 체력바를 화면 기준으로 세운다(SteamLandscape).
+        if (SteamLandscape.Enabled && GetComponent<SteamHpBarUpright>() == null)
+            gameObject.AddComponent<SteamHpBarUpright>().Init(hpbar, hpbarOutline);
     }
     protected virtual void InitializeEventSubjects()
     {
@@ -501,11 +503,13 @@ public abstract partial class Namo : MonoBehaviour, IComponent
         grade = 0;
         if (id >= 1000 && id <= 2000)
         {
-            star = userNemoDB.GetNemoGrade(id);
+            // 스팀판: 적으로 나온 네모는 플레이어 숙련을 따르지 않고 등급 3(계수 a)으로 고정(docs/steam/PLAN.md 2-9).
+            int nemoGrade = SteamMode.Enabled && transform.parent != null && GetMyTeam() == Team.Black ? SteamMeta.STAT_GRADE : userNemoDB.GetNemoGrade(id);
+            star = nemoGrade;
             star -= 3;
             if (star < 0) star = 0;
             if (star > 2) star = 2;
-            grade = userNemoDB.GetNemoGrade(id) - 1;
+            grade = nemoGrade - 1;
         }
         if (id != -1 && id <= 2000)
         {

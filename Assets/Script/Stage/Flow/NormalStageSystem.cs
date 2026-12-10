@@ -146,6 +146,7 @@ public class NormalStageSystem : MonoBehaviour, Iinit
 
         //if (GetStageWorld() >= 1001) isRevive = true;//TODO: 임시 이벤트 스테이지 부활방지
         isRevive = STAGE_RULE.UseRevive ? false : true;
+        if (SteamMission.NoRevive) isRevive = true; // 스팀판 원정 등급 4부터 무료 부활 없음
 
         waveSystem = new IWaveSystem[3];
         waveSystem[0] = stageBattleWaveSystem;
@@ -155,6 +156,8 @@ public class NormalStageSystem : MonoBehaviour, Iinit
         if (STAGE_RULE.UseRandomSeed)
         {
             StageSeedSystem.InitSeed();
+            SteamMission.ApplySeed(); // 스팀판 일일 원정: 날짜가 시드
+            SteamResume.ApplySeed(); // 스팀판 이어하기: 하던 판의 시드
         }
 
 
@@ -184,6 +187,9 @@ public class NormalStageSystem : MonoBehaviour, Iinit
         }
 
         currentStageData = DatabaseCenter.Get<StageStepInfoDatabase>().GetStageStep(STAGE_KEY, stageInfoDatabase, STAGE_TYPE);
+        StageWaveEnemySpawn.CurveDenominator = currentStageData.curveWaves;
+        if (SteamResume.Pending) actIndex = SteamResume.Saved.act;
+        SteamCampaign.OnStageStart(this, stageBattleWaveSystem);
 
         stageBattleWaveSystem.ActIndexMax = currentStageData.waves.Count - 1;
 
@@ -222,6 +228,7 @@ public class NormalStageSystem : MonoBehaviour, Iinit
             stageFlowController.OpenStageClear();
             return;
         }
+        SteamResume.Save(this); // 스팀판: 3웨이브마다, 유닛을 다시 소환하기 전
         //manaShopSystem.AddMana(manaArr[actIndex]);
         //manaShopSystem.StartSelect();
         //OnMainManaPlusSubject.OnNext(manaArr[actIndex]);
@@ -264,6 +271,7 @@ public class NormalStageSystem : MonoBehaviour, Iinit
             {
                 return;
             }
+            SteamMetrics.EndWave("wipe");
             if (isRevive)
             {
                 if(STAGE_TYPE == StageType.INFINITY_STAGE)
@@ -305,6 +313,11 @@ public class NormalStageSystem : MonoBehaviour, Iinit
         }
         );
         OnInitPreasureEvent();
+        if (SteamResume.Pending)
+        {
+            SteamResume.Restore(this); // 끝나면 StartSavedWave
+            return;
+        }
         if (STAGE_TYPE != StageType.STAGE && STAGE_TYPE != StageType.ANOTHER_STAGE && STAGE_TYPE != StageType.INFINITY_STAGE)
         {
             return;
@@ -321,7 +334,11 @@ public class NormalStageSystem : MonoBehaviour, Iinit
     public void OnStartPreasureEvent()
     {
         OutGameValueDatabase outGameValueDatabase = DatabaseCenter.Get<OutGameValueDatabase>();
-        if (outGameValueDatabase.GetValue(OutGameValueDatabase.OutGameValueType.StartStageLegendaryArtifact).value1 <= 0 &&
+        if (SteamStartGift.ShouldShow)
+        {
+            SteamStartGift.Show(StartStage); // 스팀판: 보물의 힘(601) 자리에 출발 선물(docs/steam/PLAN.md 2-10)
+        }
+        else if (outGameValueDatabase.GetValue(OutGameValueDatabase.OutGameValueType.StartStageLegendaryArtifact).value1 <= 0 &&
             outGameValueDatabase.GetValue(OutGameValueDatabase.OutGameValueType.StartStageRandomTrait).value1 <= 0)
         {
             StartStage();
@@ -357,6 +374,16 @@ public class NormalStageSystem : MonoBehaviour, Iinit
     public void StartStage()
     {
         AddAct();
+    }
+
+    /// <summary>스팀판 이어하기: 저장한 자리(StageNextWave의 소환 직전)부터 그대로 잇는다. 웨이브 끝 신호는 저장 전에 이미 나갔으므로 다시 보내지 않는다.</summary>
+    public void StartSavedWave()
+    {
+        namoDeckCreate.Resurrection();
+        namoDeckCreate.ResetPosition();
+        cameraFocus.SetFocus(true);
+        stageWaveUI.Init(this);
+        Timer.AddTimer(0.5f, () => { cameraFocus.SetFocus(false); AddAct(); });
     }
 
     public void AddAct()

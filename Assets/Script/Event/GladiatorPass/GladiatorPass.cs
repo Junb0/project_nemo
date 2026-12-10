@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using BackEnd;
 
 /// <summary>
 /// 검투사 패스(표 Table/gladiator_pass = gladiator_pass.csv, 18단계). 레벨 = 이벤트 기간에 접속한 날 수.
@@ -47,7 +46,7 @@ public class GladiatorPass : IRubyPassSystem
         Param param = new Param();
         param.Add("costId", cost.id);
         param.Add("costValue", cost.value);
-        Backend.GameLog.InsertLogV2("GladiatorPass_PurchasePass", param);
+        OfflineGameLog.InsertLogV2("GladiatorPass_PurchasePass", param);
         return null;
     }
 }

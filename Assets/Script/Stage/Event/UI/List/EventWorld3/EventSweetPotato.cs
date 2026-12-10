@@ -40,7 +40,7 @@ public class EventSweetPotato : StageEventObjUI
                 plus = true
             });
 
-            eventResultObj.Init("군고구마 파티", "군고구마 파티는 행복한 것이네요.", true, resultList:resultList);
+            eventResultObj.Init(SteamText.T("stage.EventSweetPotato.1"), SteamText.T("stage.EventSweetPotato.2"), true, resultList:resultList);
         }
     }
     /*

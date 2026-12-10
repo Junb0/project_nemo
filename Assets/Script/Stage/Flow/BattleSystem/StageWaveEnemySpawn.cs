@@ -5,6 +5,13 @@ using System.Collections.Generic;
 
 public class StageWaveEnemySpawn : MonoBehaviour
 {
+    // 적 체력 곡선의 웨이브 분모. 모바일판은 60웨이브 기준(docs/steam/PLAN.md 1-8, 2-2).
+    public const int MOBILE_CURVE_WAVES = 60;
+    // 지금 판의 분모. 판을 시작할 때 웨이브 txt의 curvewaves(없으면 60)로 정한다(NormalStageSystem).
+    public static float CurveDenominator = MOBILE_CURVE_WAVES;
+    // 전투 씬이 끝나면 모바일 기준으로 되돌려, 웨이브 txt를 거치지 않는 전투(탑 · PVP 등)에 앞 판 값이 남지 않게 한다.
+    private void OnDestroy() { CurveDenominator = MOBILE_CURVE_WAVES; }
+
     [Inject] private StageEnemySpawner stageEnemySpawner;
     [Inject] private StageEnemySkillUse stageEnemySkillUse;
     [Inject] private BossHP bossHP;
@@ -36,7 +43,7 @@ public class StageWaveEnemySpawn : MonoBehaviour
     }
     public Namo SpawnEnemy(BattleWave.Data data, Vector2 vec, int gold)
     {
-        float ratio = (float)actIndex / 60f;
+        float ratio = (float)actIndex / CurveDenominator;
         StageFlowInfoDatabase.StageActSpawn stageActSpawn = new StageFlowInfoDatabase.StageActSpawn()
         {
             spawnPreset = -1,
@@ -44,7 +51,7 @@ public class StageWaveEnemySpawn : MonoBehaviour
         };
         stageActSpawn.enemyId = data.id;
         stageActSpawn.spawnPosition = vec;
-        bool[] skillUse = stageEnemySkillUse.UnitSkillUse(stageActSpawn.enemyId - 1000);
+        bool[] skillUse = data.elite ? new[] { true, false, false } : stageEnemySkillUse.UnitSkillUse(stageActSpawn.enemyId - 1000);
 
 
 
@@ -80,7 +87,7 @@ public class StageWaveEnemySpawn : MonoBehaviour
         this.waveData = waveData;
 
         spawnedNamoList.Clear();
-        float ratio = (float)actIndex/60f;
+        float ratio = (float)actIndex / CurveDenominator;
         StageFlowInfoDatabase.StageActSpawn stageActSpawn = new StageFlowInfoDatabase.StageActSpawn()
         {
             spawnPreset = -1
@@ -121,8 +128,16 @@ public class StageWaveEnemySpawn : MonoBehaviour
             float resultHp = StageSigmoid.HpSigmoid(ratio);
             float resultAtt = StageSigmoid.AttSigmoid(ratio);
 
-            Namo namo = stageEnemySpawner.SpawnEnemy(stageActSpawn,resultHp*20,resultAtt*2,2,1,true,true,true);
+            Namo namo = stageEnemySpawner.SpawnEnemy(stageActSpawn,resultHp*20*SteamMission.BossHp,resultAtt*2,2,1,true,true,true);
             spawnedNamoList.Add(namo);
+            if (SteamMission.Partner(actIndex) is (int, float, float) partner) // 스팀판 원정 등급 10: 다른 지역 보스가 같이 나온다
+            {
+                var partnerSpawn = new StageFlowInfoDatabase.StageActSpawn() { spawnPreset = -1, enemyId = partner.Item1, spawnPosition = StageBattleWaveSystem.GetPos(22) };
+                Namo partnerNamo = stageEnemySpawner.SpawnEnemy(partnerSpawn, resultHp * 20 * SteamMission.BossHp * partner.Item2, resultAtt * 2 * partner.Item3, 2, 1, true, true, true);
+                Debug.Log($"[SteamMission] 짝 보스 등장 {partner.Item1} 체력 {partnerNamo.GetHpm()}");
+                partnerNamo.OnDie.Subscribe(_ => OnDieEnemySubject.OnNext(Unit.Default)).AddTo(this);
+                spawnedNamoList.Add(partnerNamo);
+            }
             namo.OnDie.Subscribe(_ =>
             {
                 EventBroadcaster.Broadcast(new FlowDot.Events.QuestAction(MainQuestInfoDatabase.MainQuestGoalType.KillEnemy, 1));

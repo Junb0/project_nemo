@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI.Extensions;
-using BackEnd;
 
 public class StageResultPanel : MonoBehaviour
 {
@@ -103,6 +102,7 @@ public class StageResultPanel : MonoBehaviour
             StopCoroutine(sequenceHandler);
         }
         sequenceHandler = StartCoroutine(CoroutineShowSequence());
+        if (SteamResult.ShouldShow) SteamResult.Show(this, resultFormat); // 스팀판: 이 창은 숨기고 판 번호 · 지역 · 훈장을 보여 준다
     }
 
     public void SetFormat(ResultFormat format)
@@ -134,7 +134,7 @@ public class StageResultPanel : MonoBehaviour
         }
         stageResultIcon.Init(format.isClear);
 
-        textPlayerNickname.text = Backend.UserNickName;
+        textPlayerNickname.text = OfflinePlayer.NickName;
 
         stageResultStatistics.SetResultFormat(format);
         PlayerIconDB playerIconDB = DatabaseCenter.Get<PlayerIconDB>();

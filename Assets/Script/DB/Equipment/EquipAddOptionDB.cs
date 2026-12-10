@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Numerics;
 using UnityEngine;
-using BackEnd;
 using System.Linq;
 
 [DatabaseDependency(typeof(UserEquipmentDB), typeof(EquipmentInfoDatabase), typeof(EquipAddOptionInfoDatabase))]
@@ -101,6 +100,6 @@ public class EquipAddOptionDB : Database
 
         param.Add("use_cost", usecost);
 
-        Backend.GameLog.InsertLogV2("equip_roll", param);
+        OfflineGameLog.InsertLogV2("equip_roll", param);
     }
 }

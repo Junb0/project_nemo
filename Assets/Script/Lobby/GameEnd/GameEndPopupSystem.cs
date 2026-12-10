@@ -33,7 +33,7 @@ public class GameEndPopupSystem : ITickable
         if (popupAgent.Management.IsNothingPopup())
         {
             Debug.Log("GameEndPopupSystem - Show Game End Popup");
-            popupAgent.ShowYesOrNo("게임을 종료하시겠습니까?", () =>
+            popupAgent.ShowYesOrNo(SteamText.T("stage.GameEndPopupSystem.1"), () =>
             {
                 Application.Quit();
             }, null);

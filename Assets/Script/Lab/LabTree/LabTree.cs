@@ -20,6 +20,27 @@ public class LabTree : MonoBehaviour
     [SerializeField] private float xDistance = 50f;
     public void Awake()
     {
+        if (SteamMode.Enabled)
+        {
+            // 스팀판: 표에 없는 노드는 숨기고, 남은 노드를 행 번호(id/10) 순서대로 빈 행 없이 다시 놓는다.
+            var info = DatabaseCenter.Get<LabTreeInfoDatabase>();
+            var ids = new HashSet<int>(info.GetLapTreeIds());
+            foreach (var node in labTreeNodes) node.gameObject.SetActive(ids.Contains(node.Id));
+            labTreeNodes = labTreeNodes.Where(node => ids.Contains(node.Id)).ToArray();
+            float xd = Mathf.Max(xDistance, 220f), yd = Mathf.Max(yDistance, 170f);
+            int[] rowsY = labTreeNodes.Select(node => node.Id / 10).Distinct().OrderBy(y => y).ToArray();
+            for (int r = 0; r < rowsY.Length; ++r)
+            {
+                LabTreeNode[] row = labTreeNodes.Where(node => node.Id / 10 == rowsY[r]).ToArray();
+                float x0 = -xd * (row.Length - 1) / 2f;
+                for (int j = 0; j < row.Length; ++j)
+                    row[j].GetComponent<RectTransform>().anchoredPosition = new Vector2(x0 + xd * j, (r + 1) * yd + 100);
+            }
+            RectTransform steamContent = content.GetComponent<RectTransform>();
+            steamContent.sizeDelta = new Vector2(steamContent.sizeDelta.x, yd * (rowsY.Length + 1) + 200);
+            SubscribeNodeClick();
+            return;
+        }
         int maxId = labTreeNodes.Max(labTreeNode => labTreeNode.Id);
         for(int i = 10; i <= maxId; i += 10)
         {
@@ -35,7 +56,11 @@ public class LabTree : MonoBehaviour
 
         RectTransform contentRectTransform = content.GetComponent<RectTransform>();
         contentRectTransform.sizeDelta = new Vector2(contentRectTransform.sizeDelta.x, yDistance * (maxId / 10 + 1) + 200);
+        SubscribeNodeClick();
+    }
 
+    private void SubscribeNodeClick()
+    {
 
         labTreeNodes.Select(labTreeNode => labTreeNode.OnLabTreeNodeClick)
             .Merge()
@@ -92,6 +117,7 @@ public class LabTree : MonoBehaviour
 
     public void Init()
     {
+        if (SteamMode.Enabled) { pointText.text = $"원정 훈장 {DatabaseCenter.Get<SteamMetaDB>().Medals}"; return; }
         int points = DatabaseCenter.Get<LabTreePointDB>().Data.value;
         pointText.text = string.Format("{00} pts", points);
     }

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
 using System.Numerics;
-using BackEnd;
 using UniRx;
 public class TreasureGachaButton : GachaButton
 {
@@ -106,6 +105,6 @@ public class TreasureGachaButton : GachaButton
         {
             param.Add("item" + i, gachaResult[i]);
         }
-        Backend.GameLog.InsertLogV2("TreasureGacha", param);
+        OfflineGameLog.InsertLogV2("TreasureGacha", param);
     }
 }

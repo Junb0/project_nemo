@@ -43,7 +43,7 @@ public class EventSealedStoneCoffin : StageEventObjUI
                         grade = grade
                     });
                 }
-                eventResultObj.Init("봉인된 석관", "석관의 파편 속에서 딱 하나 건질걸 찾아냈습니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventSealedStoneCofffin.1"), SteamText.T("stage.EventSealedStoneCofffin.2"), true, resultList: resultList);
             }
         }
         else if (result.id == 1)
@@ -67,7 +67,7 @@ public class EventSealedStoneCoffin : StageEventObjUI
                         grade = grade
                     });
                 }
-                eventResultObj.Init("봉인된 석관", "온전한 전리품들이 보입니다!", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventSealedStoneCofffin.1"), SteamText.T("stage.EventSealedStoneCofffin.3"), true, resultList: resultList);
             }
             else
             {
@@ -80,7 +80,7 @@ public class EventSealedStoneCoffin : StageEventObjUI
                     value = 10,
                     plus = false,
                 });
-                eventResultObj.Init("봉인된 석관", "석관 안에는 다량의 먼지와 연도 미상의 바이러스들만 존재합니다..", false);
+                eventResultObj.Init(SteamText.T("stage.EventSealedStoneCofffin.1"), SteamText.T("stage.EventSealedStoneCofffin.4"), false);
             }
         }
     }

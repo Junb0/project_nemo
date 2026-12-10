@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UniRx;
 using System.Linq;
-using LitJson;
-using BackEnd;
 using System.Numerics;
 using CodeStage.AntiCheat.ObscuredTypes;
 
@@ -236,6 +234,7 @@ public class UserNemoDB : WritableDatabase, IDatabaseLoad
 
     public bool HasNemo(int id)
     {
+        if (SteamMode.Enabled) return saveData.nemoDataDic.ContainsKey(id) && SteamCampaign.IsUnlocked(id); // 스팀판: 캠페인 해금(docs/steam/PLAN.md 2-9)
         if(!saveData.nemoDataDic.ContainsKey(id))
         {
             return false;
@@ -330,7 +329,7 @@ public class UserNemoDB : WritableDatabase, IDatabaseLoad
 
         saveData.nemoDataDic[id].addGrade++;
         
-        BackEnd.Backend.GameLog.InsertLogV2("nemo_grade_up", new Param()
+        OfflineGameLog.InsertLogV2("nemo_grade_up", new Param()
         {
             { "nemo_id", id },
             { "new_grade", (int)saveData.nemoDataDic[id].addGrade }
@@ -363,6 +362,7 @@ public class UserNemoDB : WritableDatabase, IDatabaseLoad
         NemoInfoDatabase nemoInfoDB = DatabaseCenter.Get<NemoInfoDatabase>();
         NemoInfoDatabase.NemoInfoData nemoInfo = nemoInfoDB.GetNemoInfo(id);
 
+        if (SteamMode.Enabled) return SteamMeta.SkillGrade(id); // 스팀판: 숙련 1~3 → 등급 3~5(스킬 계수 a~c)
         if(!saveData.nemoDataDic.ContainsKey(id))
         {
             return nemoInfo.grade;
@@ -581,6 +581,7 @@ public class UserNemoDB : WritableDatabase, IDatabaseLoad
     /// <returns></returns>
     public int GetLevel(int nemoId)
     {
+        if (SteamMode.Enabled) return SteamMeta.BASE_LEVEL; // 스팀판: 레벨 고정(docs/steam/PLAN.md 2-9)
         NemoLevelSuccessionDB nemoLevelSuccessionDB = DatabaseCenter.Get<NemoLevelSuccessionDB>();
 
         if(nemoLevelSuccessionDB.HasSuccessionNemo(nemoId))

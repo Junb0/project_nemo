@@ -3,10 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
 using TMPro;
-using UnityEngine.Purchasing;
 using UniRx;
 using UnityEngine.UI;
-using BackEnd;
 
 public class MemberShipCardUI : MonoBehaviour
 {
@@ -150,7 +148,7 @@ public class MemberShipCardUI : MonoBehaviour
 
                 Param param = new Param();
                 param.Add("product_id", productID);
-                Backend.GameLog.InsertLogV2("membership_ruby_purchase", param);
+                OfflineGameLog.InsertLogV2("membership_ruby_purchase", param);
             }, () => {});
 
         }
@@ -178,7 +176,7 @@ public class MemberShipCardUI : MonoBehaviour
     {
         Param param = new Param();
         param.Add("product_id", productID);
-        Backend.GameLog.InsertLogV2("iap_reward_m", param);
+        OfflineGameLog.InsertLogV2("iap_reward_m", param);
     }
 
     // public List<ItemArgs> OnActive()

@@ -1,7 +1,6 @@
 using UnityEngine;
 using UniRx;
 using UnityEngine.UI;
-using BackEnd;
 using System.Linq;
 using Zenject;
 
@@ -39,7 +38,7 @@ public class TutorialDailyDungeon : TutorialSequnceBase
             {
                 if(!tutorialDB.IsClearedTutorial(id))
                 {
-                    nickName = Backend.UserNickName;
+                    nickName = OfflinePlayer.NickName;
                     attendanceStartPopup.SetActive(false);
                     StartTutoirial(1);
                     base.StartTutorialMode();

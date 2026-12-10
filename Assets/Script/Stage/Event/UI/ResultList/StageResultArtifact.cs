@@ -23,12 +23,12 @@ public class StageResultArtifact : MonoBehaviour
         artifactIconButton.SetId(data.id, data.enchantType);
         artifactImageIcon.SetId(data.id, data.enchantType);
         ArtifactInfoDB db = DatabaseCenter.Get<ArtifactInfoDB>();
-        text.text = "획득";
+        text.text = SteamText.T("stage.StageResultArtifact.1");
     }
     public void SelectInit(int grade)
     {
         artifactIconButton.gameObject.SetActive(false);
         artifactImageIcon.gameObject.SetActive(false);
-        text.text = "선택 아티팩트 획득";
+        text.text = SteamText.T("stage.StageResultArtifact.2");
     }
 }

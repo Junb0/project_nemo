@@ -5,7 +5,6 @@ using TMPro;
 using UniRx;
 using UnityEngine.UI;
 using Zenject;
-using BackEnd;
 
 public class NemoGachaFloorUI : MonoBehaviour
 {
@@ -60,7 +59,7 @@ public class NemoGachaFloorUI : MonoBehaviour
             param.Add("item" + i, items[i].id);
             param.Add("count" + i, items[i].value.ToString());
         }
-        Backend.GameLog.InsertLogV2("NemoGachaFloorReward", param);
+        OfflineGameLog.InsertLogV2("NemoGachaFloorReward", param);
         SaveDataManager.Instance.SaveImmediately();
     }
 }

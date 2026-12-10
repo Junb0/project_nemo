@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Numerics;
-using BackEnd;
 using UnityEngine;
 
 public class SMEventRankScoreRewardSystem
@@ -74,7 +73,7 @@ public class SMEventRankScoreRewardSystem
         rewardParam.Add("score", rankScoreReward.score);
         rewardParam.Add("reward_id", rankScoreReward.reward_id);
         rewardParam.Add("reward_amount", rankScoreReward.reward_amount.ToString());
-        Backend.GameLog.InsertLogV2("sm_rank_reward", rewardParam);
+        OfflineGameLog.InsertLogV2("sm_rank_reward", rewardParam);
     
         return new ItemArgs(rankScoreReward.reward_id, rankScoreReward.reward_amount);
     }

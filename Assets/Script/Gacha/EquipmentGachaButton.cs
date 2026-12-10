@@ -4,7 +4,6 @@ using UnityEngine;
 using TMPro;
 using UniRx;
 using Zenject;
-using BackEnd;
 
 public class EquipmentGachaData
 {
@@ -166,6 +165,6 @@ public class EquipmentGachaButton : GachaButton
         {
             param.Add("item" + i, gachaResult[i]);
         }
-        Backend.GameLog.InsertLogV2("EquipGacha", param);
+        OfflineGameLog.InsertLogV2("EquipGacha", param);
     }
 }

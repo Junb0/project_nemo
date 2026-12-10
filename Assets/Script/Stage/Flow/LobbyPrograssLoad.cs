@@ -4,7 +4,6 @@ using UnityEngine;
 using UniRx;
 using System.Linq;
 using Zenject;
-using BackEnd;
 public class LobbyPrograssLoad : MonoBehaviour
 {
     [Inject] PopupAgent popupAgent;
@@ -25,7 +24,7 @@ public class LobbyPrograssLoad : MonoBehaviour
 
         if (stageProgressDB.stageProgressData.stageId != 0)
         {
-            popupAgent.ShowYesOrNo("이전 스테이지 진행 상황을 불러오시겠습니까?",
+            popupAgent.ShowYesOrNo(SteamText.T("stage.LobbyPrograssLoad.1"),
                 () =>
                 {
                     NormalStageSystem.STAGE_TYPE = StageType.STAGE_CONTINUE;
@@ -71,7 +70,7 @@ public class LobbyPrograssLoad : MonoBehaviour
         NewPvpDB newPvpDB = DatabaseCenter.Get<NewPvpDB>();
         if (newPvpDB.GetUUID() != "")
         {
-            popupAgent.ShowMessage("진행중이던 PVP가 패배 처리 됩니다.", () =>
+            popupAgent.ShowMessage(SteamText.T("stage.LobbyPrograssLoad.2"), () =>
             {
                 UserDataDB userDataDB = DatabaseCenter.Get<UserDataDB>();
                 NewPvpDB newPvpDB = DatabaseCenter.Get<NewPvpDB>();

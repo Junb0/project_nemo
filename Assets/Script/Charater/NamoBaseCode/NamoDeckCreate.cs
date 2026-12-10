@@ -145,7 +145,7 @@ public class NamoDeckCreate : MonoBehaviour
         UserDeckDB.DeckData deckData = userDeckDB.GetDeckData(deckType);
         UserNemoDB userNemoDB = DatabaseCenter.Get<UserNemoDB>();
 
-        int[] keys = deckData.nemoPosition.Keys.ToArray();
+        int[] keys = SteamCampaign.FilterDeck(deckType, deckData); // 스팀 캠페인 판: 해금 · 덱 칸
 
         for (int i = 0; i < keys.Length; ++i)
         {

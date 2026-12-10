@@ -5,9 +5,7 @@ using StageFlowElement = StageFlowInfoDatabase.StageFlowElement;
 using UniRx;
 using System.Linq;
 using System.Numerics;
-using Google.Protobuf.WellKnownTypes;
 using Zenject;
-using BackEnd;
 
 public class StageFlowData
 {
@@ -416,7 +414,7 @@ public class StageFlowController : MonoBehaviour
                 Param param = new Param();
                 param.Add("anotherId", ANOTHER_ID);
                 param.Add("stageKey", string.Concat(WORLD_KEY, '-', STAGE_KEY));
-                Backend.GameLog.InsertLogV2("AnotherStageClear", param);
+                OfflineGameLog.InsertLogV2("AnotherStageClear", param);
             }
             if (NormalStageSystem.STAGE_TYPE == StageType.STAGE)
             {

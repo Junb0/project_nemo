@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using BackEnd;
 
 /// <summary>
 /// 차원 콜로세움 패스(표 Table/colosseum_pass = colosseum_pass.csv, 18단계). 레벨 = 플레이한 날 수.
@@ -45,7 +44,7 @@ public class ColosseumPass : IRubyPassSystem
         Param param = new Param();
         param.Add("costId", cost.id);
         param.Add("costValue", cost.value);
-        Backend.GameLog.InsertLogV2("Colosseum_PurchasePass", param);
+        OfflineGameLog.InsertLogV2("Colosseum_PurchasePass", param);
         return null;
     }
 }

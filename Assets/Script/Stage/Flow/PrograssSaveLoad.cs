@@ -28,7 +28,7 @@ public class PrograssSaveLoad : MonoBehaviour
     }
     public static void SaveProgress()
     {
-        if(!NormalStageSystem.STAGE_RULE.UseLoadGame)//길드 pvp 제외
+        if(!NormalStageSystem.STAGE_RULE.UseLoadGame || SteamStartGift.ShouldShow)//길드 pvp 제외, 스팀 캠페인 판은 SteamResume이 저장한다
         {
             return;
         }

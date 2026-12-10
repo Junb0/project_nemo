@@ -24,13 +24,14 @@ public class StagePause : MonoBehaviour
     }
     public void GameEnd()
     {
-        PopupAgent.ShowYesOrNo("종료하시겠습니까?",
+        PopupAgent.ShowYesOrNo(SteamText.T("stage.StagePause.1"),
             () =>
             {
                 if(NormalStageSystem.STAGE_TYPE == StageType.RANKPVP)
                 {
                     pvpRankSystem.SetResult(false);
                 }
+                SteamMetrics.EndRun("giveup");
                 Time.timeScale = 1;
 
                 var list = AttObject.Instances;
@@ -42,6 +43,7 @@ public class StagePause : MonoBehaviour
                 Timer.StopAll();
                 StageProgressDB stageProgressDB = DatabaseCenter.Get<StageProgressDB>();
                 stageProgressDB.Reset();
+                SteamResume.Clear();
                 SceneManager.UnloadSceneAsync(3);
                 SceneManager.LoadScene(2, LoadSceneMode.Additive);
             },
@@ -59,7 +61,7 @@ public class StagePause : MonoBehaviour
         {
             return;
         }
-        if(stageTimeManager.GetSpeed() == 2 && !memberShipSystem.IsActiveMemberShip(MemberShipType.VIP))
+        if(!SteamMode.Enabled && stageTimeManager.GetSpeed() == 2 && !memberShipSystem.IsActiveMemberShip(MemberShipType.VIP))
         {
             stageTimeManager.SetSpeed(1.5f);
         }
@@ -68,7 +70,38 @@ public class StagePause : MonoBehaviour
     public void GameStop()
     {
         stageTimeManager.Stop(TimeStopReason.Pause);
-        PopupAgent.PushPopup("Stage/StagePausePopup");
+        pausePopupObject = PopupAgent.PushPopup("Stage/StagePausePopup");
+    }
+
+    // ---------- 스팀판 단축키(Single/SteamHotkeys.cs) ----------
+    private GameObject pausePopupObject;
+    public bool HasSpeedButton => gameSpeedUI != null;
+    public bool IsPaused => stageTimeManager != null && stageTimeManager.IsStoppedBy(TimeStopReason.Pause);
+
+    public void SetSpeed(float speed)
+    {
+        stageTimeManager.SetSpeed(speed);
+        SpeedSetSprite();
+    }
+
+    public void TogglePause()
+    {
+        if (!IsPaused) { GameStop(); return; }
+        if (pausePopupObject == null) return;
+        // "종료하시겠습니까?"처럼 일시정지 창 위에 뜬 창이 있으면 그 창부터 답하게 둔다.
+        var parent = pausePopupObject.transform.parent;
+        for (int i = pausePopupObject.transform.GetSiblingIndex() + 1; i < parent.childCount; i++)
+            if (parent.GetChild(i).gameObject.activeSelf) return;
+        ReStart();
+    }
+
+    /// <summary>Esc로 일시정지 창만 닫히면 시간이 멈춘 채 남는다. 그때 이어서 간다.</summary>
+    public void ResumeIfPopupClosed()
+    {
+        if (!IsPaused || pausePopupObject == null || pausePopupObject.activeSelf) return;
+        pausePopupObject = null;
+        stageTimeManager.Resume(TimeStopReason.Pause);
+        SpeedSetSprite();
     }
     public void SpeedUp()
     {
@@ -78,11 +111,11 @@ public class StagePause : MonoBehaviour
         }
         else if (stageTimeManager.GetSpeed() == 1.5f)
         {
-            if (memberShipSystem.IsActiveMemberShip(MemberShipType.VIP))
+            if (SteamMode.Enabled || memberShipSystem.IsActiveMemberShip(MemberShipType.VIP)) // 스팀판은 ×2가 기본
                 stageTimeManager.SetSpeed(2);
             else
             {
-                toastMessage.DoMessage("VIP 멤버십을 구매하시면 최대 배속을 이용할 수 있습니다.");
+                toastMessage.DoMessage(SteamText.T("stage.StagePause.2"));
                 stageTimeManager.SetSpeed(1);
             }
         }

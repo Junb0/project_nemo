@@ -52,7 +52,7 @@ public class EventMagicianTest : StageEventObjUI
             {
                 id = blessing[StageSeedSystem.RandomInt(0, blessing.Length)].Id,
             });
-            eventResultObj.Init("떠돌이 마법사의 시험", "마법사가 축복을 내려줍니다.", true, resultList:resultList);
+            eventResultObj.Init(SteamText.T("stage.EventMagicianTest.1"), SteamText.T("stage.EventMagicianTest.2"), true, resultList:resultList);
         }
     }
     /*

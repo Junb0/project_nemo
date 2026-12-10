@@ -7,7 +7,6 @@ using UniRx;
 using UnityEngine.SceneManagement;
 using Unity.Mathematics;
 using System.Linq;
-using BackEnd.Quobject.SocketIoClientDotNet.Client;
 
 // Namo의 이동 속도, 애니메이션, 타겟, 트랜스폼 참조. Namo는 partial 클래스로 나뉘어 있다(본체·필드는 Namo.cs).
 public abstract partial class Namo

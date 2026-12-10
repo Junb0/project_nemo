@@ -1,0 +1,154 @@
+// 스팀판 보스 러시: 보상 3개로 시작해 보스 15종을 캠페인 순서로 하나씩, 사이마다 보상 하나. docs/steam/PLAN.md 4-2
+// 보상 case: 1 축복, 2 상급 축복, 3 하급 유물, 4 상급 유물, 5 속성.
+
+Stage : 102
+CurveWaves : 33
+SteamTrait : random
+
+Wave 1
+type : reward
+case : 5 100
+
+Wave 2
+type : reward
+case : 3 100
+
+Wave 3
+type : reward
+case : 3 100
+
+Wave 4
+type : reward
+case : 1 100
+
+Wave 5
+type : boss
+EID 2001
+reward : 1
+
+Wave 6
+type : reward
+case : 5 100
+
+Wave 7
+type : boss
+EID 2002
+reward : 1
+
+Wave 8
+type : reward
+case : 4 100
+
+Wave 9
+type : boss
+EID 2007
+reward : 1
+
+Wave 10
+type : reward
+case : 5 100
+
+Wave 11
+type : boss
+EID 2010
+reward : 1
+
+Wave 12
+type : reward
+case : 1 100
+
+Wave 13
+type : boss
+EID 2011
+reward : 1
+
+Wave 14
+type : reward
+case : 4 100
+
+Wave 15
+type : boss
+EID 2004
+reward : 1
+
+Wave 16
+type : reward
+case : 5 100
+
+Wave 17
+type : boss
+EID 2012
+reward : 1
+
+Wave 18
+type : reward
+case : 4 100
+
+Wave 19
+type : boss
+EID 2013
+reward : 1
+
+Wave 20
+type : reward
+case : 5 100
+
+Wave 21
+type : boss
+EID 2014
+reward : 1
+
+Wave 22
+type : reward
+case : 4 100
+
+Wave 23
+type : boss
+EID 2005
+reward : 1
+
+Wave 24
+type : reward
+case : 5 100
+
+Wave 25
+type : boss
+EID 2003
+reward : 1
+
+Wave 26
+type : reward
+case : 2 100
+
+Wave 27
+type : boss
+EID 2008
+reward : 1
+
+Wave 28
+type : reward
+case : 4 100
+
+Wave 29
+type : boss
+EID 2015
+reward : 1
+
+Wave 30
+type : reward
+case : 5 100
+
+Wave 31
+type : boss
+EID 2006
+reward : 1
+
+Wave 32
+type : reward
+case : 4 100
+
+Wave 33
+type : boss
+EID 2009
+reward : 1
+

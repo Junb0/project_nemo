@@ -20,7 +20,7 @@ public class StageBlessingEffectSystem : MonoBehaviour
         stageBlessingController.OnUseBlessing
             .Subscribe(id =>
             {
-                if (notShowBlessing.Contains(id))
+                if (notShowBlessing.Contains(id) || SteamResume.Restoring)
                 {
                     return;
                 }

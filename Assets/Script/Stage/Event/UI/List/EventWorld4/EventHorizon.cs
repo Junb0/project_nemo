@@ -61,7 +61,7 @@ public class EventHorizon : StageEventObjUI
             persentText.gameObject.SetActive(true);
             persentText.text = stageTable[stageLevel] + "%";
         }
-        descText.text = $"모든 네모\n<sprite=0>데미지 +{10 * (stageLevel + 1)}%\n<sprite=2>최대체력 +{10 * (stageLevel + 1)}%";
+        descText.text = SteamText.T("stage.EventHorizon.1", 10 * (stageLevel + 1), 10 * (stageLevel + 1));
 
         TakeButton.onClick.RemoveAllListeners();
         TakeButton.onClick.AddListener(() =>
@@ -131,11 +131,11 @@ public class EventHorizon : StageEventObjUI
                 value = value,
                 plus = true
             });
-            eventResultObj.Init("사건의 지평선", "놀라운 광경을 목격했습니다.", true, resultList: resultList);
+            eventResultObj.Init(SteamText.T("stage.EventHorizon.2"), SteamText.T("stage.EventHorizon.3"), true, resultList: resultList);
         }
         else
         {
-            eventResultObj.Init("사건의 지평선", "더 이상 다가가는 것은 위험합니다..", false);
+            eventResultObj.Init(SteamText.T("stage.EventHorizon.2"), SteamText.T("stage.EventHorizon.4"), false);
         }
     }
 

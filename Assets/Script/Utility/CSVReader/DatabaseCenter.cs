@@ -180,6 +180,7 @@ public static class DatabaseCenter
         {
             writable.Load();
         }
+        SteamTables.Apply(db);
     }
 
     public static List<Database> GetAll()

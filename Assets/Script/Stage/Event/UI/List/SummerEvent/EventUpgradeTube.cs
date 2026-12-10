@@ -46,23 +46,23 @@ public class EventUpgradeTube : StageEventObjUI
         }
         if (tubeLevel == 0)
         {
-            descText.text = "모든 네모\n<sprite=1>근력 +15%\n<sprite=3>생명력 +15%";
+            descText.text = SteamText.T("stage.EventUpgradeTube.1");
         }
         else if (tubeLevel == 1)
         {
-            descText.text = "모든 네모\n<sprite=0>공격력 +20%<sprite=2>체력 +20%\n<sprite=1>근력 +20%<sprite=3>생명력 +20%";
+            descText.text = SteamText.T("stage.EventUpgradeTube.2");
         }
         else if (tubeLevel == 2)
         {
-            descText.text = "모든 네모\n<sprite=0>공격력 +20%<sprite=2>체력 +20%\n<sprite=1>근력 +50%<sprite=3>생명력 +30%";
+            descText.text = SteamText.T("stage.EventUpgradeTube.3");
         }
         else if (tubeLevel == 3)
         {
-            descText.text = "모든 네모\n<sprite=0>공격력 +40%<sprite=2>체력 +40%\n<sprite=1>근력 +80%<sprite=3>생명력 +40%";
+            descText.text = SteamText.T("stage.EventUpgradeTube.4");
         }
         else if (tubeLevel == 4)
         {
-            descText.text = "모든 네모\n<sprite=0>공격력 +40%<sprite=2>체력 +40%\n<sprite=1>근력 +120%<sprite=3>생명력 +50%";
+            descText.text = SteamText.T("stage.EventUpgradeTube.5");
             UpgradeButton.gameObject.SetActive(false);
         }
         tubeImage.sprite = tubeSprites[tubeLevel];
@@ -270,11 +270,11 @@ public class EventUpgradeTube : StageEventObjUI
                 });
             }
 
-            eventResultObj.Init("최강의 튜브를 만들자", "튜브를 성공적으로 만들었습니다!", true, resultList: resultList);
+            eventResultObj.Init(SteamText.T("stage.EventUpgradeTube.6"), SteamText.T("stage.EventUpgradeTube.7"), true, resultList: resultList);
         }
         else
         {
-            eventResultObj.Init("최강의 튜브를 만들자", "튜브가 터져버렸습니다...", false);
+            eventResultObj.Init(SteamText.T("stage.EventUpgradeTube.6"), SteamText.T("stage.EventUpgradeTube.8"), false);
         }
     }
     /*

@@ -92,7 +92,7 @@ public class EventDrinkMachine : StageEventObjUI
                 value = 0.3f,
                 layer = StatLayer.FinalMultiply,
             });
-            eventResultObj.Init("음료 자판기", "콜라의 톡 쏘는 맛이 일품입니다.(선택 네모 공격속도 30% 증가)", true);
+            eventResultObj.Init(SteamText.T("stage.EventDrinkMachine.1"), SteamText.T("stage.EventDrinkMachine.2"), true);
         }
         else if (result.id == 1)
         {
@@ -107,7 +107,7 @@ public class EventDrinkMachine : StageEventObjUI
                     value = 0.3f,
                     layer = StatLayer.FinalMultiply,
                 });
-            eventResultObj.Init("음료 자판기", "미칠정도로 맛이 없지만, 건강에는 좋은 모양입니다.(선택 네모 데미지 30% 증가)", true, resultList:resultList);
+            eventResultObj.Init(SteamText.T("stage.EventDrinkMachine.1"), SteamText.T("stage.EventDrinkMachine.3"), true, resultList:resultList);
         }
     }
     /*

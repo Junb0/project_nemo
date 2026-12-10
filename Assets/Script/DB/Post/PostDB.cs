@@ -1,10 +1,9 @@
+using LitJson;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UniRx;
-using LitJson;
-using BackEnd;
 
 public class Post
 {
@@ -14,7 +13,6 @@ public class Post
     public string indate;
     public string author;
 
-    public PostType type;
     
     public List<PostItem> items = new List<PostItem>();
 }
@@ -49,7 +47,8 @@ public class PostDB : WritableDatabase, IDatabaseLoad
 
     public PostDB()
     {
-        LoadDataAll();
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
     public override void Load()
     {
@@ -67,115 +66,10 @@ public class PostDB : WritableDatabase, IDatabaseLoad
     }
     public void LoadDataAll()
     {
-        postList.Clear();
-        SendQueue.Enqueue(Backend.UPost.GetPostList,PostType.Admin, 10, bro =>
-        { 
-            JsonData jsonData = bro.GetReturnValuetoJSON()["postList"];
-            if (jsonData == null)
-            {
-                return;
-            }
-            for (int i = 0; i < jsonData.Count; i++)
-            {
-                AddPost(jsonData[i], PostType.Admin);
-            }
-
-            Debug.Log("Succsess Post DB");
-            RestoreRedDot();
-        });    
-
-        SendQueue.Enqueue(Backend.UPost.GetPostList,PostType.Rank, 10, bro =>
-        { 
-            JsonData jsonDatas = bro.GetReturnValuetoJSON()["postList"];
-
-            if (jsonDatas == null)
-            {
-                return;
-            }
-            for (int i = 0; i < jsonDatas.Count; i++)
-            {
-                AddPost(jsonDatas[i], PostType.Rank);
-            }
-
-            RestoreRedDot();
-        });    
-        SendQueue.Enqueue(Backend.UPost.GetPostList,PostType.Coupon, 10, bro =>
-        { 
-            JsonData jsonDatas = bro.GetReturnValuetoJSON()["postList"];
-
-            if (jsonDatas == null)
-            {
-                return;
-            }
-            for (int i = 0; i < jsonDatas.Count; i++)
-            {
-                Debug.Log("Add Coupon Post: " + jsonDatas[i].ToString());
-                AddPost(jsonDatas[i], PostType.Coupon);
-            }
-
-            RestoreRedDot();
-        });    
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
 
-    public void AddPost(JsonData jsonData, PostType postType)
-    {
-        Post post = new Post();
-        if(jsonData.ContainsKey("content"))
-        {
-            post.content = jsonData["content"].ToString();
-        }
-        else
-        {
-            post.content = "";
-        }
-
-        if(jsonData.ContainsKey("author"))
-        {
-            post.author = jsonData["author"].ToString();
-        }
-        if(jsonData.ContainsKey("rankType")) {
-            post.author = jsonData["rankType"].ToString();
-        }
-        post.title = jsonData["title"].ToString();
-        post.indate = jsonData["inDate"].ToString();
-
-        if(jsonData.ContainsKey("expirationDate"))
-        {
-            post.expirationDate = DateTime.Parse(jsonData["expirationDate"].ToString(), System.Globalization.CultureInfo.CreateSpecificCulture("KO-KR"));
-        }
-        else
-        {
-            post.expirationDate = DateTime.MaxValue; // No expiration date
-        }
-        post.type = postType;
-        for(int i = 0; i < jsonData["items"].Count; i++)
-        {
-            PostItem postItem = new PostItem();
-            if (jsonData["items"][i]["chartName"].ToString() == "items")
-            {
-                postItem.itemID = int.Parse(jsonData["items"][i]["item"]["item_id"].ToString());
-                postItem.itemType = ItemType.Item;
-                postItem.itemValue = int.Parse(jsonData["items"][i]["itemCount"].ToString());
-            }
-            else if (jsonData["items"][i]["chartName"].ToString() == "titles")
-            {
-                postItem.itemID = int.Parse(jsonData["items"][i]["item"]["title_id"].ToString());
-                postItem.itemType = ItemType.Title;
-                postItem.itemValue = 1; // Titles are usually given as a single item
-            }
-            else //fallback
-            {
-                postItem.itemID = int.Parse(jsonData["items"][i]["item"]["item_id"].ToString());
-                postItem.itemType = ItemType.Item;
-                postItem.itemValue = int.Parse(jsonData["items"][i]["itemCount"].ToString());
-            }
-            post.items.Add(postItem);
-        }
-
-        postList.Add(post);
-
-        Debug.Log("POST COUNT: " + postList.Count);
-    }
 
     /// <summary>
     /// 우편을 받는다. 서버 수령이 성공했을 때만 보상을 지급하고, 실패하면 우편을 그대로 두고 null을 돌려준다.
@@ -183,36 +77,8 @@ public class PostDB : WritableDatabase, IDatabaseLoad
     /// </summary>
     public List<ItemArgs> ReceivePost(Post post)
     {
-        BackendReturnObject bro = Backend.UPost.ReceivePostItem(post.type, post.indate);
-        if (!bro.IsSuccess())
-        {
-            Debug.LogError($"ReceivePostItem 실패: {bro.GetStatusCode()} {bro.GetMessage()}");
-            return null;
-        }
-
-        List<ItemArgs> itemArgsList = new List<ItemArgs>();
-        ItemsDB itemsDB = DatabaseCenter.Get<ItemsDB>();
-
-        if (post.items.Count > 0)
-        {
-            foreach (var item in post.items)
-            {
-                if (item.itemType == ItemType.Item)
-                {
-                    itemArgsList.Add(new ItemArgs(item.itemID, item.itemValue));
-                }
-                else if (item.itemType == ItemType.Title)
-                {
-                    DatabaseCenter.Get<PlayerTitleDB>().AddTitle(item.itemID);
-                }
-            }
-        }
-
-        itemsDB.AddItem(itemArgsList);
-        postList.Remove(post);
-        RestoreRedDot();
-        SaveDataManager.Instance.SaveImmediately();
-        return itemArgsList;
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return default;
     }
 
     public void RestoreRedDot()

@@ -93,7 +93,8 @@ public class NemoStatGetter
     public static NemoInfoDatabase.NemoStatData GetNemoStatData(int nemoId, int level = -1, int grade = -1)
     {
         NemoInfoDatabase.NemoStatData hapStat = GetNemoHapStat(nemoId, level, grade);
-        hapStat += GetAddPercentageStat(hapStat, GetTreasureStat(nemoId));
+        if (!SteamMode.Enabled) // 스팀판은 보물 없음
+            hapStat += GetAddPercentageStat(hapStat, GetTreasureStat(nemoId));
         // hapStat += GetAddPercentageStat(hapStat, NemoStatGetterCache.GetTreasureStatCache(nemoId));
 
 
@@ -122,6 +123,7 @@ public class NemoStatGetter
         {
             level = userNemoDB.GetLevel(nemoId);
         }
+        if (SteamMode.Enabled) return GetSteamHapStat(nemoId, nemoStat, addStats);
 
         (float att, float hp) equipStat = GetEquipStat(nemoId);
 
@@ -146,6 +148,25 @@ public class NemoStatGetter
             parseStat += GetAddPercentageStat(nemoStat, addStats[i]);
         }
 
+        return parseStat;
+    }
+
+    /// <summary>
+    /// 스팀판 기본 능력치(docs/steam/PLAN.md 2-9): 레벨 30 · 등급 3 · 장비 없음으로 고정하고, 잠재 · 장비 등급 · 장비 옵션은 뺀다.
+    /// 아웃게임 % 합과 타입 %는 OutGameValueDatabase에서 오는데 스팀 모드에서는 연구소 노드만 들어간다. 여기에 숙련 %를 더한다.
+    /// </summary>
+    private static NemoInfoDatabase.NemoStatData GetSteamHapStat(int nemoId, NemoInfoDatabase.NemoStatData nemoStat, Dictionary<OutGameValueType, float>[] addStats)
+    {
+        nemoStat.damage = GetDamage(nemoId, SteamMeta.STAT_GRADE, SteamMeta.BASE_LEVEL, 1, nemoStat, 0);
+        nemoStat.hp = GetHp(nemoId, SteamMeta.STAT_GRADE, SteamMeta.BASE_LEVEL, 0, 1);
+        NemoInfoDatabase.NemoStatData parseStat = nemoStat
+            + GetAddPercentageStat(nemoStat, GetAddOutGameStat())
+            + GetAddPercentageStat(nemoStat, GetTypeStat(nemoId))
+            + GetAddPercentageStat(nemoStat, SteamMeta.MasteryStat(nemoId))
+            + GetAddPercentageStat(nemoStat, SteamLab.StatBonus())
+            + GetAddPercentageStat(nemoStat, SteamMeta.CodexStat());
+        for (int i = 0; i < addStats.Length; ++i)
+            parseStat += GetAddPercentageStat(nemoStat, addStats[i]);
         return parseStat;
     }
 

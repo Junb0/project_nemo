@@ -2,7 +2,6 @@ using UnityEngine;
 using System;
 using System.Collections.Generic;
 using UniRx;
-using BackEnd;
 using System.Numerics;
 public class ItemTableLogManager
 {
@@ -24,7 +23,7 @@ public class ItemTableLogManager
         {
             Param param = new Param();
             param.Add("data", playerDataManager.AllData.ToString());
-            Backend.GameLog.InsertLogV2("UserCloudData", param);
+            OfflineGameLog.InsertLogV2("UserCloudData", param);
         });
 
 
@@ -57,7 +56,7 @@ public class ItemTableLogManager
         //             itemTableLog.Add(item.Key, item.Value.value);
         //         }
         //     }
-        //     Backend.GameLog.InsertLogV2("ItemTableLog", param);
+        //     OfflineGameLog.InsertLogV2("ItemTableLog", param);
         // });
     }
 

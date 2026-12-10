@@ -1,8 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using LitJson;
-using BackEnd;
 using UniRx;
 using CodeStage.AntiCheat.ObscuredTypes;
 using System.Linq;
@@ -277,6 +275,29 @@ public class UserDeckDB : WritableDatabase
 
         List<int> ownedNemos = DatabaseCenter.Get<UserNemoDB>().GetHasNemoIds().ToList();
         ownedNemos.Sort((a, b) => NemoStatGetter.GetTotalPower(b).CompareTo(NemoStatGetter.GetTotalPower(a)));
+        PlaceDeck(deckType, deckData, ownedNemos);
+    }
+
+    /// <summary>정한 유닛들로 덱을 놓는다(앞줄 근접 · 탱커, 뒷줄 나머지). 스팀 로비 덱 편성이 쓴다.</summary>
+    public void ApplyDeck(DeckType deckType, List<int> nemos)
+    {
+        DeckData deckData = saveData.deckDataDictionary[deckType];
+        deckData.nemoPosition.Clear();
+        PlaceDeck(deckType, deckData, nemos);
+    }
+
+    /// <summary>정한 유닛 · 자리로 덱을 놓는다(스팀 로비 드래그 배치).</summary>
+    public void ApplyDeck(DeckType deckType, Dictionary<int, Vector2Int> positions)
+    {
+        DeckData deckData = saveData.deckDataDictionary[deckType];
+        deckData.nemoPosition.Clear();
+        foreach (var p in positions) deckData.nemoPosition.Add(p.Key, p.Value);
+        OnDeckDataChange.OnNext((deckType, 0));
+        SaveDataManager.Instance.Save();
+    }
+
+    private void PlaceDeck(DeckType deckType, DeckData deckData, List<int> ownedNemos)
+    {
 
         NemoTypeInfoDatabase nemoTypeInfoDB = DatabaseCenter.Get<NemoTypeInfoDatabase>();
 

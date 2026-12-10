@@ -25,6 +25,7 @@ public class StageEventResultUI : MonoBehaviour
     private List<ArtifactIngameData> artifactId;
     public void Init(string result, string desc, bool isSuccess, Sprite spr = null, List<IResultObj> resultList = null, bool isAutoNext = true)
     {
+        SteamMetrics.EventResult(resultList);
         artifactId = new List<ArtifactIngameData>();
         resultDetailUI.gameObject.SetActive(true);
         closeButton.gameObject.SetActive(true);
@@ -65,7 +66,7 @@ public class StageEventResultUI : MonoBehaviour
         }
         if (isArtifact)
         {
-            closeButton.transform.GetChild(0).GetComponent<TMP_Text>().text = "확인";
+            closeButton.transform.GetChild(0).GetComponent<TMP_Text>().text = SteamText.T("stage.StageEventResultUI.1");
             closeButton.onClick.RemoveAllListeners();
             closeButton.onClick.AddListener(() =>
             {
@@ -75,7 +76,7 @@ public class StageEventResultUI : MonoBehaviour
         }
         else
         {
-            closeButton.transform.GetChild(0).GetComponent<TMP_Text>().text = "떠난다";
+            closeButton.transform.GetChild(0).GetComponent<TMP_Text>().text = SteamText.T("stage.StageEventResultUI.2");
             closeButton.onClick.RemoveAllListeners();
             closeButton.onClick.AddListener(() =>
             {

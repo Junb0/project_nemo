@@ -123,6 +123,7 @@ public class StageTraitController : MonoBehaviour, Iinit
             Debug.LogError("Invalid Trait ID : " + id);
             return;
         }
+        if (!SteamResume.Record(SteamResume.Act.Trait, id)) return;
         stageTraits[id].LevelUp();
         traitList[id].LevelUp();
 

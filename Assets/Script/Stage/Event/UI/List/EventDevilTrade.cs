@@ -116,7 +116,7 @@ public class EventDevilTrade : StageEventObjUI
                 id = artifactId[1]
             });
 
-            eventResultObj.Init("악마 행상인", "행상인이 알수없는 미소를 지으며 떠납니다..", true, resultList:resultList);
+            eventResultObj.Init(SteamText.T("stage.EventDevilTrade.1"), SteamText.T("stage.EventDevilTrade.2"), true, resultList:resultList);
         }
     }
     /*public override void ResultUI()

@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using Zenject;
 using UniRx;
 using System.Numerics;
-using BackEnd;
 
 public class LevelPassSystem : IInitializable
 {
@@ -134,7 +133,7 @@ public class LevelPassSystem : IInitializable
                 itemsDB.AddItem(cost.id, -cost.value);
                 Param param = new Param();
                 param.Add("purchase_world3_pass_login");
-                Backend.GameLog.InsertLogV2("purchase_other", param);
+                OfflineGameLog.InsertLogV2("purchase_other", param);
             }
 
             passSaveData.isWorld3 = true;
@@ -153,7 +152,7 @@ public class LevelPassSystem : IInitializable
                 itemsDB.AddItem(cost.id, -cost.value);
                 Param param = new Param();
                 param.Add("purchase_world4_pass_login");
-                Backend.GameLog.InsertLogV2("purchase_other", param);
+                OfflineGameLog.InsertLogV2("purchase_other", param);
             }
 
             passSaveData.isWorld4 = true;
@@ -275,7 +274,7 @@ public class LevelPassSystem : IInitializable
 
         Param param = new Param();
         param.Add("purchase_world3_pass");
-        Backend.GameLog.InsertLogV2("purchase_other", param);
+        OfflineGameLog.InsertLogV2("purchase_other", param);
 
         BuyPassWorld3();
     }
@@ -333,7 +332,7 @@ public class LevelPassSystem : IInitializable
 
         Param param = new Param();
         param.Add("purchase_world4_pass");
-        Backend.GameLog.InsertLogV2("purchase_other", param);
+        OfflineGameLog.InsertLogV2("purchase_other", param);
 
         BuyPassWorld4();
     }

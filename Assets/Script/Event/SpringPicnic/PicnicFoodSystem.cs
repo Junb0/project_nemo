@@ -2,7 +2,6 @@ using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
 using UniRx;
-using BackEnd;
 
 public class PicnicFoodSystem
 {
@@ -158,7 +157,7 @@ public class PicnicFoodSystem
             logParam.Add("food"+i, ids[i].id);
             logParam.Add("isNormal"+i, ids[i].isNormalMode);
         }
-        Backend.GameLog.InsertLogV2("PicnicFood", logParam);
+        OfflineGameLog.InsertLogV2("PicnicFood", logParam);
 
     }
 
@@ -208,7 +207,7 @@ public class PicnicFoodSystem
             logParam.Add("Reward"+rewards[i].id, rewards[i].reward.id);
             logParam.Add("RewardValue"+rewards[i].id, rewards[i].reward.value.ToString());
         }
-        Backend.GameLog.InsertLogV2("PicnicFoodReward", logParam);
+        OfflineGameLog.InsertLogV2("PicnicFoodReward", logParam);
 
         return rewards.ToArray();
     }

@@ -47,12 +47,12 @@ public class StageColosseumScoreSystem : MonoBehaviour
 
         // 일반 스테이지의 실패·부활 처리 대신 여기서 끝낸다.
         NormalStageSystem.STAGE_GAMEOVER = false;
-        namoDeckCreate.OnAllNamoDie.Take(1).Subscribe(_ => Finish("전멸")).AddTo(disposables);
+        namoDeckCreate.OnAllNamoDie.Take(1).Subscribe(_ => Finish(SteamText.T("stage.StageColosseumScoreSystem.1"))).AddTo(disposables);
         enemySpawner.OnAllEnemyDie.Subscribe(_ => OnBossDefeated()).AddTo(disposables);
 
         StageTimerBossUI timer = StageTimerBossUI.GetInstance();
         timer.SetTimer(ColosseumConfig.TIME_LIMIT, true);
-        timer.OnEndTimer.Take(1).Subscribe(_ => Finish("시간 종료")).AddTo(disposables);
+        timer.OnEndTimer.Take(1).Subscribe(_ => Finish(SteamText.T("stage.StageColosseumScoreSystem.2"))).AddTo(disposables);
 
         lap = 0;
         index = 0;
@@ -154,9 +154,9 @@ public class StageColosseumScoreSystem : MonoBehaviour
         LastEndReason = reason;
         OnFinished?.Invoke(score, killCount, lap, alive);
         AnalyticsLog.Event("colosseum_end",
-            new Firebase.Analytics.Parameter("score", (long)score),
-            new Firebase.Analytics.Parameter("kills", (long)killCount),
-            new Firebase.Analytics.Parameter("lap", (long)lap));
+            new AnalyticsLog.Parameter("score", (long)score),
+            new AnalyticsLog.Parameter("kills", (long)killCount),
+            new AnalyticsLog.Parameter("lap", (long)lap));
         gameObject.SetActive(false);
     }
 

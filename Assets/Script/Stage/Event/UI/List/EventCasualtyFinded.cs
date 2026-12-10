@@ -35,7 +35,7 @@ public class EventCasualtyFinded: StageEventObjUI
                 plus = true
             });
 
-            eventResultObj.Init("조난자 발견", "선행은 언젠가 되돌아 오는 법이죠.", true, resultList: resultList);
+            eventResultObj.Init(SteamText.T("stage.EventCasualtyFinded.1"), SteamText.T("stage.EventCasualtyFinded.2"), true, resultList: resultList);
         }
         else if (result.id == 1)
         {
@@ -50,7 +50,7 @@ public class EventCasualtyFinded: StageEventObjUI
                     value = 50,
                     plus = true,
                 });
-                eventResultObj.Init("조난자 발견", "선행은 언젠가 되돌아 오는 법이죠.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventCasualtyFinded.1"), SteamText.T("stage.EventCasualtyFinded.2"), true, resultList: resultList);
             }
         }
     }

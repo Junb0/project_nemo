@@ -2,9 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UniRx;
-using BackEnd;
-using LitJson;
-using Google.MiniJSON;
 using UnityEngine.Events;
 
 [DatabaseDependency(typeof(GuildDB))]
@@ -29,7 +26,7 @@ public class GuildRadeDB : Database, IDatabaseLoad
                 int myScore = guildDB.myGuildData.myGuildRadeScore;
                 if (myScore == -1)
                 {
-                    myScore = guildDB.GetGuildMemberScore(Backend.UserInDate);
+                    myScore = guildDB.GetGuildMemberScore(OfflinePlayer.UserInDate);
                 }
                 return myScore;
             }
@@ -64,42 +61,8 @@ public class GuildRadeDB : Database, IDatabaseLoad
         }
         GuildDB guildDB = DatabaseCenter.Get<GuildDB>();
         guildDB.myGuildData.myGuildRadeScore = myScore;
-
-        string rankTableName = "GuildRadeScore";
-        string key = "019746bf-f069-7d9f-8ef1-89cf9f5fbfe4";
-        Param param = new Param();
-
-        param.Add("score", score);
-
-        string rowIndate = string.Empty;
-
-        var bro = Backend.GameData.Get(rankTableName, new Where());
-        if (bro.IsSuccess())
-        {
-            if (bro.FlattenRows().Count > 0)
-            {
-                rowIndate = bro.FlattenRows()[0]["inDate"].ToString();
-            }
-            else
-            {
-                var bro2 = Backend.GameData.Insert(rankTableName, param);
-                if (bro2.IsSuccess())
-                {
-                    rowIndate = bro2.GetInDate();
-                }
-                else
-                {
-                    return;
-                }
-            }
-        }
-        else
-        {
-            return;
-        }
-        Backend.Leaderboard.User.UpdateMyDataAndRefreshLeaderboard(key, rankTableName, rowIndate, param);
-
-        guildDB.UpdateGuildAllRadeScore();
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
 }
     

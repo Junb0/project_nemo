@@ -2,8 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UniRx;
-using BackEnd;
-using LitJson;
 
 [DatabaseDependency(typeof(LabTreeInfoDatabase), typeof(OutGameValueInfoDatabase))]
 public class LabTreeDB : WritableDatabase, IDatabaseLoad
@@ -38,6 +36,12 @@ public class LabTreeDB : WritableDatabase, IDatabaseLoad
 
     public int GetTotalLevel()
     {
+        if (SteamMode.Enabled)
+        {
+            int sum = 0;
+            foreach (int id in DatabaseCenter.Get<LabTreeInfoDatabase>().GetLapTreeIds()) sum += GetLabTreeLevel(id);
+            return sum;
+        }
         int totalLevel = 0;
         foreach(var data in saveData.labTreeData)
         {
@@ -98,6 +102,7 @@ public class LabTreeDB : WritableDatabase, IDatabaseLoad
 
     public int GetLabTreeLevel(int labTreeId)
     {
+        if (SteamMode.Enabled) return DatabaseCenter.Get<SteamMetaDB>().GetLabLevel(labTreeId); // 스팀판: 세이브 키 SteamMeta
         if(saveData.labTreeData.ContainsKey(labTreeId))
         {
             return saveData.labTreeData[labTreeId].labTreeLevel;
@@ -108,6 +113,14 @@ public class LabTreeDB : WritableDatabase, IDatabaseLoad
 
     public bool AddLabTreeLevel(int labTreeId)
     {
+        if (SteamMode.Enabled)
+        {
+            var meta = DatabaseCenter.Get<SteamMetaDB>();
+            meta.SetLabLevel(labTreeId, meta.GetLabLevel(labTreeId) + 1);
+            meta.Save();
+            OnLabTreeLevelUp.OnNext(labTreeId);
+            return true;
+        }
         if (saveData.labTreeData.ContainsKey(labTreeId))
         {
             saveData.labTreeData[labTreeId].labTreeLevel += 1;

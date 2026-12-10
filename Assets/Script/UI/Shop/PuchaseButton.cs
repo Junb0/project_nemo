@@ -2,11 +2,9 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
-using UnityEngine.Purchasing;
 using Zenject;
 using UnityEngine.UI;
 using UniRx;
-using BackEnd;
 
 public class PuchaseButton : MonoBehaviour
 {
@@ -183,6 +181,6 @@ public class PuchaseButton : MonoBehaviour
         {
             param.Add("item" + itemArg.id.ToString(), itemArg.value.ToString());
         }
-        Backend.GameLog.InsertLogV2("iap_reward_p", param);
+        OfflineGameLog.InsertLogV2("iap_reward_p", param);
     }
 }

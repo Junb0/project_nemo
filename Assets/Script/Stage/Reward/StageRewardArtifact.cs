@@ -6,7 +6,6 @@ using UniRx;
 using UnityEngine.UI;
 using DG.Tweening;
 using TMPro;
-using BackEnd.Quobject.SocketIoClientDotNet.Client;
 
 public interface IStageReward
 {
@@ -63,6 +62,7 @@ public class StageRewardArtifact : MonoBehaviour, IStageReward, IStageRewardButt
         rejectButton.onClick.AddListener(() =>
         {
 
+            SteamMetrics.PickReward(0);
             NemoStageStatGetter.OnRejectArtifact.OnNext(UniRx.Unit.Default);
             StageSelectUnitUI.Instance.ClosePanel();
             Close();
@@ -96,6 +96,7 @@ public class StageRewardArtifact : MonoBehaviour, IStageReward, IStageRewardButt
     }
     public void Init(int[] id)
     {
+        id = SteamMission.Choices(id); // 스팀판 원정 등급 2: 선택지 하나 적게
         rewardFinish = false;
         if(animator == null)
         {
@@ -117,7 +118,7 @@ public class StageRewardArtifact : MonoBehaviour, IStageReward, IStageRewardButt
 
         
 
-        explainText.text = "아티팩트를 선택해 주세요";
+        explainText.text = SteamText.T("stage.StageRewardArtifact.1");
 
         reloadButton.Init(stageRewardUI, "start_reload_artifact");
         SetArtifact(id);
@@ -128,6 +129,7 @@ public class StageRewardArtifact : MonoBehaviour, IStageReward, IStageRewardButt
     }
     public void SetArtifact(int[] id)
     {
+        SteamMetrics.OfferReward("artifact", id);
         if (selectIndex != -1)
         {
             artifactPopupText[selectIndex].transform.DOMove(basePositions[selectIndex], 0.5f).SetEase(Ease.OutBack);
@@ -184,11 +186,12 @@ public class StageRewardArtifact : MonoBehaviour, IStageReward, IStageRewardButt
         }
         selectPos = id;
 
-        explainText.text = "아티팩트를 착용할 네모를 선택해 주세요";
+        explainText.text = SteamText.T("stage.StageRewardArtifact.2");
 
         StageSelectUnitUI.Instance.SelectUnitArtifact(artifactId[selectPos].id);
         StageSelectUnitUI.Instance.OnClickSubject.Subscribe(_ =>
         {
+            SteamMetrics.PickReward(artifactId[selectPos].id, _);
             NemoStageStatGetter.AddArtifactTry(_, artifactId[selectPos].id, artifactId[selectPos].enchantType);
             Close();
         }).AddTo(this);

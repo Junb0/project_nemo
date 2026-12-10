@@ -1,23 +1,9 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using BackEnd;
-using UnityEngine.SceneManagement;
 
+// ìŠ¤íŒ€íŒ: ì˜ˆì „ ê²ŒìŠ¤íŠ¸ ë¡œê·¸ì¸ ë²„íŠ¼. ë¡œê·¸ì¸ì´ ì—†ì–´ ì•„ë¬´ê²ƒë„ í•˜ì§€ ì•ŠëŠ”ë‹¤.
 public class MenuLogin : MonoBehaviour
 {
-    // Start is called before the first frame update
-    void Start()
-    {
-        
-    }
     public void Login()
     {
-        BackendReturnObject bro = Backend.BMember.GuestLogin("°Ô½ºÆ® ·Î±×ÀÎÀ¸·Î ·Î±×ÀÎÇÔ");
-        if (bro.IsSuccess())
-        {
-            Debug.Log("°Ô½ºÆ® ·Î±×ÀÎ¿¡ ¼º°øÇß½À´Ï´Ù");
-            SceneManager.LoadScene(1);
-        }
     }
 }

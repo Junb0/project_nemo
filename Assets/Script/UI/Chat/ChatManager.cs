@@ -27,7 +27,7 @@
 //     void Start()
 //     {
 //         // xxxx-xxxx-xxxxxx-xxxxxxx - 채팅 인증키
-//         ChatClient = new ChatClient(this, Backend.UserNickName);
+//         ChatClient = new ChatClient(this, OfflinePlayer.NickName);
 
 //         // // 인스펙터를 설정하지 않았을 경우, 아래와 같이 인자값으로 Chat UUID를 등록할 수 있습니다.
 //         // ChatClient = new ChatClient(this, "xxxx-xxxx-xxxxxx-xxxxxxx", "default"); 

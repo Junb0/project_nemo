@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using BackEnd;
 using UniRx;
 using UnityEngine;
 
@@ -126,7 +125,7 @@ public class ColosseumEventSystem
 
         Param param = new Param();
         foreach (var day in days) param.Add("day_" + day, true);
-        Backend.GameLog.InsertLogV2("ColosseumAttendance", param);
+        OfflineGameLog.InsertLogV2("ColosseumAttendance", param);
         return items;
     }
 

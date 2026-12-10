@@ -10,7 +10,6 @@ using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using Zenject;
 using UnityEngine.UI;
-using BackEnd;
 using UniRx;
 
 public class DisplayTowerInformation : MonoBehaviour
@@ -410,11 +409,11 @@ public class DisplayTowerInformation : MonoBehaviour
             return;
         }
 
-        if (stageInfo.stageCostStamina <= stamina)
+        if (F2PCut.EntryCost(F2PCut.STAMINA_ITEM_ID, stageInfo.stageCostStamina) <= stamina)
         {
-            if(stageInfo.stageCostStamina <= stamina)
+            if(F2PCut.EntryCost(F2PCut.STAMINA_ITEM_ID, stageInfo.stageCostStamina) <= stamina)
             {
-                DatabaseCenter.Get<ItemsDB>().AddItem(16, -stageInfo.stageCostStamina);
+                DatabaseCenter.Get<ItemsDB>().AddItem(16, -F2PCut.EntryCost(F2PCut.STAMINA_ITEM_ID, stageInfo.stageCostStamina));
             }
             else
             {
@@ -423,7 +422,7 @@ public class DisplayTowerInformation : MonoBehaviour
         }
         else
         {
-            int need = stageInfo.stageCostStamina - (int)stamina;
+            int need = F2PCut.EntryCost(F2PCut.STAMINA_ITEM_ID, stageInfo.stageCostStamina) - (int)stamina;
             popupAgent.PushPopup("Popup/StaminaPopup").GetComponent<StaminaPopup>().SetRequireStamina(need);
             return;
         }
@@ -452,13 +451,13 @@ public class DisplayTowerInformation : MonoBehaviour
         string stageinfoKey = stageLevel.world.ToString() + "-" + stageLevel.stage.ToString();
         StageInfoDatabase.StageInfo stageInfo = DatabaseCenter.Get<StageInfoDatabase>().GetStageInfo(stageinfoKey);
 
-        if (stageInfo.stageCostStamina <= stamina)
+        if (F2PCut.EntryCost(F2PCut.STAMINA_ITEM_ID, stageInfo.stageCostStamina) <= stamina)
         {
 
         }
         else
         {
-            int need = stageInfo.stageCostStamina - (int)stamina;
+            int need = F2PCut.EntryCost(F2PCut.STAMINA_ITEM_ID, stageInfo.stageCostStamina) - (int)stamina;
             popupAgent.PushPopup("Popup/StaminaPopup").GetComponent<StaminaPopup>().SetRequireStamina(need);
             return;
         }
@@ -466,12 +465,12 @@ public class DisplayTowerInformation : MonoBehaviour
         NormalStageSystem.STAGE_TYPE = StageType.STAGE;
          popupAgent.ShowYesOrNo(
                 stageLevel.world + "-" + stageLevel.stage + " 스테이지를 즉시 완료하여 보상을 받습니다.\n"
-                + stageInfo.stageCostStamina + "개의 스태미너가 소모됩니다.",
+                + F2PCut.EntryCost(F2PCut.STAMINA_ITEM_ID, stageInfo.stageCostStamina) + "개의 스태미너가 소모됩니다.",
                 () =>
                 {
-                    if (stageInfo.stageCostStamina <= stamina)
+                    if (F2PCut.EntryCost(F2PCut.STAMINA_ITEM_ID, stageInfo.stageCostStamina) <= stamina)
                     {
-                        DatabaseCenter.Get<ItemsDB>().AddItem(16, -stageInfo.stageCostStamina);
+                        DatabaseCenter.Get<ItemsDB>().AddItem(16, -F2PCut.EntryCost(F2PCut.STAMINA_ITEM_ID, stageInfo.stageCostStamina));
                     }
                     else
                     {
@@ -487,7 +486,7 @@ public class DisplayTowerInformation : MonoBehaviour
                     itemRewardPopup.SetReward(stageReward.items);
                     Param param = new Param();
                     param.Add("stageKey", stageLevel.stage);
-                    Backend.GameLog.InsertLogV2("StageSkip", param);
+                    OfflineGameLog.InsertLogV2("StageSkip", param);
                 },
                 () =>
                 {

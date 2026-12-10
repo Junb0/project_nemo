@@ -29,7 +29,7 @@ public class EventScheduleMiracle : StageEventObjUI
                     grade = 4
                 });
 
-                eventResultObj.Init("예정된 기적", "당신의 여정에 강대한 힘을 부여합니다", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventScheduleMiracle.1"), SteamText.T("stage.EventScheduleMiracle.2"), true, resultList: resultList);
         }
     }
     /*

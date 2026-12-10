@@ -56,7 +56,7 @@ public class EventHighTechRabo : StageEventObjUI
                     plus = false
                 });
 
-                eventResultObj.Init("최첨단 연구실", "핵심 연구대상을 가로챘습니다", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventHighTechRabo.1"), SteamText.T("stage.EventHighTechRabo.2"), true, resultList: resultList);
 
         }
         else if (result.id == 1)
@@ -74,11 +74,11 @@ public class EventHighTechRabo : StageEventObjUI
                     id = -1,
                     grade = 4
                 });
-                eventResultObj.Init("최첨단 연구실", "핵심 연구대상을 가로챘습니다", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventHighTechRabo.1"), SteamText.T("stage.EventHighTechRabo.2"), true, resultList: resultList);
             }
             else
             {
-                eventResultObj.Init("최첨단 연구실", "무리였습니다..", false);
+                eventResultObj.Init(SteamText.T("stage.EventHighTechRabo.1"), SteamText.T("stage.EventHighTechRabo.3"), false);
             }
         }
     }

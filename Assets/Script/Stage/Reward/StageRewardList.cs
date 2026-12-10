@@ -242,7 +242,7 @@ public class RewardBlessingObj : StageRewardEvent
             blessingList[randomIndex] = temp;
         }
         //stageReward.Init(new int[3] { 101 + StageSeedSystem.RandomInt(0, 32), 101 + StageSeedSystem.RandomInt(0, 32), 101 + StageSeedSystem.RandomInt(0, 32) });
-        stageReward.Init(new int[3] { blessingList[0].Id, blessingList[1].Id, blessingList[2].Id });
+        stageReward.Init(SteamLab.BlessingChoices(blessingList));
         stageReward.OnEndActSubject.Take(1).Subscribe(_ =>
         {
             onEndActSubject.OnNext(_);
@@ -277,7 +277,7 @@ public class RewardBlessingHighObj : StageRewardEvent
             blessingList[randomIndex] = temp;
         }
         //stageReward.Init(new int[3] { 101 + StageSeedSystem.RandomInt(0, 32), 101 + StageSeedSystem.RandomInt(0, 32), 101 + StageSeedSystem.RandomInt(0, 32) });
-        stageReward.Init(new int[3] { blessingList[0].Id, blessingList[1].Id, blessingList[2].Id });
+        stageReward.Init(SteamLab.BlessingChoices(blessingList));
         stageReward.OnEndActSubject.Take(1).Subscribe(_ =>
         {
             onEndActSubject.OnNext(_);

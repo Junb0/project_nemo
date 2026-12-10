@@ -60,10 +60,13 @@ public class NamoGunner : Namo
         G.transform.rotation = targetRotation;
         G.transform.GetChild(0).localScale = new Vector3(2, GetTargetDisF()*5, 1f);
         G.transform.GetChild(0).GetComponent<SpriteRenderer>().sprite = attackObjRedSprite;
+        if (GetTargetNamo() == null) break; // 방아쇠를 당기는 사이 표적이 먼저 죽었다. 전에도 예외로 여기서 멈췄다
+        Vector3 hitPos = GetTargetNamo().GetMyTransform().position; // 이 한 발에 죽으면 표적이 비워진다
         GetTargetNamo().GetDamage(GetAttDamage(), critical+100, criticalDamage, this, GetSkillFactorSkill3(0)*GetSkillDamagePersent(2));
         GameObject G2 = SummonAttackObj(effectRed);
-        G2.transform.position = GetTargetNamo().GetMyTransform().position;
+        G2.transform.position = hitPos;
         EventBroadcaster.Broadcast(new PlaySFX(528, transform.position));
+        if (GetTargetNamo() == null) break; // 남은 발은 쏘지 않는다(전에도 여기서 멈춰 공격 횟수는 같다)
         KnockBack(14);
 
         void KnockBack(float power)
@@ -139,18 +142,23 @@ public class NamoGunner : Namo
         if(a==0)
         {
             G.transform.GetChild(0).GetComponent<SpriteRenderer>().sprite = attackObjSprite;
+            if (GetTargetNamo() == null) break; // 방아쇠를 당기는 사이 표적이 먼저 죽었다. 전에도 예외로 여기서 멈췄다
+            Vector3 hitPos = GetTargetNamo().GetMyTransform().position; // 이 한 발에 죽으면 표적이 비워진다
             GetTargetNamo().GetDamage(GetAttDamage(), critical, criticalDamage, this, 100);
             GameObject G2 = SummonAttackObj(effect);
-            G2.transform.position = GetTargetNamo().GetMyTransform().position;
+            G2.transform.position = hitPos;
         }
         else
         {
             G.transform.GetChild(0).GetComponent<SpriteRenderer>().sprite = attackObjRedSprite;
+            if (GetTargetNamo() == null) break; // 방아쇠를 당기는 사이 표적이 먼저 죽었다. 전에도 예외로 여기서 멈췄다
+            Vector3 hitPos = GetTargetNamo().GetMyTransform().position; // 이 한 발에 죽으면 표적이 비워진다
             GetTargetNamo().GetDamage(GetAttDamage(), critical, criticalDamage, this, GetSkillFactorSkill1(0)*GetSkillDamagePersent(0));
             GameObject G2 = SummonAttackObj(effectRed);
-                G2.transform.position = GetTargetNamo().GetMyTransform().position;
+                G2.transform.position = hitPos;
         }
         EventBroadcaster.Broadcast(new PlaySFX(528, transform.position));
+        if (GetTargetNamo() == null) break; // 남은 발은 쏘지 않는다(전에도 여기서 멈춰 공격 횟수는 같다)
         }
         
     }

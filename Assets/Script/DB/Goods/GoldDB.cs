@@ -1,8 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using BackEnd;
-using LitJson;
 using UniRx;
 
 public class GoldData : GoodsDataBase

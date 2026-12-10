@@ -53,11 +53,11 @@ public class EventTwoBox : StageEventObjUI
                     grade = grade
                 });
                 }
-                eventResultObj.Init("두개의 상자", "섬세한 상자를 열어 값진 보물을 획득했습니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventTwoBox.1"), SteamText.T("stage.EventTwoBox.2"), true, resultList: resultList);
             }
             else
             {
-                eventResultObj.Init("두개의 상자", "섬세한 상자를 열었으나 아무것도 들어있지 않습니다.", false);
+                eventResultObj.Init(SteamText.T("stage.EventTwoBox.1"), SteamText.T("stage.EventTwoBox.3"), false);
             }
 
         }
@@ -84,7 +84,7 @@ public class EventTwoBox : StageEventObjUI
                     id = -1,
                     grade = grade
                 });
-            eventResultObj.Init("두개의 상자", "허름한 상자를 열어 보물을 획득했습니다.", true, resultList: resultList);
+            eventResultObj.Init(SteamText.T("stage.EventTwoBox.1"), SteamText.T("stage.EventTwoBox.4"), true, resultList: resultList);
         }
     }
     /*

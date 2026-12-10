@@ -56,6 +56,7 @@ public class StageRewardTrait : MonoBehaviour, IStageReward
     }
     public void Init(int[] id)
     {
+        id = SteamMission.Choices(id); // 스팀판 원정 등급 2: 선택지 하나 적게
         rewardFinish = false;
         if(animator == null)
         {
@@ -91,6 +92,7 @@ public class StageRewardTrait : MonoBehaviour, IStageReward
     }
     public void SetTrait(int[] id)
     {
+        SteamMetrics.OfferReward("trait", id);
         traitId = id;
 
 
@@ -133,6 +135,7 @@ public class StageRewardTrait : MonoBehaviour, IStageReward
         {
             return;
         }
+        SteamMetrics.PickReward(selectPos);
         StageBinder.stageTraitController.LevelUp(selectPos);
         DescObj.SetActive(false);
         for (int i = 0; i < traitObjs.Length; i++)

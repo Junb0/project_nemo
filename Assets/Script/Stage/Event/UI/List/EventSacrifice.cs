@@ -137,7 +137,7 @@ public class EventSacrifice : StageEventObjUI
                     pos = pos
                 });
 
-                eventResultObj.Init("희생의 성소", "제물을 바치자 성소가 이에 응답합니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventSacrifice.1"), SteamText.T("stage.EventSacrifice.2"), true, resultList: resultList);
             }
             else
             {
@@ -153,7 +153,7 @@ public class EventSacrifice : StageEventObjUI
                     plus = false,
                     pos = pos
                 });
-                eventResultObj.Init("희생의 성소", "제물을 바쳤으나 아무런 변화가 없습니다.", true, resultList: resultList);
+                eventResultObj.Init(SteamText.T("stage.EventSacrifice.1"), SteamText.T("stage.EventSacrifice.3"), true, resultList: resultList);
             }
         }
     }

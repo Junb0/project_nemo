@@ -25,6 +25,8 @@ public class AttendanceStartPopup : MonoBehaviour
     {
         this.attendanceSystem = attendanceSystem;
         this.limitTimePackageSystem = limitTimePackageSystem;
+        // 스팀판: 로비 진입 때 뜨던 출석 · 기간 한정 패키지 · 스토어 리뷰 팝업을 띄우지 않는다(F2PCut).
+        if (F2PCut.Enabled) { isActive = false; return; }
         Regist();
 
         Observable.NextFrame().Take(1).Subscribe(_ =>

@@ -23,8 +23,8 @@ public class ActClear : MonoBehaviour
     {
         int num = StageBinder.normalStageSystem.ActIndex+1;
 
-        this.mana.text = "마나 : " + mana;
-        clear.text = "액트 "+num+" 클리어!";
+        this.mana.text = SteamText.T("stage.ActClear.1") + mana;
+        clear.text = SteamText.T("stage.ActClear.2")+num+SteamText.T("stage.ActClear.3");
         clearDetail.text = "Act "+num+" / 8";
         //모든 자식 오브젝트를 찾아서 활성화 시킨다.
         for (int i = 0; i < transform.childCount; i++)

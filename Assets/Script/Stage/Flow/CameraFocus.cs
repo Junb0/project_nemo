@@ -29,9 +29,10 @@ public class CameraFocus : MonoBehaviour
         enableEffect = graphicSystemDB.expansionEffect;
         mainCamera = GetComponent<Camera>();
 
-        float defaultAspect = 1080 / 1920f;
-        float currentAspect = (float)Screen.width / (float)Screen.height;
-        mainCamera.orthographicSize *= defaultAspect / currentAspect;
+        // 스팀판: 가로 전장이면 카메라를 90도 돌리고 전장 전체가 들어오게(SteamLandscape). 모바일 식은 orthographicSize * (1080/1920) / 화면 비율.
+        mainCamera.orthographicSize = SteamLandscape.OrthoSize(mainCamera.orthographicSize);
+        transform.rotation = SteamLandscape.ViewRotation;
+        SteamBattleLayout.Apply();
         size = mainCamera.orthographicSize;
     }
 

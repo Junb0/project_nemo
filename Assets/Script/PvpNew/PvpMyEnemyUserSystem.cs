@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UniRx;
 using Zenject;
-using BackEnd;
 using System;
 using Unity.Mathematics;
 
@@ -71,57 +70,7 @@ public class PvpMyEnemyUserSystem : MonoBehaviour
     }
     public void FindBattleUser()
     {
-        if (trans.childCount > 0)
-        {
-            foreach (Transform child in trans)
-            {
-                Destroy(child.gameObject);
-            }
-        }
-
-        BackEnd.Leaderboard.BackendUserLeaderboardReturnObject bro = null;
-        bro = Backend.Leaderboard.User.GetMyLeaderboard(key, 10);
-
-        if (bro.IsSuccess() == false)
-        {
-            return;
-        }
-
-        Debug.Log("리더보드 총 유저 등록 수 : " + bro.GetTotalCount());
-
-        PlayerFriendDB playerFriendDB = DatabaseCenter.Get<PlayerFriendDB>();
-        List<BackEnd.Leaderboard.UserLeaderboardItem> userList = new List<BackEnd.Leaderboard.UserLeaderboardItem>();
-        foreach (BackEnd.Leaderboard.UserLeaderboardItem item in bro.GetUserLeaderboardList())
-        {
-            if (item.gamerInDate == Backend.PlayerInDate)
-            {
-                continue; // Skip the current user
-            }
-            userList.Add(item);
-        }
-        //shuffle the list
-        for (int i = 0; i < userList.Count; i++)
-        {
-            int randomIndex = UnityEngine.Random.Range(i, userList.Count);
-            var temp = userList[i];
-            userList[i] = userList[randomIndex];
-            userList[randomIndex] = temp;
-        }
-        List<(string, int)> findEnemyUserList = new List<(string, int)>();
-
-        int userCount = pvpRankSystem.GetMyTierData().id >= 15 ? 1 : 3;
-
-        for (int i = 0; i < math.min(userCount, userList.Count); i++)
-        {
-            if (i >= enemyDecks.Length)
-            {
-                GameObject enemyDeck = Instantiate(enemyDeckPrefab, trans);
-                container.Inject(enemyDeck.GetComponent<PvpUserDeckObj>());
-                enemyDeck.GetComponent<RankObj>().InitPvpUser(playerFriendDB.GetPlayerData(userList[i].gamerInDate), int.Parse(userList[i].score));
-                findEnemyUserList.Add((userList[i].gamerInDate, int.Parse(userList[i].score)));
-            }
-        }
-        NewPvpDB pvpDB = DatabaseCenter.Get<NewPvpDB>();
-        pvpDB.SetFindEnemyUserList(findEnemyUserList);
+        // 스팀판: 오프라인이라 서버 호출을 지웠다(docs/steam/PLAN.md 1-6).
+        return;
     }
 }

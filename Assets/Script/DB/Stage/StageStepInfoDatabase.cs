@@ -9,6 +9,8 @@ public class StageFlow
     public List<Wave> waves;
     public List<int> traitID;
     public int totalReward;
+    // 적 체력 · 공격 곡선의 웨이브 분모(한 판을 몇 웨이브로 보나). 모바일판 데이터는 줄이 없어 60. 스팀판 판은 txt에 "curvewaves = 12"처럼 쓴다.
+    public int curveWaves = StageWaveEnemySpawn.MOBILE_CURVE_WAVES;
     public StageFlow()
     {
         waves = new List<Wave>();
@@ -37,6 +39,7 @@ public class BattleWave : Wave
         public float size;
         public float attack;
         public float hp;
+        public bool elite; // 스팀 원정 등급 8: 스킬을 쓰는 적(SteamMission)
         public NemoInfoDatabase.NemoStatData statData;
     }
 }
@@ -166,7 +169,7 @@ public class StageStepInfoDatabase : Database
             stageInfoDB = anotherStageInfoDatabaseFactory.GetAnotherStoryStageInfoDB(NormalStageSystem.GetStageWorld());
         }
         stageName = stageName.Replace("-","_");
-        TextAsset textAsset = AddressableLoader.Load<TextAsset>((anotherStage?"A":"" ) + "Stage/stage_" + stageName);
+        TextAsset textAsset = (anotherStage ? null : SteamDevRun.LoadOverride()) ?? AddressableLoader.Load<TextAsset>((anotherStage?"A":"" ) + "Stage/stage_" + stageName);
         StagePatternInfoDatabase stagePatternInfoDB = DatabaseCenter.Get<StagePatternInfoDatabase>();
 
         StageFlow stageFlow = new StageFlow();
@@ -178,6 +181,7 @@ public class StageStepInfoDatabase : Database
         Wave wave = null;
 
         bool eventTable = false;
+        string steamTrait = null;
 
 
         stageFlow.eventTable = new List<int>();
@@ -259,6 +263,15 @@ public class StageStepInfoDatabase : Database
             else if (commds[0] == "totalreward")
             {
                 //stageFlow.totalReward = int.Parse(commds[2]);
+            }
+            else if (commds[0] == "curvewaves")
+            {
+                stageFlow.curveWaves = int.Parse(commds[2]);
+            }
+            else if (commds[0] == "steamtrait")
+            {
+                // 스팀판: 등장 속성. 모바일 txt의 "Trait" 줄은 아래에서 stage_info 값으로 덮이므로 따로 둔다. "random"이면 10종 중 5종.
+                steamTrait = commds[2];
             }
             else if (commds[0] == "eventlist")
             {
@@ -424,7 +437,11 @@ public class StageStepInfoDatabase : Database
 
         Debug.Log("StageFlow TraitID Init");
         stageFlow.traitID = new List<int>();
-        if (stageInfoDB.GetStageInfo(stageName).trait == "")
+        if (steamTrait != null && steamTrait != "random")
+        {
+            foreach (string t in steamTrait.Split('/')) stageFlow.traitID.Add(int.Parse(t));
+        }
+        else if (steamTrait == "random" || stageInfoDB.GetStageInfo(stageName).trait == "")
         {
             int[] traitID = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
             //셔플
@@ -449,6 +466,7 @@ public class StageStepInfoDatabase : Database
             }
         }
         Debug.Log("StageFlow TraitID Init Complete" + stageFlow.traitID.Count);
+        SteamMission.Prepare(stageFlow); // 스팀판: 엘리트 웨이브 · 끝없는 원정
 
 
         return stageFlow;

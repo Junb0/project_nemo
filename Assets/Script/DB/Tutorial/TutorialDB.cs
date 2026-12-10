@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UniRx;
-using BackEnd;
 
 public class TutorialDB : WritableDatabase, IDatabaseLoad
 {
@@ -30,6 +29,7 @@ public class TutorialDB : WritableDatabase, IDatabaseLoad
 
     public bool IsClearedTutorial(int tutorialId)
     {
+        if (SteamMode.Enabled) return true; // 스팀판: 모바일 튜토리얼은 모두 끝난 것으로(docs/steam/PLAN.md 2-10)
         if(_tutorialSaveData.clearedTutorialIdList == null)
         {
             return false;
@@ -46,7 +46,7 @@ public class TutorialDB : WritableDatabase, IDatabaseLoad
         if(_tutorialSaveData.clearedTutorialIdList.Contains(tutorialId) == false)
         {
             _tutorialSaveData.clearedTutorialIdList.Add(tutorialId);
-            AnalyticsLog.Event("tutorial_step", new Firebase.Analytics.Parameter("tutorial_id", (long)tutorialId));
+            AnalyticsLog.Event("tutorial_step", new AnalyticsLog.Parameter("tutorial_id", (long)tutorialId));
         }
 
         SaveDataManager.Instance.Save();

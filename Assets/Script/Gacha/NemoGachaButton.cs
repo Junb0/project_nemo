@@ -4,7 +4,6 @@ using UnityEngine;
 using TMPro;
 using UniRx;
 using Zenject;
-using BackEnd;
 
 public class NemoGachaButton : GachaButton
 {
@@ -135,13 +134,13 @@ public class NemoGachaButton : GachaButton
         {
             param.Add("item" + i, gachaResult[i]);
         }
-        Backend.GameLog.InsertLogV2(gachaType, param);
+        OfflineGameLog.InsertLogV2(gachaType, param);
     }
 
     public void Log4Star(int unitId)
     {
         Param param = new Param();
         param.Add("unitId", unitId);
-        Backend.GameLog.InsertLogV2("Nemo4StarFloor", param);
+        OfflineGameLog.InsertLogV2("Nemo4StarFloor", param);
     }
 }

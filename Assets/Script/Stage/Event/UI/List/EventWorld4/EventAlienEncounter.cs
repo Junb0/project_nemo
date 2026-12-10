@@ -76,7 +76,7 @@ public class EventAlienEncounter : StageEventObjUI
             {
                 NemoOtherStat.AddStat(i, NamoStat.StatType.k_Shield, 1);
             }
-            eventResultObj.Init("외계 네모 조우", "그들이 우리에게 쉴드 발생 장치를 선물했습니다.(전체 쉴드+1)", true);
+            eventResultObj.Init(SteamText.T("stage.EventAlienEncounter.1"), SteamText.T("stage.EventAlienEncounter.2"), true);
         }
         else if (result.id == 1)
         {
@@ -84,11 +84,11 @@ public class EventAlienEncounter : StageEventObjUI
             {
                 if (nemoPos == -1) nemoPos = 0;
                 NemoOtherStat.AddStat(nemoPos, NamoStat.StatType.k_Grow, 3);
-                eventResultObj.Init("외계 네모 조우", "그들의 간식을 강탈했습니다.(선택 네모 성장+3)", true);
+                eventResultObj.Init(SteamText.T("stage.EventAlienEncounter.1"), SteamText.T("stage.EventAlienEncounter.3"), true);
             }
             else
             {
-                eventResultObj.Init("외계 네모 조우", "우리보다 미세하게 강하군요..", false);
+                eventResultObj.Init(SteamText.T("stage.EventAlienEncounter.1"), SteamText.T("stage.EventAlienEncounter.4"), false);
             }
         }
     }

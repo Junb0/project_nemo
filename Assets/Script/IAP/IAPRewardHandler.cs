@@ -2,7 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
-using BackEnd;
 using UniRx;
 using System;
 
@@ -123,7 +122,7 @@ public class IAPRewardHandler : IDisposable
         }
         catch (System.Exception e)
         {
-            Backend.GameLog.InsertLogV2("iap_error", new Param().Add("error", e.Message));
+            OfflineGameLog.InsertLogV2("iap_error", new Param().Add("error", e.Message));
         }
 
         OnPurchaseSubject.OnNext(Unit.Default);
@@ -151,7 +150,7 @@ public class IAPRewardHandler : IDisposable
         {
             param.Add("item" + itemArg.id.ToString(), itemArg.value.ToString());
         }
-        Backend.GameLog.InsertLogV2("iap_reward_p", param);
+        OfflineGameLog.InsertLogV2("iap_reward_p", param);
 
         Debug.Log("LogRewardItem: " + productID + " - " + itemArgs.Count + " items logged.");
     }

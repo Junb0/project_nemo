@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine.UI;
 using UnityEngine;
 using TMPro;
-using BackEnd;
 
 public class UserExpBar : MonoBehaviour
 {
@@ -30,8 +29,8 @@ public class UserExpBar : MonoBehaviour
             UserDataDB userDataDB = DatabaseCenter.Get<UserDataDB>();
             PlayerLevelInfoDatabase playerLevelDB = DatabaseCenter.Get<PlayerLevelInfoDatabase>();
 
-            int playerLevel = userDataDB.GetPlayerLevel(Backend.PlayerInDate);
-            int playerExp = userDataDB.GetPlayerExp(Backend.PlayerInDate);
+            int playerLevel = userDataDB.GetPlayerLevel(OfflinePlayer.PlayerInDate);
+            int playerExp = userDataDB.GetPlayerExp(OfflinePlayer.PlayerInDate);
             int maxExp = playerLevelDB.GetRequireExp(playerLevel);
 
             bar.fillAmount = (float)playerExp / maxExp;
