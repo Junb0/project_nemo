@@ -25,6 +25,7 @@ public class StageEventResultUI : MonoBehaviour
     private List<ArtifactIngameData> artifactId;
     public void Init(string result, string desc, bool isSuccess, Sprite spr = null, List<IResultObj> resultList = null, bool isAutoNext = true)
     {
+        SteamMetrics.EventResult(resultList);
         artifactId = new List<ArtifactIngameData>();
         resultDetailUI.gameObject.SetActive(true);
         closeButton.gameObject.SetActive(true);

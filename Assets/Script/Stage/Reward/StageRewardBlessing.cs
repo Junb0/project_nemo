@@ -99,6 +99,7 @@ public class StageRewardBlessing : MonoBehaviour, IStageReward,IStageRewardButto
     public void SetBlessing(int[] id)
     {
         EnsureCards(id.Length);
+        SteamMetrics.OfferReward("blessing", id);
         blessingId = id;
         DescObj.SetActive(true);
         for (int i = 0; i < blessingObjs.Length; i++)
@@ -162,6 +163,7 @@ public class StageRewardBlessing : MonoBehaviour, IStageReward,IStageRewardButto
         rewardFinish = true;
         ButtonClose();
         DescObj.SetActive(false);
+        SteamMetrics.PickReward(selectPos);
         StageBinder.stageBlessingController.UseBlessing(selectPos);
         for (int i = 0; i < blessingObjs.Length; i++)
         {

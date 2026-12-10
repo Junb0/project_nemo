@@ -31,6 +31,7 @@ public class StagePause : MonoBehaviour
                 {
                     pvpRankSystem.SetResult(false);
                 }
+                SteamMetrics.EndRun("giveup");
                 Time.timeScale = 1;
 
                 var list = AttObject.Instances;

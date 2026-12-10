@@ -635,6 +635,21 @@ public static class SteamRunPrototype
         CurrentPhase = Phase.Start;
     }
 
+    /// <summary>플레이 중에 끄기(판 도중 종료 기록 확인용).</summary>
+    public static string PlayStop() { EditorApplication.ExitPlaymode(); return "플레이 종료"; }
+
+    /// <summary>플레이 중에 퇴각(일시정지 창의 퇴각 → 예)까지 눌러 본다.</summary>
+    public static string PlayGiveUp()
+    {
+        var pause = UnityEngine.Object.FindFirstObjectByType<StagePause>();
+        if (pause == null) return "판 안이 아님";
+        pause.GameEnd();
+        var popup = UnityEngine.Object.FindFirstObjectByType<YesOrNoPopup>();
+        if (popup == null) return "확인 창이 안 떴음";
+        ((UnityEngine.UI.Button)new SerializedObject(popup).FindProperty("yesButton").objectReferenceValue).onClick.Invoke();
+        return "퇴각 누름";
+    }
+
     private static void EndRun(string row)
     {
         Row(row);

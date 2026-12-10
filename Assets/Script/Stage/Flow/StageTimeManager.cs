@@ -20,13 +20,15 @@ public class StageTimeManager
 
     public void SetSpeed(float newSpeed)
     {
+        bool changed = speed != newSpeed;
         speed = newSpeed;
+        if (changed) SteamMetrics.Speed(newSpeed);
         ApplyTimeScale();
     }
 
     public void Stop(TimeStopReason reason)
     {
-        stopReasons.Add(reason);
+        if (stopReasons.Add(reason) && reason == TimeStopReason.Pause) SteamMetrics.Pause();
         ApplyTimeScale();
     }
 

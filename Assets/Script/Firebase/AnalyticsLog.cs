@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// 신규 유저 퍼널·리텐션 분석 이벤트를 부르는 자리. 모바일판은 Firebase Analytics로 보냈다(이벤트 목록 docs/ANALYTICS.md).
-/// 스팀판은 Firebase를 지웠고 아무것도 보내지 않는다(docs/steam/PLAN.md 1-4, 1-6). 호출부는 그대로 두어 나중에 다른 분석을 붙일 수 있게 했다.
+/// 스팀판은 Firebase를 지웠고 아무것도 보내지 않는다(docs/steam/PLAN.md 1-4, 1-6). 플레이테스트 지표는 SteamMetrics가 로컬 파일로 남기고, 여기서는 tutorial_step만 넘긴다.
 /// </summary>
 public static class AnalyticsLog
 {
@@ -18,7 +18,10 @@ public static class AnalyticsLog
 
     public static void SetReady() { }
 
-    public static void Event(string name, params Parameter[] parameters) { }
+    public static void Event(string name, params Parameter[] parameters)
+    {
+        if (name == "tutorial_step" && parameters.Length > 0) SteamMetrics.TutorialStep(parameters[0].Value);
+    }
 
     public static void UserProperty(string name, string value) { }
 

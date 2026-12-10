@@ -128,6 +128,7 @@ public abstract class StageEventObjUI : MonoBehaviour, IAutoObject, ISelectUI
     public virtual void ShowEventSelectUI()
     {
         eventState = EventState.ChoiceDisplaying;
+        SteamMetrics.BeginEvent();
         HideUI();
         eventSelectObj.SetActive(true);
         SelectUI();
@@ -159,6 +160,7 @@ public abstract class StageEventObjUI : MonoBehaviour, IAutoObject, ISelectUI
     {
         HideUI();
         if (isEnd) return;
+        SteamMetrics.EndEvent(stageEvent, result);
         onEndActSubject.OnNext(Unit.Default);
         isEnd = true;
     }

@@ -91,6 +91,7 @@ public class StageRewardTrait : MonoBehaviour, IStageReward
     }
     public void SetTrait(int[] id)
     {
+        SteamMetrics.OfferReward("trait", id);
         traitId = id;
 
 
@@ -133,6 +134,7 @@ public class StageRewardTrait : MonoBehaviour, IStageReward
         {
             return;
         }
+        SteamMetrics.PickReward(selectPos);
         StageBinder.stageTraitController.LevelUp(selectPos);
         DescObj.SetActive(false);
         for (int i = 0; i < traitObjs.Length; i++)

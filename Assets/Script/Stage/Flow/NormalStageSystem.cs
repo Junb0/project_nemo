@@ -266,6 +266,7 @@ public class NormalStageSystem : MonoBehaviour, Iinit
             {
                 return;
             }
+            SteamMetrics.EndWave("wipe");
             if (isRevive)
             {
                 if(STAGE_TYPE == StageType.INFINITY_STAGE)

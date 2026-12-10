@@ -302,6 +302,7 @@ public class SteamLobby : MonoBehaviour
                 {
                     if (!meta.SpendMedals(cost)) return;
                     labDb.AddLabTreeLevel(id); // 스팀 모드: SteamMeta.labLevels에 저장
+                    SteamMetrics.MetaSpend(id, meta.GetLabLevel(id), cost, meta.Medals);
                     ShowLab();
                 }, green: true, size: 30);
                 b.interactable = meta.Medals >= cost;

@@ -53,6 +53,7 @@ public static class SteamMeta
         var db = Db;
         if (!SteamMode.Enabled || db == null || artifactId <= 0) return;
         if (!db.AddCodex(artifactId)) return;
+        SteamMetrics.Unlock("artifact", artifactId);
         if (db.CodexCount % CODEX_STEP == 0) SteamMedals.GrantCodex(CODEX_MEDALS);
         db.Save();
     }

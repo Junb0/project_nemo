@@ -40,6 +40,7 @@ public class StageRevivePopup : MonoBehaviour
                 ReviveButton.gameObject.SetActive(false);
                 SkipButton.gameObject.SetActive(false);
 
+                SteamMetrics.Revive();
                 NemoStageStatGetter.AddStat(StatType.Damage, 100f);
                 NemoStageStatGetter.AddStat(StatType.Hp, 100f);
             

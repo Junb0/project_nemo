@@ -62,6 +62,7 @@ public class StageRewardArtifact : MonoBehaviour, IStageReward, IStageRewardButt
         rejectButton.onClick.AddListener(() =>
         {
 
+            SteamMetrics.PickReward(0);
             NemoStageStatGetter.OnRejectArtifact.OnNext(UniRx.Unit.Default);
             StageSelectUnitUI.Instance.ClosePanel();
             Close();
@@ -127,6 +128,7 @@ public class StageRewardArtifact : MonoBehaviour, IStageReward, IStageRewardButt
     }
     public void SetArtifact(int[] id)
     {
+        SteamMetrics.OfferReward("artifact", id);
         if (selectIndex != -1)
         {
             artifactPopupText[selectIndex].transform.DOMove(basePositions[selectIndex], 0.5f).SetEase(Ease.OutBack);
@@ -188,6 +190,7 @@ public class StageRewardArtifact : MonoBehaviour, IStageReward, IStageRewardButt
         StageSelectUnitUI.Instance.SelectUnitArtifact(artifactId[selectPos].id);
         StageSelectUnitUI.Instance.OnClickSubject.Subscribe(_ =>
         {
+            SteamMetrics.PickReward(artifactId[selectPos].id, _);
             NemoStageStatGetter.AddArtifactTry(_, artifactId[selectPos].id, artifactId[selectPos].enchantType);
             Close();
         }).AddTo(this);

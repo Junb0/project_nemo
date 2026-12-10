@@ -53,6 +53,7 @@ public class SteamStartGift : MonoBehaviour
             }
         }
 
+        SteamMetrics.OfferReward("start_gift", choices.Select(c => c.id).ToArray(), choices.Select(c => c.artifact ? "artifact" : "blessing").ToArray());
         var root = SteamUi.Fill(transform, "Dim");
         SteamUi.Image(root, new Color(0, 0, 0, 0.75f));
         var title = SteamUi.Box(root, "Title", 0, 120, 1920, 90);
@@ -111,6 +112,7 @@ public class SteamStartGift : MonoBehaviour
         if (!c.artifact)
         {
             StageBinder.stageBlessingController.UseBlessing(c.id);
+            SteamMetrics.PickReward(c.id);
             Finish();
             return;
         }
@@ -119,6 +121,7 @@ public class SteamStartGift : MonoBehaviour
         select.OnClickSubject.Subscribe(pos =>
         {
             NemoStageStatGetter.AddArtifactTry(pos, c.id, EnchantType.None);
+            SteamMetrics.PickReward(c.id, pos);
             Finish();
         });
         if (AutoSystem.IsAuto()) Timer.AddTimer(1f, () => select.OnClick(0));
