@@ -247,7 +247,7 @@ public abstract partial class Namo
     }
     private void DeadCallEvent()
     {
-        if (gold > 0)
+        if (gold > 0 && !(SteamMode.Enabled && SteamDevRun.CurrentRunNo > 0)) // 골드는 모바일 재화라 스팀 판에서는 떨어지지 않는다
         {
             for (int i = 0; i < 5; i++)
             {

@@ -70,6 +70,16 @@ public class TraitListViewSystem : MonoBehaviour
         isInit = true;
     }
 
+    // 단계 설명은 앞 단계 글을 통째로 되풀이하므로, 스팀판은 그 단계에서 더해지는 것만 "+ …"로 보여 글자를 키운다.
+    private static string SteamTraitStep(List<System.Tuple<int, string>> steps, int i)
+    {
+        string now = steps[i].Item2;
+        string before = i > 0 ? steps[i - 1].Item2.Trim() : "";
+        if (before.Length > 0 && now.Length > before.Length && now.StartsWith(before))
+            now = "+ " + now.Substring(before.Length).TrimStart('/', ' ', (char)10);
+        return now.Replace("./", ". ");
+    }
+
     public void SetTraitDesc(int index)
     {
         if (stageTraits == null)
@@ -89,7 +99,7 @@ public class TraitListViewSystem : MonoBehaviour
             }
             if (SteamMode.Enabled) traitDesc[i].color = new Color(0.12f, 0.14f, 0.2f, stageTraits[index].level <= i ? 0.72f : 1f); // 밝은 칸이라 어두운 글자
             traitDesc[i].text = stageTraits[index].trait.levelDescription[i].Item2;
-            if (SteamMode.Enabled) traitDesc[i].text = traitDesc[i].text.Replace("./", ". ");
+            if (SteamMode.Enabled) traitDesc[i].text = SteamTraitStep(stageTraits[index].trait.levelDescription, i);
         }
     }
 

@@ -11,6 +11,7 @@ using UnityEngine;
 // NemoReleaseTest.exe -mute -selftest 2 : 다시 켜서 진행 · 설정이 남았는지 보고 다음 판에 들어간 뒤 종료
 // -selftest r1 ~ r6 : 판 중간 이어하기(SteamResume) 점검. 새 세이브로 r1부터 차례로 부른다. 앱을 강제 종료(Kill)해 가며 이어 한다.
 // -selftest s0 · s1 : 화면 그림만 남긴다(0 한국어, 1 영어). -screen-width 1280 -screen-height 800으로 스팀 덱 크기를 본다.
+// -selftest e : 시험 세이브를 엔딩 뒤로 만들고 9판 · 무한 · 보스 러시 · 일일 원정을 바로 져서 결과 창을 찍는다.
 // 결과는 persistentDataPath/selftest.txt. 1번은 화면 그림도 남긴다.
 public class SteamSelfTest : MonoBehaviour
 {
@@ -41,6 +42,7 @@ public class SteamSelfTest : MonoBehaviour
         yield return new WaitForSecondsRealtime(1);
         if (Arg[0] == 'r') { yield return ResumeTest(); yield break; }
         if (Arg[0] == 's') { yield return Screens(Arg[1] - '0'); yield break; }
+        if (Arg == "e") { yield return Endings(); yield break; }
         var db = DatabaseCenter.Get<SteamCampaignDB>();
         Log($"판 1 깸 {db.IsCleared(1)}, 판 2 열림 {db.IsOpen(2)}, 훈장 {DatabaseCenter.Get<SteamMetaDB>().Medals}, 언어 {SteamText.Languages[SteamText.Language]}, 전체 음량 {SteamSettings.Master}, 기본 배속 {SteamSettings.DefaultSpeed}, 흔들림 {SteamSettings.Shake}, 실제 소리 {AudioListener.volume}");
         if (Arg == "2")
@@ -145,6 +147,45 @@ public class SteamSelfTest : MonoBehaviour
         while (FindFirstObjectByType<StageResultPanel>() == null) yield return new WaitForSecondsRealtime(1);
         yield return new WaitForSecondsRealtime(2);
         yield return Snap("result");
+        Application.Quit();
+    }
+
+    // ---------- 진 판 · 모드 결과 창 ----------
+    private IEnumerator Endings()
+    {
+        SteamText.Language = 0;
+        SteamSettings.DefaultSpeed = 2f;
+        SteamResume.Clear();
+        var db = DatabaseCenter.Get<SteamCampaignDB>();
+        foreach (var r in SteamCampaign.Runs) if (!db.IsCleared(r.no)) db.Record(r.no, true, r.waves);
+        SteamLobby.Instance.Rebuild();
+        yield return Snap("lobby_ending");
+        foreach (SteamMission.Mode mode in Enum.GetValues(typeof(SteamMission.Mode)))
+        {
+            var lobby = SteamLobby.Instance;
+            if (mode == SteamMission.Mode.Campaign) { SteamMission.SelectedGrade = 1; lobby.ShowDeck(9); } else lobby.ShowMode(mode);
+            var deck = (System.Collections.Generic.Dictionary<int, Vector2Int>)lobby.DeckPick;
+            foreach (int id in deck.Keys.Skip(1).ToArray()) deck.Remove(id);
+            lobby.Enter();
+            while (StageBinder.normalStageSystem == null || AutoSystem.GetAutoIngameSystem() == null) yield return null;
+            yield return new WaitForSecondsRealtime(2);
+            if (!AutoSystem.IsAuto()) AutoSystem.GetAutoIngameSystem().OnOffAuto();
+            StageResultPanel panel;
+            while ((panel = FindFirstObjectByType<StageResultPanel>()) == null)
+            {
+                if (SteamMetrics.InFight) foreach (var n in StageBinder.namoDeckCreate.DeckNamoList.ToArray()) if (n.GetHp() > 0) n.SetDie(); // 다 싸우면 판마다 몇 분씩 걸린다
+                var revive = FindFirstObjectByType<StageRevivePopup>();
+                if (revive != null && revive.SkipButton.gameObject.activeInHierarchy) revive.SkipButton.onClick.Invoke();
+                yield return new WaitForSecondsRealtime(0.5f);
+            }
+            yield return new WaitForSecondsRealtime(1);
+            yield return Snap("result_" + mode);
+            var end = SteamCampaign.LastEnd;
+            Log($"{mode}: {end.runNo}판 등급 {end.grade}, 클리어 {end.cleared}, {end.wave} / {end.waves}, 훈장 {SteamMedals.RunEarned}");
+            panel.OnLobby();
+            while (SteamLobby.Instance == null || !SteamLobby.Instance.IsReady || !SteamLobby.Instance.IsShown) yield return null;
+            yield return new WaitForSecondsRealtime(1);
+        }
         Application.Quit();
     }
 

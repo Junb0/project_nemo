@@ -401,7 +401,14 @@
 - **영어**: 연구소 노드 이름 · 효과(`lab.node.*` · `lab.stat.*`), 부활 창(움직이는 글자는 `<shake>` · `<rainb>` 표시가 빠진 채 와서 표에서 못 찾던 것). 영어 낱말이 줄 가운데서 꺾이면 들어갈 때까지 글자를 줄인다(`SteamTables.ShrinkToWords`, 한국어에서는 아무것도 안 함).
 - 화면 그림은 `NemoReleaseTest.exe -mute -screen-fullscreen 0 -screen-width W -screen-height H -selftest s0`(한국어) · `s1`(영어). 부활 창도 찍는다.
 
-남은 것: 속성 3단계 설명은 글이 길어 1280×800에서 아직 작은 편이다. 전투 왼쪽 위의 모바일 골드 표시(금화 숫자)는 스팀판에서 쓸 곳이 없는데 남아 있다. 21:9에서는 전투 화면 맨 왼쪽에 전장 풀밭이 가는 띠로 비친다(전부터 있던 것).
+### 4-10 ✅ 남은 화면 정리 · 내부 플레이테스트 묶음 (2026-12-10)
+
+- **골드**: 스팀 캠페인 판에서는 적이 동전을 떨어뜨리지 않아 금화 숫자도 안 나온다(`Namo.DeadCallEvent`). 쓰는 곳이 없는 모바일 재화라 게임에 영향이 없다.
+- **21:9 왼쪽 띠**: 왼쪽 나무 판넬을 뒤집어 한 장 더 이어 붙였다(`StageBackgroundImage.ExtendBottomWall`).
+- **속성 설명**: 2 · 3단계는 앞 단계 글을 되풀이하지 않고 더해지는 것만 "+ …"로 보여 세 줄의 글자 크기가 같아졌다(`TraitListViewSystem.SteamTraitStep`).
+- **진 판 · 모드 결과 창**: 9판(원정 등급 1) · 끝없는 원정 · 보스 러시 · 일일 원정을 져서 확인했다. 다시 찍기: `NemoReleaseTest.exe -mute -selftest e`(유닛을 강제로 쓰러뜨리므로 피해량은 0으로 나온다).
+- **플레이테스트 묶음**: `Builds/Playtest_<날짜>.zip`(커밋 안 함) = `SteamBuildSettings.BuildRelease` 결과 + `docs/steam/PLAYTEST.md`. 에셋 출처 확인(`CREDITS.md`)이 덜 끝나 팀 안에서만 쓴다.
+- **스팀 연결**: Steamworks.NET은 "나중에"로 정해졌다(2026-12-10). 코드 틀만 둔다.
 
 ## 검증 환경
 

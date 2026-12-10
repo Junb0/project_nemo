@@ -86,7 +86,7 @@ public class SteamResult : MonoBehaviour
         var plate = banner.Find("Image/Text")?.GetComponent<TMP_Text>();
         if (plate == null) return;
         ((RectTransform)plate.transform.parent).sizeDelta += new Vector2(260, 0); // "3판 · 사막 · 원정 등급 2"가 들어가게 넓힌다
-        plate.rectTransform.sizeDelta += new Vector2(260, 0);
+        plate.rectTransform.sizeDelta += new Vector2(190, 0);
         plate.text = title;
     }
 }
