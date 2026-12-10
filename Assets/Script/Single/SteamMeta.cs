@@ -73,6 +73,7 @@ public class SteamMetaDB : Database
         public Dictionary<int, int> labLevels = new Dictionary<int, int>();
         public Dictionary<int, int> unitRuns = new Dictionary<int, int>();
         public List<int> artifactCodex = new List<int>();
+        public List<string> guides = new List<string>(); // 본 첫 판 안내(SteamTutorial)
     }
 
     private readonly SaveData saveData;
@@ -83,6 +84,7 @@ public class SteamMetaDB : Database
         if (saveData.labLevels == null) saveData.labLevels = new Dictionary<int, int>();
         if (saveData.unitRuns == null) saveData.unitRuns = new Dictionary<int, int>();
         if (saveData.artifactCodex == null) saveData.artifactCodex = new List<int>();
+        if (saveData.guides == null) saveData.guides = new List<string>();
     }
 
     public int CodexCount => saveData.artifactCodex.Count;
@@ -93,6 +95,9 @@ public class SteamMetaDB : Database
         saveData.artifactCodex.Add(artifactId);
         return true;
     }
+
+    public bool HasSeenGuide(string name) => saveData.guides.Contains(name);
+    public void SetSeenGuide(string name) { if (!HasSeenGuide(name)) saveData.guides.Add(name); }
 
     public int Medals => saveData.medals;
     public int MedalsEarnedTotal => saveData.medalsEarnedTotal;

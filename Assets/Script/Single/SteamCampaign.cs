@@ -10,7 +10,8 @@ public static class SteamCampaign
     public class Run
     {
         public int no;
-        public string region;
+        public string region;       // 지역 구분 · 지표용 이름. 화면에는 RegionName
+        public string RegionName => SteamText.T("region." + themeKey);
         public int waves;
         public int enterWorld;      // 개발용 진입 때 들어가는 라이브 월드(적 기본 스탯 · 이벤트 목록이 이 월드 1스테이지 것)
         public string themeKey;     // 배경 키(StageBackground/<키>)

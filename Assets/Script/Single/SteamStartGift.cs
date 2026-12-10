@@ -4,6 +4,7 @@ using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using static SteamText;
 using UniRx;
 
 // 스팀판 출발 선물(설계 "각 판의 시작에는 '보물의 힘'(601) 자리에 출발 선물 선택", docs/steam/PLAN.md 2-10).
@@ -57,9 +58,9 @@ public class SteamStartGift : MonoBehaviour
         var root = SteamUi.Fill(transform, "Dim");
         SteamUi.Image(root, new Color(0, 0, 0, 0.75f));
         var title = SteamUi.Box(root, "Title", 0, 120, 1920, 90);
-        SteamUi.Text(title, "출발 선물", 64);
+        SteamUi.Text(title, T("gift.title"), 64);
         var sub = SteamUi.Box(root, "Sub", 0, 205, 1920, 50);
-        SteamUi.Text(sub, "이번 원정에 가져갈 선물 하나를 고르세요", 32, color: new Color(0.85f, 0.88f, 0.95f));
+        SteamUi.Text(sub, T("gift.sub"), 32, color: new Color(0.85f, 0.88f, 0.95f));
 
         float w = 360, h = 560, gap = 40;
         float x0 = (1920 - (choices.Count * w + (choices.Count - 1) * gap)) / 2f;
@@ -74,7 +75,7 @@ public class SteamStartGift : MonoBehaviour
             var btn = card.gameObject.AddComponent<Button>();
             btn.targetGraphic = img;
             btn.onClick.AddListener(() => Pick(idx));
-            string kind = c.artifact ? "유물" : "축복";
+            string kind = c.artifact ? T("common.artifact") : T("common.blessing");
             string name, desc;
             Sprite icon = null;
             if (c.artifact)
@@ -117,7 +118,7 @@ public class SteamStartGift : MonoBehaviour
             return;
         }
         var select = StageSelectUnitUI.Instance;
-        select.SelectUnitArtifact(c.id, "유물을 받을 네모를 고르세요");
+        select.SelectUnitArtifact(c.id, T("gift.who"));
         select.OnClickSubject.Subscribe(pos =>
         {
             NemoStageStatGetter.AddArtifactTry(pos, c.id, EnchantType.None);

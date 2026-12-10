@@ -89,6 +89,16 @@ public static class SteamUi
         return t;
     }
 
+    /// <summary>한 줄로 두고 칸보다 길면 글자를 줄인다(영어처럼 긴 번역).</summary>
+    public static TextMeshProUGUI Fit(this TextMeshProUGUI t)
+    {
+        t.enableWordWrapping = false;
+        t.enableAutoSizing = true;
+        t.fontSizeMax = t.fontSize;
+        t.fontSizeMin = 14;
+        return t;
+    }
+
     public static Button Button(Transform parent, string label, float x, float y, float w, float h, Action onClick, bool green = false, float size = 34)
     {
         var rt = Box(parent, "Button " + label, x, y, w, h);
@@ -96,6 +106,7 @@ public static class SteamUi
         var b = rt.gameObject.AddComponent<Button>();
         b.targetGraphic = img;
         var t = Text(rt, label, size);
+        if (label.IndexOf((char)10) < 0) t.Fit();
         t.rectTransform.offsetMin = new Vector2(8, 4); t.rectTransform.offsetMax = new Vector2(-8, -4);
         if (onClick != null) b.onClick.AddListener(() => onClick());
         return b;

@@ -123,7 +123,6 @@ public class SteamMetrics : MonoBehaviour
     /// <summary>캠페인 판 시작(SteamCampaign.OnStageStart).</summary>
     public static void BeginRun(NormalStageSystem s, int no)
     {
-        if (writer == null) return;
         stage = s; runNo = no; runId = Guid.NewGuid().ToString("N").Substring(0, 12);
         runAt = Time.realtimeSinceStartup;
         runStartPending = true; // 덱은 바로 뒤(NamoDeckCreate.SpawnDeck)에 정해져서 다음 프레임이나 첫 이벤트 때 쓴다
@@ -184,6 +183,9 @@ public class SteamMetrics : MonoBehaviour
         return waves[index].GetType().Name.Replace("Wave", "").ToLowerInvariant(); // battle · boss · event · reward
     }
 
+    /// <summary>전투 · 보스 웨이브가 도는 중인가.</summary>
+    public static bool InFight => runId != null && waveOpen && (WaveType(openWave) == "battle" || WaveType(openWave) == "boss");
+
     private static void OpenWave()
     {
         if (runId == null || stage.ActIndex >= stage.GetActCount()) return;
@@ -226,6 +228,8 @@ public class SteamMetrics : MonoBehaviour
     // ---------- 보상 ----------
     private class Offer { public string kind; public int[] ids; public float at; public int rerolls; }
     private static Offer offer;
+    /// <summary>지금 떠 있는 보상 종류(artifact · trait · blessing · start_gift), 없으면 null.</summary>
+    public static string OpenOffer => offer?.kind;
 
     /// <summary>보상 후보를 보여 줄 때. 같은 종류가 아직 안 골라진 채 또 오면 새로고침이다. kinds는 후보마다 종류가 다를 때(출발 선물)만 쓴다.</summary>
     public static void OfferReward(string kind, int[] ids, string[] kinds = null)

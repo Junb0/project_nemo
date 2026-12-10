@@ -214,13 +214,29 @@
 - 모든 줄: `event`, `player_id`(무작위 설치 id, PlayerPrefs), `build`, `session_id`, `t`(실행 뒤 실제 초), `run_id`(판 안에서만).
 - 이벤트: session_start · session_end · tutorial_step · run_start · wave_end · reward_offer · reward_pick · event_choice · revive_used · run_end · meta_spend · unlock · speed_change · pause · quit_mid_run. 자동 전투로 나온 기록은 `auto: true`라 사람 선택과 가를 수 있다.
 - 값 읽는 법: `damage`는 유닛 본인 피해(소환수 제외). `wave_end.sec`은 실제 초, `game_sec`은 게임 시간. `max_hp_lost_percent`는 이벤트로 줄어든 최대 체력 %의 덱 평균(체력은 웨이브마다 가득 찬다). `reward_pick.id` 0은 받지 않음. `quit_mid_run`은 창을 닫을 때 남고, 강제 종료(작업 관리자 · 튕김)에는 남지 않아 `run_start`만 있고 끝이 없는 판으로 보인다.
-- 아직 비는 값: `run_start.grade`(원정 등급)는 기능이 없어 늘 0, `tutorial_step`은 스팀 튜토리얼이 생기면 나온다.
+- 아직 비는 값: `run_start.grade`(원정 등급)는 기능이 없어 늘 0, `tutorial_step`은 3-2 안내를 끝낼 때 나온다.
 - 확인: 1 · 2판 자동 플레이, 퇴각(`SteamRunPrototype.PlayGiveUp`), 도중 종료(`PlayStop`). 부활 · 전멸 · 연구소 찍기 · 지역 해금 줄은 아직 실제로 나오는 것을 못 봤다.
 
 ## 3단계: 패키지 밸런스 (수치 변화 있음)
 
 - 한 판 15~20웨이브. 1-8에서 꺼낸 웨이브 분모를 판의 총 웨이브 수에 맞춘다.
 - 설계 문서: https://claude.ai/artifact/Ja1nxLVGSJoF44NYYPZURH
+
+### 3-2 ✅ 첫 판 안내
+
+스팀 모드에서만 동작한다. 모바일 튜토리얼(`TutorialDB`)은 꺼 둔 채 말풍선(`TutorialCanvas`)만 다시 쓴다.
+
+- `SteamTutorial`: 화면이 처음 나오는 순간에 한 번씩 말한다. 배치(로비 덱) → 출발 선물 → 속성 → 전투 · 단축키 → 유물 → 이벤트 → 축복 → 연구소(첫 판 뒤 로비). 1판에 안 나온 보상의 안내는 다음 판에서 처음 나올 때 뜬다.
+- 글은 문자열 표의 `tutorial.<이름>.<번호>`. 본 안내는 `SteamMetaDB`의 `guides`(새 필드)에 저장하고, 끝낼 때 지표 `tutorial_step`을 남긴다.
+- 자동 전투 중에는 말하지 않는다(자동 플레이 · 측정이 안 막힌다). 말풍선이 떠 있는 동안 단축키는 쉰다. 전투는 멈추지 않는다.
+- 확인: `tools/editor_cmd.sh "run SteamGuideCheck.Start"`(영어 `StartEnglish`) → `Temp/steam_guides.txt`, `Temp/guide_*.png`.
+
+### 3-3 ✅ 현지화 기반
+
+- 표: `Assets/Resources/SteamText/steam_text.csv`(`key,ko,en,en_status`). 코드는 `SteamText.T("키", 값…)`. 영어가 비면 한국어가 나온다. 영어는 모두 `초벌`이고, 사람이 보면 `en_status`를 바꾼다.
+- 옮긴 화면: 로비 · 덱 · 연구소 · 유닛 · 도감 틀, 설정, 출발 선물, 첫 판 안내. 설정에 언어 칸(한국어 · English (draft))이 있고 기본은 한국어다.
+- 아직 한국어인 것: 유닛 · 유물 · 축복 · 속성 · 이벤트 이름과 설명(게임 표), 전투 화면과 결과 창(프리팹 · 기존 코드), 말하는 네모의 이름표.
+- 검사: `python tools/steam_text_check.py`(없는 키, 빠진 번역, `{0}` 자리, 화면 코드에 남은 한국어).
 
 ## 검증 환경
 

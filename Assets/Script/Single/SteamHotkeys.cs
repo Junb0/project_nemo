@@ -45,7 +45,7 @@ public class SteamHotkeys : MonoBehaviour
         if (pause == null) { ShowHint(false); return; }
         pause.ResumeIfPopupClosed();
         ShowHint(pause.IsPaused);
-        if (SteamSettings.Opened != null) return;
+        if (SteamSettings.Opened != null || SteamTutorial.Showing != null) return;
 
         if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1)) Speed(0);
         else if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2)) Speed(1);
@@ -78,6 +78,6 @@ public class SteamHotkeys : MonoBehaviour
         if (!on) { if (pausedHint != null) Destroy(pausedHint); pausedHint = null; return; }
         if (pausedHint != null) return;
         pausedHint = SteamUi.Canvas("SteamPausedHint", 400).gameObject;
-        SteamUi.Button(pausedHint.transform, "설정", 40, 820, 220, 84, SteamSettings.Open); // 일시정지 창 아래 막대(사운드 · 계속하기 · 퇴각) 바로 위
+        SteamUi.Button(pausedHint.transform, SteamText.T("common.settings"), 40, 820, 220, 84, SteamSettings.Open); // 일시정지 창 아래 막대(사운드 · 계속하기 · 퇴각) 바로 위
     }
 }

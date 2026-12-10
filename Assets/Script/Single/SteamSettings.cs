@@ -3,6 +3,7 @@ using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using static SteamText;
 
 // 스팀판 설정(docs/steam/PLAN.md 2-11): 해상도 · 창 모드 · 음량 3종 · 배속 기본값 · 데미지 숫자 · 화면 흔들림.
 // PC마다 다른 값이라 세이브(save.json)가 아니라 PlayerPrefs에 둔다. 배경음 · 효과음 · 데미지 숫자는 기존 저장 자리(OptionDatabase, GraphicSystemDB)를 그대로 쓴다.
@@ -69,33 +70,35 @@ public class SteamSettings : MonoBehaviour
         SteamUi.Clear(transform);
         var root = SteamUi.Fill(transform, "Root");
         SteamUi.Image(root, SteamUi.Dim);
-        SteamUi.Text(SteamUi.Box(root, "Title", 0, 40, 1920, 90), "설정", 60);
+        SteamUi.Text(SteamUi.Box(root, "Title", 0, 40, 1920, 90), T("common.settings"), 60);
 
         var option = DatabaseCenter.Get<OptionDatabase>();
         var graphic = DatabaseCenter.Get<GraphicSystemDB>();
         float y = 150;
 
+        Row(root, ref y, T("settings.language"), LanguageNames, Language, i => { Language = i; SteamLobby.Instance?.Rebuild(); Draw(); });
+
         var sizes = Screen.resolutions.Select(r => new Vector2Int(r.width, r.height)).Where(r => r.x >= 1280 && r.y >= 720).Distinct().ToList();
         var now = new Vector2Int(Screen.width, Screen.height);
         if (!sizes.Contains(now)) sizes.Add(now);
         sizes = sizes.OrderBy(r => r.x).ThenBy(r => r.y).ToList();
-        Row(root, ref y, "해상도", sizes.Select(r => $"{r.x} × {r.y}").ToArray(), sizes.IndexOf(now),
+        Row(root, ref y, T("settings.resolution"), sizes.Select(r => $"{r.x} × {r.y}").ToArray(), sizes.IndexOf(now),
             i => Screen.SetResolution(sizes[i].x, sizes[i].y, Screen.fullScreenMode));
 
         var modes = new[] { FullScreenMode.FullScreenWindow, FullScreenMode.ExclusiveFullScreen, FullScreenMode.Windowed };
-        Row(root, ref y, "창 모드", new[] { "전체 창", "전체 화면", "창" }, Mathf.Max(0, System.Array.IndexOf(modes, Screen.fullScreenMode)),
+        Row(root, ref y, T("settings.window"), new[] { T("settings.borderless"), T("settings.fullscreen"), T("settings.windowed") }, Mathf.Max(0, System.Array.IndexOf(modes, Screen.fullScreenMode)),
             i => Screen.SetResolution(Screen.width, Screen.height, modes[i]));
 
-        Volume(root, ref y, "전체 음량", Master, v => Master = v);
-        Volume(root, ref y, "배경음", option.GetBGMVolume(), option.SetBGMVolume);
-        Volume(root, ref y, "효과음", option.GetSFXVolume(), option.SetSFXVolume);
+        Volume(root, ref y, T("settings.master"), Master, v => Master = v);
+        Volume(root, ref y, T("settings.bgm"), option.GetBGMVolume(), option.SetBGMVolume);
+        Volume(root, ref y, T("settings.sfx"), option.GetSFXVolume(), option.SetSFXVolume);
 
-        Row(root, ref y, "배속 기본값", Speeds.Select(s => $"×{s}").ToArray(), Mathf.Max(0, System.Array.IndexOf(Speeds, DefaultSpeed)), i => DefaultSpeed = Speeds[i]);
-        Row(root, ref y, "데미지 숫자", new[] { "끔", "켬" }, graphic.damageEffect ? 1 : 0, i => graphic.Set(GraphicType.DamageEffect, i == 1));
-        Row(root, ref y, "화면 흔들림", new[] { "끔", "켬" }, Shake ? 1 : 0, i => Shake = i == 1);
+        Row(root, ref y, T("settings.speed"), Speeds.Select(s => $"×{s}").ToArray(), Mathf.Max(0, System.Array.IndexOf(Speeds, DefaultSpeed)), i => DefaultSpeed = Speeds[i]);
+        Row(root, ref y, T("settings.damage"), new[] { T("common.off"), T("common.on") }, graphic.damageEffect ? 1 : 0, i => graphic.Set(GraphicType.DamageEffect, i == 1));
+        Row(root, ref y, T("settings.shake"), new[] { T("common.off"), T("common.on") }, Shake ? 1 : 0, i => Shake = i == 1);
 
-        SteamUi.Text(SteamUi.Box(root, "Keys", 0, y + 6, 1920, 40), "단축키: 1 · 2 · 3 배속, Space 일시정지, R 보상 새로고침, Esc 닫기", 26, color: new Color(0.8f, 0.85f, 0.95f));
-        SteamUi.Button(root, "닫기", 780, 960, 360, 96, Close, green: true, size: 40);
+        SteamUi.Text(SteamUi.Box(root, "Keys", 0, y + 6, 1920, 40), T("settings.keys"), 26, color: new Color(0.8f, 0.85f, 0.95f));
+        SteamUi.Button(root, T("common.close"), 780, 960, 360, 96, Close, green: true, size: 40);
     }
 
     private static void Volume(Transform root, ref float y, string label, float value, System.Action<float> set) =>
@@ -104,10 +107,10 @@ public class SteamSettings : MonoBehaviour
     // 이름  ◀ 값 ▶
     private static void Row(Transform root, ref float y, string label, string[] values, int index, System.Action<int> set)
     {
-        var row = SteamUi.Box(root, "Row " + label, 410, y, 1100, 82);
+        var row = SteamUi.Box(root, "Row " + label, 410, y, 1100, 74);
         SteamUi.Image(row, SteamUi.Panel);
-        SteamUi.Text(SteamUi.Box(row, "Label", 40, 0, 400, 82), label, 34, TextAlignmentOptions.Left);
-        TextMeshProUGUI text = SteamUi.Text(SteamUi.Box(row, "Value", 590, 0, 370, 82), values[index], 34);
+        SteamUi.Text(SteamUi.Box(row, "Label", 40, 0, 400, 74), label, 34, TextAlignmentOptions.Left);
+        TextMeshProUGUI text = SteamUi.Text(SteamUi.Box(row, "Value", 590, 0, 370, 74), values[index], 34);
         Button prev = null, next = null;
         void Move(int d)
         {
@@ -117,10 +120,10 @@ public class SteamSettings : MonoBehaviour
             prev.interactable = index > 0;
             next.interactable = index < values.Length - 1;
         }
-        prev = SteamUi.Button(row, "<", 500, 8, 80, 66, () => Move(-1));
-        next = SteamUi.Button(row, ">", 970, 8, 80, 66, () => Move(1));
+        prev = SteamUi.Button(row, "<", 500, 5, 80, 64, () => Move(-1));
+        next = SteamUi.Button(row, ">", 970, 5, 80, 64, () => Move(1));
         prev.interactable = index > 0;
         next.interactable = index < values.Length - 1;
-        y += 92;
+        y += 82;
     }
 }

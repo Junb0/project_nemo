@@ -57,10 +57,10 @@ public static class SteamLab
     {
         switch (type)
         {
-            case OutGameValueType.AddGold: return $"원정 훈장 +{value}%";
-            case OutGameValueType.BlessingCountUp: return $"축복 선택지 +{value}";
-            case OutGameValueType.ShopRefreshCount: return $"판당 보상 재설정 +{value}";
-            case OutGameValueType.DockBoxRarityUp: return $"출발 선물 선택지 +{value}";
+            case OutGameValueType.AddGold: return SteamText.T("lab.medal", value);
+            case OutGameValueType.BlessingCountUp: return SteamText.T("lab.blessing", value);
+            case OutGameValueType.ShopRefreshCount: return SteamText.T("lab.reroll", value);
+            case OutGameValueType.DockBoxRarityUp: return SteamText.T("lab.gift", value);
             default: return null;
         }
     }

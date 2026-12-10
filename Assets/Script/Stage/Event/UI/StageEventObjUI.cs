@@ -42,6 +42,8 @@ public abstract class StageEventObjUI : MonoBehaviour, IAutoObject, ISelectUI
     public abstract void SelectUI();
     public abstract void ResultUI();
 
+    public bool IsChoosing => eventState == EventState.ChoiceDisplaying;
+
     private bool isEnd = false;
     private bool isAutoTry = false;
 
