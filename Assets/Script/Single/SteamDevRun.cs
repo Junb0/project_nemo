@@ -6,10 +6,14 @@ public static class SteamDevRun
 {
     public const string KEY = "steam_dev_run";
 
+    /// <summary>스팀 로비에서 고른 판(모든 빌드). 있으면 개발용 설정보다 먼저 쓴다.</summary>
+    public static string Selected;
+
     public static string Current
     {
         get
         {
+            if (!string.IsNullOrEmpty(Selected)) return Selected;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             string v = PlayerPrefs.GetString(KEY, "");
             return v.Length > 0 ? v : null;

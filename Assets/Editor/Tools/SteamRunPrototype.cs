@@ -23,7 +23,7 @@ public static class SteamRunPrototype
     private const string STAGE_SCENE = "StageTest";
     private const string FIXTURE = "top_devil"; // 1~4월드가 다 열린 세이브
     private const float TIME_SCALE = 4f;
-    private const float TIMEOUT = 300f;
+    private const float TIMEOUT = 120f;
 
     private const string KEY_PHASE = "SteamRun.Phase";
     private const string KEY_DEADLINE = "SteamRun.Deadline";
@@ -33,6 +33,9 @@ public static class SteamRunPrototype
     private const string KEY_LOG = "SteamRun.Log";
     private const string KEY_START = "SteamRun.StartTime";
     private const string KEY_SHOTS = "SteamRun.Shots";
+    private const string KEY_MENU = "SteamRun.Menu";       // 스팀 로비 메뉴로 들어가는 흐름(새 세이브)
+    private const string KEY_TOUR = "SteamRun.TourStep";
+    private const string NEW_SAVE = "GoldenMaster/steam_fixtures/new_save.json";
     private const int MAX_SHOTS = 8;
     private static int shotWave = -1;
     private static int shotCount;
@@ -45,7 +48,7 @@ public static class SteamRunPrototype
         return EditorApplication.timeSinceStartup - rewardSince;
     }
 
-    private enum Phase { Idle, Start, WaitLobby, WaitStage, Playing, WaitExit }
+    private enum Phase { Idle, Start, WaitLobby, WaitStage, Playing, WaitExit, ReturnLobby }
 
     private static Phase CurrentPhase
     {
@@ -114,6 +117,69 @@ public static class SteamRunPrototype
         return r;
     }
     public static string StartScreens1() => StartScreens(1);
+
+    /// <summary>새 세이브로 스팀 로비 → 지도 · 연구소 · 유닛 · 도감 · 덱 편성 화면을 찍고 → 1판 입장 → 출발 선물 화면 → 끝까지 → 로비로 돌아오기(docs/steam/PLAN.md 2-10).</summary>
+    public static string StartMenuFlow1()
+    {
+        SteamGameView.Landscape();
+        string r = StartQueue(1);
+        SessionState.SetBool(KEY_MENU, true);
+        SessionState.SetInt(KEY_TOUR, 0);
+        secondRun = false; blessShot = false; labShot = false; labShotAt = 0; blessSeen = 0;
+        return r;
+    }
+    private static bool MenuMode => SessionState.GetBool(KEY_MENU, false);
+    private static string ScreensDir
+    {
+        get
+        {
+            string dir = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "docs", "steam", "screens");
+            Directory.CreateDirectory(dir);
+            return dir;
+        }
+    }
+    private static void Shot(string name)
+    {
+        ScreenCapture.CaptureScreenshot(Path.Combine(ScreensDir, name));
+        Log("  화면: " + name);
+    }
+
+    // 로비 둘러보기: 단계마다 1초 기다렸다 찍는다.
+    private static readonly string[] TOUR = { "map", "lab", "units", "codex", "deck", "enter" };
+    private static void MenuLobby()
+    {
+        var lobby = SteamLobby.Instance;
+        if (lobby == null || !lobby.IsReady) return;
+        float settle = SessionState.GetFloat(KEY_SETTLE, 0);
+        if (settle == 0) { SessionState.SetFloat(KEY_SETTLE, (float)EditorApplication.timeSinceStartup + 1.5f); return; }
+        if (EditorApplication.timeSinceStartup < settle) return;
+        int step = SessionState.GetInt(KEY_TOUR, 0);
+        string cur = TOUR[step / 2];
+        if (step % 2 == 0)
+        {
+            switch (cur)
+            {
+                case "map": lobby.ShowMap(); break;
+                case "lab": lobby.ShowLab(); break;
+                case "units": lobby.ShowUnits(); break;
+                case "codex": lobby.ShowCodex(); break;
+                case "deck": lobby.ShowDeck(CurrentRun); break;
+                case "enter":
+                    Log($"  로비 {CurrentRun}판 입장(덱 {string.Join(",", DeckNow())})");
+                    lobby.Enter();
+                    SetPhase(Phase.WaitStage);
+                    return;
+            }
+        }
+        else Shot($"lobby_{cur}.png");
+        SessionState.SetInt(KEY_TOUR, step + 1);
+        SessionState.SetFloat(KEY_SETTLE, (float)EditorApplication.timeSinceStartup + 1.2f);
+    }
+    private static System.Collections.Generic.IEnumerable<int> DeckNow()
+    {
+        var db = DatabaseCenter.Get<UserDeckDB>();
+        return db.GetDeckData(db.GetCurrentStageDeckType()).nemoPosition.Keys;
+    }
     public static string StartScreens9() => StartScreens(9);
 
     // 체력바 확인용: 켜진 체력바 수와 첫 번째의 유닛 기준 화면 오프셋.
@@ -188,6 +254,12 @@ public static class SteamRunPrototype
             if (phase != Phase.Start && EditorApplication.timeSinceStartup > SessionState.GetFloat(KEY_DEADLINE, float.MaxValue))
             {
                 if (phase == Phase.Playing && EditorApplication.isPlaying) DumpStuck();
+                if (phase == Phase.WaitLobby && EditorApplication.isPlaying)
+                {
+                    var scenes = Enumerable.Range(0, SceneManager.sceneCount).Select(i => SceneManager.GetSceneAt(i).name);
+                    Log($"  로비 대기 멈춤: 씬 {string.Join(",", scenes)}, 스팀 로비 {(SteamLobby.Instance == null ? "없음" : SteamLobby.Instance.IsReady ? "준비" : "준비 전")}");
+                    ScreenCapture.CaptureScreenshot(Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Temp", "steam_lobby_stuck.png"));
+                }
                 EndRun($"| {CurrentRun} | 시간 초과 ({phase}) | 웨이브 {lastAct + 1} | - | {errorCount} ({firstError}) | - |");
                 return;
             }
@@ -198,6 +270,7 @@ public static class SteamRunPrototype
                 case Phase.WaitStage: WaitStage(); break;
                 case Phase.Playing: Playing(); break;
                 case Phase.WaitExit: WaitExit(); break;
+                case Phase.ReturnLobby: ReturnLobby(); break;
             }
         }
         catch (Exception e)
@@ -213,7 +286,10 @@ public static class SteamRunPrototype
         int no = CurrentRun;
         if (no == 0) { Finish(); return; }
         SteamDevRun.Set(SteamCampaign.FileName(no));
-        GoldenMasterFixture.FixturePath = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "GoldenMaster", "fixtures", FIXTURE + ".json").Replace('\\', '/');
+        GoldenMasterFixture.FixturePath = MenuMode
+            ? Path.Combine(Directory.GetParent(Application.dataPath).FullName, NEW_SAVE).Replace('\\', '/')
+            : Path.Combine(Directory.GetParent(Application.dataPath).FullName, "GoldenMaster", "fixtures", FIXTURE + ".json").Replace('\\', '/');
+        if (MenuMode) SteamDevRun.Set(null); // 로비에서 고른 판(SteamDevRun.Selected)으로 들어간다
         Scene active = SceneManager.GetActiveScene();
         if (active.path != LOGIN_SCENE)
         {
@@ -229,6 +305,7 @@ public static class SteamRunPrototype
     {
         if (!EditorApplication.isPlaying) return;
         Application.runInBackground = true;
+        if (MenuMode) { MenuLobby(); return; }
         var quick = UnityEngine.Object.FindFirstObjectByType<QuickWorldButton>();
         if (!SceneManager.GetSceneByName(LOBBY_SCENE).isLoaded || quick == null) return;
         float settle = SessionState.GetFloat(KEY_SETTLE, 0);
@@ -272,6 +349,9 @@ public static class SteamRunPrototype
         SessionState.SetFloat(KEY_START, (float)EditorApplication.timeSinceStartup);
         shotWave = -1;
         shotCount = 0;
+        giftShot = false;
+        giftSeen = 0;
+        returnAt = 0;
         rewardShot = false;
         Log($"{CurrentRun}판 입장: {NormalStageSystem.STAGE_KEY}, 웨이브 {stage.GetActCount()}개, 곡선 분모 {StageWaveEnemySpawn.CurveDenominator}, 속성 {string.Join("/", stage.GetTraitList())}");
         SetPhase(Phase.Playing);
@@ -291,6 +371,27 @@ public static class SteamRunPrototype
             string type = waves != null && lastAct < waves.Length ? waves[lastAct].GetType().Name : "-";
             Log($"  웨이브 {lastAct + 1} {type} ({EditorApplication.timeSinceStartup - SessionState.GetFloat(KEY_START, 0):F0}s)");
         }
+        if (MenuMode && !giftShot && UnityEngine.Object.FindFirstObjectByType<SteamStartGift>() != null)
+        {
+            if (giftSeen == 0) giftSeen = EditorApplication.timeSinceStartup;
+            else if (EditorApplication.timeSinceStartup - giftSeen > 0.8) { Shot(secondRun ? "start_gift_4.png" : "start_gift.png"); giftShot = true; }
+        }
+        if (MenuMode && secondRun && !blessShot)
+        {
+            var rb = UnityEngine.Object.FindFirstObjectByType<StageRewardBlessing>();
+            var cards = rb == null ? new BlessingObj[0] : rb.GetComponentsInChildren<BlessingObj>(false);
+            if (cards.Length >= 3)
+            {
+                Time.timeScale = 0.3f; // 자동 선택이 고르기 전에 카드가 다 펼쳐진 순간을 찍는다
+                if (cards.All(o => o.transform.localScale.x > 0.95f))
+                {
+                    Shot("blessing_cards.png"); blessShot = true;
+                    Log($"  축복 카드 {cards.Length}장: x " + string.Join(", ", cards.Select(o => Mathf.RoundToInt(o.transform.position.x))));
+                    blessSeen = EditorApplication.timeSinceStartup;
+                }
+            }
+        }
+        if (blessSeen > 0 && EditorApplication.timeSinceStartup - blessSeen > 0.5) { blessSeen = 0; Time.timeScale = TIME_SCALE; }
         if (SessionState.GetBool(KEY_SHOTS, false) && !rewardShot && RewardVisibleFor() > 0.8)
         {
             string dir = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "docs", "steam", "screens");
@@ -345,8 +446,90 @@ public static class SteamRunPrototype
         Row($"| {CurrentRun} | {result} | {stage.GetActCount()} | {seconds:F0}초 (×{TIME_SCALE}) | {err} | 기록 {(rec == null ? "없음" : $"시도 {rec.tries} · 클리어 {rec.clears}")} | +{SteamMedals.RunEarned} (보유 {DatabaseCenter.Get<SteamMetaDB>().Medals}) | {string.Join(" ", SteamCampaign.LastRunDeck.Select(id => $"{id}({DatabaseCenter.Get<SteamMetaDB>().GetUnitRuns(id)}판·숙련{SteamMeta.Mastery(id)})"))} |");
         Application.logMessageReceived -= OnLog;
         Time.timeScale = 1f;
+        if (MenuMode) { SetPhase(Phase.ReturnLobby); return; }
         SetPhase(Phase.WaitExit);
         EditorApplication.ExitPlaymode();
+    }
+
+    private static bool giftShot, secondRun, blessShot, labShot;
+    private static double labShotAt, blessSeen;
+
+    // 두 번째 판 준비: 지도 그림(1.2초) → 연구소 그림 → 시험용으로 "여러 신 믿기" · "신소재 박스"를 켜고 2판 입장(카드 4장 확인)
+    private static void AfterFirstRun(SteamLobby lobby)
+    {
+        double now = EditorApplication.timeSinceStartup;
+        if (now - labShotAt < 1.2) return;
+        labShotAt = now;
+        if (lobby.CurrentPanel != "lab") { lobby.ShowLab(); return; }
+        if (!labShot) { Shot("lobby_lab_after_run1.png"); labShot = true; return; }
+        secondRun = true;
+        var meta = DatabaseCenter.Get<SteamMetaDB>();
+        meta.SetLabLevel(70, 1); meta.SetLabLevel(100, 1);
+        Log("  시험: 연구소 70 여러 신 믿기 · 100 신소재 박스 켬(fixture 세이브라 디스크에는 안 씀) → 2판 입장");
+        lobby.ShowDeck(2);
+        lobby.Enter();
+        returnAt = 0;
+        SetPhase(Phase.WaitStage);
+    }
+
+    private static double giftSeen, returnAt;
+
+    // 끝난 판의 결과 창에서 버튼을 눌러 로비로 돌아가고, 다시 뜬 지도를 찍는다.
+    private static void ReturnLobby()
+    {
+        if (!EditorApplication.isPlaying) { EndMenu("플레이가 멈춤"); return; }
+        var lobby = SteamLobby.Instance;
+        if (!SceneManager.GetSceneByName(STAGE_SCENE).isLoaded && lobby != null && lobby.IsReady)
+        {
+            if (returnAt == 0) { returnAt = EditorApplication.timeSinceStartup; return; }
+            if (EditorApplication.timeSinceStartup - returnAt < 2) return;
+            if (!secondRun && labShotAt > 0) { AfterFirstRun(lobby); return; }
+            lobby.ShowMap();
+            Shot(secondRun ? "lobby_map_after_run2.png" : "lobby_map_after_run1.png");
+            var db = DatabaseCenter.Get<SteamCampaignDB>();
+            Log($"  로비로 돌아옴: 1판 클리어 {db.IsCleared(1)}, 2판 열림 {db.IsOpen(2)}, 해금 유닛 {SteamCampaign.UnlockedUnits(db).Count}, 훈장 {DatabaseCenter.Get<SteamMetaDB>().Medals}, 도감 {DatabaseCenter.Get<SteamMetaDB>().CodexCount}");
+            if (!secondRun)
+            {
+                labShotAt = EditorApplication.timeSinceStartup;
+                return;
+            }
+            secondRun = false;
+            EndMenu(null);
+            return;
+        }
+        if (EditorApplication.timeSinceStartup < returnAt) return;
+        var panel = UnityEngine.Object.FindFirstObjectByType<StageResultPanel>();
+        if (panel != null && panel.gameObject.activeInHierarchy)
+        {
+            if (returnAt == 0) { returnAt = EditorApplication.timeSinceStartup + 2; return; } // 결과 창이 뜨고 2초 뒤
+            Log("  결과 창 → 로비(StageResultPanel.OnLobby)");
+            panel.OnLobby();
+            returnAt = 0;
+            return;
+        }
+        // 결과 창의 켜진 버튼 중 이름에 Lobby · Home · Exit · 확인이 들어간 것(없으면 첫 버튼)
+        var buttons = UnityEngine.Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
+            .Where(b => b.gameObject.activeInHierarchy && b.interactable && b.gameObject.scene.name == STAGE_SCENE).ToArray();
+        var pick = buttons.FirstOrDefault(b => new[] { "Lobby", "lobby", "Home", "home", "Exit", "exit" }.Any(k => b.name.Contains(k)));
+        if (pick != null)
+        {
+            Log($"  결과 창 버튼 '{pick.name}' 누름");
+            pick.onClick.Invoke();
+            returnAt = EditorApplication.timeSinceStartup + 3;
+        }
+        else if (returnAt == 0)
+        {
+            Log("  결과 창 버튼 후보: " + string.Join(", ", buttons.Select(b => b.transform.parent.name + "/" + b.name).Take(20)));
+            returnAt = EditorApplication.timeSinceStartup + 3;
+        }
+    }
+
+    private static void EndMenu(string problem)
+    {
+        if (problem != null) Log("  메뉴 흐름 문제: " + problem);
+        SessionState.SetBool(KEY_MENU, false);
+        SetPhase(Phase.WaitExit);
+        if (EditorApplication.isPlaying) EditorApplication.ExitPlaymode();
     }
 
     // 멈춘 판: 켜져 있는 팝업 · 선택 창 이름과 화면을 남긴다(Temp/steam_run_N_stuck.png).

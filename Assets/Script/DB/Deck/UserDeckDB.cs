@@ -275,6 +275,19 @@ public class UserDeckDB : WritableDatabase
 
         List<int> ownedNemos = DatabaseCenter.Get<UserNemoDB>().GetHasNemoIds().ToList();
         ownedNemos.Sort((a, b) => NemoStatGetter.GetTotalPower(b).CompareTo(NemoStatGetter.GetTotalPower(a)));
+        PlaceDeck(deckType, deckData, ownedNemos);
+    }
+
+    /// <summary>정한 유닛들로 덱을 놓는다(앞줄 근접 · 탱커, 뒷줄 나머지). 스팀 로비 덱 편성이 쓴다.</summary>
+    public void ApplyDeck(DeckType deckType, List<int> nemos)
+    {
+        DeckData deckData = saveData.deckDataDictionary[deckType];
+        deckData.nemoPosition.Clear();
+        PlaceDeck(deckType, deckData, nemos);
+    }
+
+    private void PlaceDeck(DeckType deckType, DeckData deckData, List<int> ownedNemos)
+    {
 
         NemoTypeInfoDatabase nemoTypeInfoDB = DatabaseCenter.Get<NemoTypeInfoDatabase>();
 

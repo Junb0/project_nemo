@@ -47,6 +47,9 @@ public static class SteamMedals
         DatabaseCenter.Get<SteamMetaDB>().Save();
     }
 
+    /// <summary>유물 도감 10종마다(SteamMeta.RecordArtifact). 판 밖 보상이라 훈장 배율(107)은 안 붙고 연구소 +10%만 붙는다.</summary>
+    public static void GrantCodex(int amount) => Grant(amount, battle: false);
+
     public static void GrantGoldBlessing(int tier) => Grant(GOLD_BLESSING[tier], battle: false);
 
     private static void Grant(int amount, bool battle)

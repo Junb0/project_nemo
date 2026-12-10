@@ -323,7 +323,11 @@ public class NormalStageSystem : MonoBehaviour, Iinit
     public void OnStartPreasureEvent()
     {
         OutGameValueDatabase outGameValueDatabase = DatabaseCenter.Get<OutGameValueDatabase>();
-        if (outGameValueDatabase.GetValue(OutGameValueDatabase.OutGameValueType.StartStageLegendaryArtifact).value1 <= 0 &&
+        if (SteamStartGift.ShouldShow)
+        {
+            SteamStartGift.Show(StartStage); // 스팀판: 보물의 힘(601) 자리에 출발 선물(docs/steam/PLAN.md 2-10)
+        }
+        else if (outGameValueDatabase.GetValue(OutGameValueDatabase.OutGameValueType.StartStageLegendaryArtifact).value1 <= 0 &&
             outGameValueDatabase.GetValue(OutGameValueDatabase.OutGameValueType.StartStageRandomTrait).value1 <= 0)
         {
             StartStage();

@@ -29,6 +29,7 @@ public class TutorialDB : WritableDatabase, IDatabaseLoad
 
     public bool IsClearedTutorial(int tutorialId)
     {
+        if (SteamMode.Enabled) return true; // 스팀판: 모바일 튜토리얼은 모두 끝난 것으로(docs/steam/PLAN.md 2-10)
         if(_tutorialSaveData.clearedTutorialIdList == null)
         {
             return false;

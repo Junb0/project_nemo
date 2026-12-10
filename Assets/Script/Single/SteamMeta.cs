@@ -34,6 +34,28 @@ public static class SteamMeta
             { OutGameValueDatabase.OutGameValueType.MaxHp, p },
         };
     }
+
+    public const int CODEX_STEP = 10, CODEX_MEDALS = 10, CODEX_STAT_PERCENT = 1;
+
+    /// <summary>유물 도감 보너스: 10종마다 공 · 체 +1%(설계 "유물 도감").</summary>
+    public static Dictionary<OutGameValueDatabase.OutGameValueType, float> CodexStat()
+    {
+        int steps = (Db?.CodexCount ?? 0) / CODEX_STEP;
+        return new Dictionary<OutGameValueDatabase.OutGameValueType, float>
+        {
+            { OutGameValueDatabase.OutGameValueType.AttackPowerAndMaxHP, steps * CODEX_STAT_PERCENT },
+        };
+    }
+
+    /// <summary>유물을 처음 얻으면 도감에 올린다. 10종째마다 훈장 10(NemoStageStatGetter.AddArtifact).</summary>
+    public static void RecordArtifact(int artifactId)
+    {
+        var db = Db;
+        if (!SteamMode.Enabled || db == null || artifactId <= 0) return;
+        if (!db.AddCodex(artifactId)) return;
+        if (db.CodexCount % CODEX_STEP == 0) SteamMedals.GrantCodex(CODEX_MEDALS);
+        db.Save();
+    }
 }
 
 // 스팀판 메타 세이브(세이브 키 "SteamMeta"). 원정 훈장, 연구소 노드 레벨, 유닛별 끝낸 판 수(숙련).
@@ -49,6 +71,7 @@ public class SteamMetaDB : Database
         public int medalsEarnedTotal;
         public Dictionary<int, int> labLevels = new Dictionary<int, int>();
         public Dictionary<int, int> unitRuns = new Dictionary<int, int>();
+        public List<int> artifactCodex = new List<int>();
     }
 
     private readonly SaveData saveData;
@@ -58,6 +81,16 @@ public class SteamMetaDB : Database
         saveData = SaveDataManager.Instance.Get<SaveData>(SAVE_KEY);
         if (saveData.labLevels == null) saveData.labLevels = new Dictionary<int, int>();
         if (saveData.unitRuns == null) saveData.unitRuns = new Dictionary<int, int>();
+        if (saveData.artifactCodex == null) saveData.artifactCodex = new List<int>();
+    }
+
+    public int CodexCount => saveData.artifactCodex.Count;
+    public bool HasCodex(int artifactId) => saveData.artifactCodex.Contains(artifactId);
+    public bool AddCodex(int artifactId)
+    {
+        if (saveData.artifactCodex.Contains(artifactId)) return false;
+        saveData.artifactCodex.Add(artifactId);
+        return true;
     }
 
     public int Medals => saveData.medals;

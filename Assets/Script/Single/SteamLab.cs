@@ -29,6 +29,16 @@ public static class SteamLab
 
     public static int IntValue(OutGameValueType type) => (int)(Value(type) + 0.001f);
 
+    /// <summary>축복 보상 카드 id. 기본 3장, 연구소 "여러 신 믿기"면 한 장 더(목록이 모자라면 있는 만큼).</summary>
+    public static int[] BlessingChoices(StageBlessing[] shuffled)
+    {
+        int n = System.Math.Min(shuffled.Length, 3 + IntValue(OutGameValueType.BlessingCountUp));
+        if (n < 3) n = System.Math.Min(3, shuffled.Length);
+        var ids = new int[n];
+        for (int i = 0; i < n; i++) ids[i] = shuffled[i].Id;
+        return ids;
+    }
+
     /// <summary>유닛 능력치에 더할 %(NemoStatGetter.GetSteamHapStat).</summary>
     public static Dictionary<OutGameValueType, float> StatBonus()
     {

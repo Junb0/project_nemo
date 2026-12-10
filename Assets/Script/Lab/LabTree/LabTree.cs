@@ -27,16 +27,17 @@ public class LabTree : MonoBehaviour
             var ids = new HashSet<int>(info.GetLapTreeIds());
             foreach (var node in labTreeNodes) node.gameObject.SetActive(ids.Contains(node.Id));
             labTreeNodes = labTreeNodes.Where(node => ids.Contains(node.Id)).ToArray();
+            float xd = Mathf.Max(xDistance, 220f), yd = Mathf.Max(yDistance, 170f);
             int[] rowsY = labTreeNodes.Select(node => node.Id / 10).Distinct().OrderBy(y => y).ToArray();
             for (int r = 0; r < rowsY.Length; ++r)
             {
                 LabTreeNode[] row = labTreeNodes.Where(node => node.Id / 10 == rowsY[r]).ToArray();
-                float x0 = -xDistance * (row.Length - 1) / 2f;
+                float x0 = -xd * (row.Length - 1) / 2f;
                 for (int j = 0; j < row.Length; ++j)
-                    row[j].GetComponent<RectTransform>().anchoredPosition = new Vector2(x0 + xDistance * j, (r + 1) * yDistance + 100);
+                    row[j].GetComponent<RectTransform>().anchoredPosition = new Vector2(x0 + xd * j, (r + 1) * yd + 100);
             }
             RectTransform steamContent = content.GetComponent<RectTransform>();
-            steamContent.sizeDelta = new Vector2(steamContent.sizeDelta.x, yDistance * (rowsY.Length + 1) + 200);
+            steamContent.sizeDelta = new Vector2(steamContent.sizeDelta.x, yd * (rowsY.Length + 1) + 200);
             SubscribeNodeClick();
             return;
         }

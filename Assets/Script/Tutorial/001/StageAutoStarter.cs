@@ -7,6 +7,7 @@ public class StageAutoStarter : MonoBehaviour
     [Inject] private SceneLoadingSystem sceneLoadingSystem;
     public void Start()
     {
+        if (SteamMode.Enabled) return; // 스팀판: 새 세이브도 1-1 튜토리얼로 바로 가지 않고 스팀 로비로(docs/steam/PLAN.md 2-10)
         StageDB stageDB = DatabaseCenter.Get<StageDB>();
         var lastCleared = stageDB.GetLastClearStageData();
         if(lastCleared.world == 1 && lastCleared.stage == 0)

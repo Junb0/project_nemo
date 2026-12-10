@@ -187,6 +187,7 @@ public class NemoStageStatGetter
             return;
         }
         nemoArtifactList[pos].Add(new ArtifactIngameData { id = id, enchantType = enchantType });
+        SteamMeta.RecordArtifact(id); // 스팀판 유물 도감
         EventBroadcaster.Broadcast(new FlowDot.Events.MissionEvent(MissionType.Stage_artifact_get, 1));
         EventBroadcaster.Broadcast(new FlowDot.Events.MissionEvent(MissionType.Artifact_collect, 1, id));
 
